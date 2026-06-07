@@ -1,0 +1,202 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 17:09+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: divari/models.py
+msgid "Date"
+msgstr ""
+
+#: divari/models.py
+msgid "Competition"
+msgstr ""
+
+#: divari/models.py
+msgid "Competitions"
+msgstr ""
+
+#: divari/models.py
+msgid "Season name"
+msgstr ""
+
+#: divari/models.py
+msgid "Start date"
+msgstr ""
+
+#: divari/models.py
+msgid "End date"
+msgstr ""
+
+#: divari/models.py
+msgid "Number of included results"
+msgstr ""
+
+#: divari/models.py
+msgid "Recurve start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Compound start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Barebow start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Longbow start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Junior Recurve start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Junior Compound start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Junior Barebow start level"
+msgstr ""
+
+#: divari/models.py
+msgid "Season"
+msgstr ""
+
+#: divari/models.py
+msgid "Seasons"
+msgstr ""
+
+#: divari/models.py
+msgid "Recurve"
+msgstr ""
+
+#: divari/models.py
+msgid "Compound"
+msgstr ""
+
+#: divari/models.py
+msgid "Barebow"
+msgstr ""
+
+#: divari/models.py
+msgid "Longbow"
+msgstr ""
+
+#: divari/models.py
+msgid "Junior Recurve"
+msgstr ""
+
+#: divari/models.py
+msgid "Junior Compound"
+msgstr ""
+
+#: divari/models.py
+msgid "Junior Barebow"
+msgstr ""
+
+#: divari/models.py
+msgid "Bow type"
+msgstr ""
+
+#: divari/models.py
+msgid "Number"
+msgstr ""
+
+#: divari/models.py
+msgid "Division"
+msgstr ""
+
+#: divari/models.py
+msgid "Team"
+msgstr ""
+
+#: divari/models.py
+msgid "Teams"
+msgstr ""
+
+#: divari/models.py
+msgid "Result"
+msgstr ""
+
+#: divari/models.py
+msgid "Team result"
+msgstr ""
+
+#: divari/models.py
+msgid "Team results"
+msgstr ""
+
+#: divari/models.py
+msgid "result"
+msgstr ""
+
+#: divari/models.py
+msgid "Season result"
+msgstr ""
+
+#: divari/models.py
+msgid "Season results"
+msgstr ""
+
+#: divari/models.py
+msgid "Target type"
+msgstr ""
+
+#: divari/models.py
+msgid "Athlete"
+msgstr ""
+
+#: divari/models.py
+msgid "Results"
+msgstr ""
+
+#: divari/serializers.py
+msgid "User not authenticated"
+msgstr ""
+
+#: divari/serializers.py
+msgid "There is no Divari season active."
+msgstr ""
+
+#: divari/serializers.py
+msgid "No permission to alter or create an competition."
+msgstr ""
+
+#: divari/serializers.py
+msgid "Cannot create a competition more than one month in past."
+msgstr ""
+
+#: divari/serializers.py
+msgid "Cannot create a future competition."
+msgstr ""
+
+#: divari/serializers.py
+msgid "There is already two competitions in this month."
+msgstr ""
+
+#: divari/serializers.py
+msgid "Invalid result value"
+msgstr ""
+
+#: divari/serializers.py
+msgid "No permission to create a result for this competition."
+msgstr ""
+
+#: divari/serializers.py
+msgid "Cannot create a result more than one month in past."
+msgstr ""
