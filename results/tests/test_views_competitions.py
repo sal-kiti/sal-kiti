@@ -470,13 +470,56 @@ class CompetitionNotificationTestCase(ResultsTestCase):
             mail.outbox[len(mail.outbox) - 1].subject,
         )
 
-    @override_settings(COMPETITION_CREATION_NOTIFICATION_IF_EVENT_APPROVED=True)
+    @override_settings(COMPETITION_CREATION_NOTIFICATION_IF_EVENT_UNAPPROVED=True)
     def test_competition_create_notification(self):
         competition = CompetitionFactory.create()
         self.assertEqual(
             "New competition created by " + competition.organization.abbreviation,
             mail.outbox[len(mail.outbox) - 1].subject,
         )
+
+    @override_settings(
+        COMPETITION_CREATION_NOTIFICATION_IF_EVENT_UNAPPROVED=True, COMPETITION_CREATION_NOTIFY_SPORT_MANAGERS=True
+    )
+    def test_competition_notify_sport_managers(self):
+        event = EventFactory.create(approved=True)
+        competition_type = CompetitionTypeFactory.create()
+        group = Group.objects.create(name="Test Managers")
+        competition_type.sport.managers = group
+        competition_type.sport.save()
+        manager = User.objects.create(username="manager", email="manager@example.org")
+        manager.groups.add(group)
+        another_manager = User.objects.create(username="another_manager", email="")
+        another_manager.groups.add(group)
+        mail.outbox = []
+        CompetitionFactory.create(event=event, type=competition_type)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox[0].to), 3)
+        self.assertIn("manager@example.org", mail.outbox[0].to)
+
+    @override_settings(
+        COMPETITION_CREATION_NOTIFICATION_IF_EVENT_UNAPPROVED=False, COMPETITION_CREATION_NOTIFY_SPORT_MANAGERS=True
+    )
+    def test_competition_notify_sport_managers_first_time_even_if_event_unapproved(self):
+        event = EventFactory.create(approved=False)
+        managed_competition_type = CompetitionTypeFactory.create(abbreviation="First")
+        another_competition_type = CompetitionTypeFactory.create(abbreviation="Second")
+        group = Group.objects.create(name="Test Managers")
+        managed_competition_type.sport.managers = group
+        managed_competition_type.sport.save()
+        manager = User.objects.create(username="manager", email="manager@example.org")
+        manager.groups.add(group)
+        another_manager = User.objects.create(username="another_manager", email="")
+        another_manager.groups.add(group)
+        mail.outbox = []
+        CompetitionFactory.create(name="Another", event=event, type=another_competition_type)
+        self.assertEqual(len(mail.outbox), 0)
+        CompetitionFactory.create(name="notify", event=event, type=managed_competition_type)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("manager@example.org", mail.outbox[0].to)
+        mail.outbox = []
+        CompetitionFactory.create(name="no_notify", event=event, type=managed_competition_type)
+        self.assertEqual(len(mail.outbox), 0)
 
 
 class CompetitionTestCase(ResultsTestCase):
