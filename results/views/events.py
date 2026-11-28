@@ -3,6 +3,7 @@ from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_cookie
 from django_filters import rest_framework as filters
+from drf_spectacular.utils import extend_schema
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
@@ -10,7 +11,11 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from results.models.athletes import AthleteInformation
 from results.models.events import Event, EventContact
 from results.models.results import Result
-from results.serializers.events import EventContactSerializer, EventSerializer
+from results.serializers.events import (
+    EventContactSerializer,
+    EventPatchSchemaSerializer,
+    EventSerializer,
+)
 from results.utils.pagination import CustomPagePagination
 
 
@@ -96,6 +101,7 @@ class EventViewSet(viewsets.ModelViewSet):
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
 
+    @extend_schema(request=EventPatchSchemaSerializer, responses=EventSerializer)
     def partial_update(self, request, *args, **kwargs):
         self.include_competitions = request.data.get("include_competitions", False)
         return super().partial_update(request, *args, **kwargs)
