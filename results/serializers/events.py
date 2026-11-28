@@ -190,3 +190,14 @@ class EventContactSerializer(serializers.ModelSerializer, EagerLoadingMixin):
             "phone",
         )
         extra_kwargs = {"email": {"required": False}, "phone": {"required": False}}
+
+
+class EventPatchSchemaSerializer(EventSerializer):
+    include_competitions = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text="Apply public, locked, and approved changes to competitions too.",
+    )
+
+    class Meta(EventSerializer.Meta):
+        fields = EventSerializer.Meta.fields + ("include_competitions",)
