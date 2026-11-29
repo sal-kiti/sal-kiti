@@ -8,7 +8,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ['3.10', '3.14']
+        python-version: ['3.11', '3.15']
 
     steps:
       - name: Checkout code
@@ -24,13 +24,13 @@ jobs:
           uv sync --locked --all-extras --dev
 
       - name: Run unit tests with coverage
-        if: matrix.python-version == '3.10'
+        if: matrix.python-version == '3.11'
         run: |
           uv run coverage run manage.py test
           uv run coverage xml
 
       - name: Run unit tests without coverage
-        if: matrix.python-version != '3.10'
+        if: matrix.python-version != '3.11'
         run: |
           uv run manage.py test
 
@@ -51,7 +51,7 @@ jobs:
           uv run manage.py makemigrations --check --dry-run
 
       - name: Upload coverage xml
-        if: matrix.python-version == '3.10'
+        if: matrix.python-version == '3.11'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: coverage-xml
