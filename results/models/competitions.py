@@ -277,15 +277,15 @@ class Competition(LogChangesMixing, models.Model):
         if (
             self.organization
             and self.organization.is_area_manager(request.user)
-            and self.event.organization.is_area_manager(request.user)
+            and (not self.event or self.event.organization.is_area_manager(request.user))
         ):
             return True
         if (
             self.organization
             and self.organization.is_manager(request.user)
-            and self.event.organization.is_manager(request.user)
+            and (not self.event or self.event.organization.is_manager(request.user))
             and not self.locked
-            and not self.event.locked
+            and (not self.event or not self.event.locked)
         ):
             return True
         if self.type.sport.is_manager(request.user):
@@ -301,7 +301,7 @@ class Competition(LogChangesMixing, models.Model):
             self.organization
             and self.organization.is_manager(request.user)
             and not self.locked
-            and not self.event.locked
+            and (not self.event or not self.event.locked)
         ):
             return True
         if self.type.sport.is_manager(request.user):
