@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 14:28+0000\n"
+"POT-Creation-Date: 2026-12-06 14:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,7 +85,7 @@ msgstr ""
 msgid "Superuser only"
 msgstr ""
 
-#: results/models/athletes.py
+#: results/models/athletes.py results/models/competitions.py
 #: results/templates/notification/competition_creation_message.html
 msgid "Type"
 msgstr ""
@@ -94,7 +94,8 @@ msgstr ""
 msgid "Suomisport ID"
 msgstr ""
 
-#: results/models/athletes.py results/models/results.py
+#: results/models/athletes.py results/models/competitions.py
+#: results/models/results.py
 msgid "Value"
 msgstr ""
 
@@ -293,6 +294,18 @@ msgstr ""
 
 #: results/models/competitions.py
 msgid "Competition types"
+msgstr ""
+
+#: results/models/competitions.py
+msgid "Text"
+msgstr ""
+
+#: results/models/competitions.py results/models/results.py
+msgid "Time"
+msgstr ""
+
+#: results/models/competitions.py
+msgid "Value and time"
 msgstr ""
 
 #: results/models/competitions.py
@@ -536,10 +549,6 @@ msgstr ""
 
 #: results/models/results.py
 msgid "Value decimals"
-msgstr ""
-
-#: results/models/results.py
-msgid "Time"
 msgstr ""
 
 #: results/models/results.py

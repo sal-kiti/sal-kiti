@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 14:28+0000\n"
+"POT-Creation-Date: 2026-12-06 14:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,7 +85,7 @@ msgstr "Henkilökunta"
 msgid "Superuser only"
 msgstr "Vain pääkäyttäjät"
 
-#: results/models/athletes.py
+#: results/models/athletes.py results/models/competitions.py
 #: results/templates/notification/competition_creation_message.html
 msgid "Type"
 msgstr "Tyyppi"
@@ -94,7 +94,8 @@ msgstr "Tyyppi"
 msgid "Suomisport ID"
 msgstr "Sportti-ID"
 
-#: results/models/athletes.py results/models/results.py
+#: results/models/athletes.py results/models/competitions.py
+#: results/models/results.py
 msgid "Value"
 msgstr "Arvo"
 
@@ -294,6 +295,18 @@ msgstr "Kilpailutyyppi"
 #: results/models/competitions.py
 msgid "Competition types"
 msgstr "Kilpailutyypit"
+
+#: results/models/competitions.py
+msgid "Text"
+msgstr "Teksti"
+
+#: results/models/competitions.py results/models/results.py
+msgid "Time"
+msgstr "Aika"
+
+#: results/models/competitions.py
+msgid "Value and time"
+msgstr "Arvo ja aika"
 
 #: results/models/competitions.py
 msgid "Result type"
@@ -537,10 +550,6 @@ msgstr "Koodi"
 #: results/models/results.py
 msgid "Value decimals"
 msgstr "Arvon desimaalit"
-
-#: results/models/results.py
-msgid "Time"
-msgstr "Aika"
 
 #: results/models/results.py
 msgid "Text value"
