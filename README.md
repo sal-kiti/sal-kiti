@@ -26,3 +26,9 @@ Documentation in the Read the Docs: https://sal-kiti.readthedocs.io/
 ### Style guide
 Use black and isort for formatting and sorting imports.
 Use flake8 for linting.
+
+### Translations
+
+Do not include line numbers or obsolete translations in the translation files.
+
+python manage.py makemessages --all --ignore .venv --no-obsolete --add-location file
