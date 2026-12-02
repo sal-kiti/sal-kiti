@@ -182,6 +182,13 @@ class CompetitionResultType(LogChangesMixing, models.Model):
     min_result = models.DecimalField(
         blank=True, null=True, max_digits=12, decimal_places=3, verbose_name=_("Minimum result")
     )
+    TYPES = (
+        ("value", _("Value")),
+        ("text", _("Text")),
+        ("time", _("Time")),
+        ("vt", _("Value and time")),
+    )
+    type = models.CharField(max_length=10, choices=TYPES, default="value", verbose_name=_("Type"))
     records = models.BooleanField(default=True, verbose_name=_("Check records"))
 
     def __str__(self):

@@ -86,7 +86,7 @@ class CompetitionResultTypeSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CompetitionResultType
-        fields = ("id", "competition_type", "name", "abbreviation", "max_result", "min_result", "permissions")
+        fields = ("id", "competition_type", "name", "abbreviation", "max_result", "min_result", "type", "permissions")
 
 
 class CompetitionResultTypeLimitedSerializer(serializers.ModelSerializer):
@@ -96,7 +96,7 @@ class CompetitionResultTypeLimitedSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CompetitionResultType
-        fields = ("id", "name", "abbreviation")
+        fields = ("id", "name", "abbreviation", "type")
 
 
 class CompetitionSerializer(serializers.ModelSerializer, EagerLoadingMixin):
