@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-06 09:42+0000\n"
+"POT-Creation-Date: 2026-12-06 14:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,755 +17,741 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: results/models/athletes.py:22 results/models/categories.py:73
+#: results/models/athletes.py results/models/categories.py
 msgid "Man"
 msgstr "Mies"
 
-#: results/models/athletes.py:23 results/models/categories.py:74
+#: results/models/athletes.py results/models/categories.py
 msgid "Woman"
 msgstr "Nainen"
 
-#: results/models/athletes.py:24 results/models/categories.py:75
+#: results/models/athletes.py results/models/categories.py
 msgid "Other"
 msgstr "Muu"
 
-#: results/models/athletes.py:25
+#: results/models/athletes.py
 msgid "Unknown"
 msgstr "Tuntematon"
 
-#: results/models/athletes.py:27 results/models/events.py:101
-#: results/models/results.py:27
+#: results/models/athletes.py results/models/events.py
+#: results/models/results.py
 msgid "First name"
 msgstr "Etunimi"
 
-#: results/models/athletes.py:28 results/models/events.py:102
-#: results/models/results.py:28
+#: results/models/athletes.py results/models/events.py
+#: results/models/results.py
 msgid "Last name"
 msgstr "Sukunimi"
 
-#: results/models/athletes.py:29 results/models/organizations.py:79
+#: results/models/athletes.py results/models/organizations.py
 msgid "Sport ID"
 msgstr "Sportti-ID"
 
-#: results/models/athletes.py:30
+#: results/models/athletes.py
 msgid "Date of birth"
 msgstr "Syntymäpäivä"
 
-#: results/models/athletes.py:31 results/models/categories.py:77
+#: results/models/athletes.py results/models/categories.py
 msgid "Gender"
 msgstr "Sukupuoli"
 
-#: results/models/athletes.py:36
+#: results/models/athletes.py
 msgid "No automatic updates"
 msgstr "Ei päivitetä automaattisesti"
 
-#: results/models/athletes.py:40
+#: results/models/athletes.py
 msgid "Athlete"
 msgstr "Urheilija"
 
-#: results/models/athletes.py:41
+#: results/models/athletes.py
 msgid "Athletes"
 msgstr "Urheilijat"
 
-#: results/models/athletes.py:81 results/models/competitions.py:243
-#: results/models/events.py:26 results/models/results.py:40
-#: results/models/statistics.py:14
+#: results/models/athletes.py results/models/competitions.py
+#: results/models/events.py results/models/results.py
+#: results/models/statistics.py
 msgid "Public"
 msgstr "Julkinen"
 
-#: results/models/athletes.py:82
+#: results/models/athletes.py
 msgid "Authenticated users"
 msgstr "Kirjautuneet käyttäjät"
 
-#: results/models/athletes.py:83
+#: results/models/athletes.py
 msgid "Staff users"
 msgstr "Henkilökunta"
 
-#: results/models/athletes.py:84
+#: results/models/athletes.py
 msgid "Superuser only"
 msgstr "Vain pääkäyttäjät"
 
-#: results/models/athletes.py:90
-#: results/templates/notification/competition_creation_message.html:5
+#: results/models/athletes.py
+#: results/templates/notification/competition_creation_message.html
 msgid "Type"
 msgstr "Tyyppi"
 
-#: results/models/athletes.py:91 results/models/sports.py:15
+#: results/models/athletes.py results/models/sports.py
 msgid "Suomisport ID"
 msgstr "Sportti-ID"
 
-#: results/models/athletes.py:92 results/models/results.py:112
+#: results/models/athletes.py results/models/results.py
 msgid "Value"
 msgstr "Arvo"
 
-#: results/models/athletes.py:93 results/models/competitions.py:233
-#: results/models/events.py:20 results/models/records.py:86
-#: results/templates/notification/competition_creation_message.html:11
-#: results/templates/notification/event_creation_message.html:6
+#: results/models/athletes.py results/models/competitions.py
+#: results/models/events.py results/models/records.py
+#: results/templates/notification/competition_creation_message.html
+#: results/templates/notification/event_creation_message.html
 msgid "Start date"
 msgstr "Alkuaika"
 
-#: results/models/athletes.py:94 results/models/competitions.py:234
-#: results/models/events.py:21 results/models/records.py:87
-#: results/templates/notification/competition_creation_message.html:12
-#: results/templates/notification/event_creation_message.html:7
+#: results/models/athletes.py results/models/competitions.py
+#: results/models/events.py results/models/records.py
+#: results/templates/notification/competition_creation_message.html
+#: results/templates/notification/event_creation_message.html
 msgid "End date"
 msgstr "Loppuaika"
 
-#: results/models/athletes.py:95
+#: results/models/athletes.py
 msgid "Visibility"
 msgstr "Näkyvyys"
 
-#: results/models/athletes.py:96
+#: results/models/athletes.py
 msgid "Suomisport update timestamp"
 msgstr "Suomisport päivityksen aikaleima"
 
-#: results/models/categories.py:13 results/models/categories.py:63
-#: results/models/competitions.py:67 results/models/competitions.py:118
-#: results/models/competitions.py:177 results/models/competitions.py:231
-#: results/models/events.py:18 results/models/organizations.py:17
-#: results/models/organizations.py:74 results/models/records.py:21
-#: results/models/sports.py:12 results/models/statistics.py:10
-#: results/templates/notification/competition_creation_message.html:8
-#: results/templates/notification/event_creation_message.html:3
+#: results/models/categories.py results/models/competitions.py
+#: results/models/events.py results/models/organizations.py
+#: results/models/records.py results/models/sports.py
+#: results/models/statistics.py
+#: results/templates/notification/competition_creation_message.html
+#: results/templates/notification/event_creation_message.html
 msgid "Name"
 msgstr "Nimi"
 
-#: results/models/categories.py:14 results/models/categories.py:64
-#: results/models/competitions.py:68 results/models/competitions.py:119
-#: results/models/competitions.py:178 results/models/organizations.py:18
-#: results/models/organizations.py:75 results/models/records.py:22
-#: results/models/sports.py:13
+#: results/models/categories.py results/models/competitions.py
+#: results/models/organizations.py results/models/records.py
+#: results/models/sports.py
 msgid "Abbreviation"
 msgstr "Lyhenne"
 
-#: results/models/categories.py:16 results/models/categories.py:79
-#: results/models/competitions.py:75 results/models/competitions.py:133
-#: results/models/organizations.py:80 results/models/records.py:32
-#: results/models/records.py:89 results/models/sports.py:20
+#: results/models/categories.py results/models/competitions.py
+#: results/models/organizations.py results/models/records.py
+#: results/models/sports.py
 msgid "Historical"
 msgstr "Historiallinen"
 
-#: results/models/categories.py:17 results/models/categories.py:78
-#: results/models/competitions.py:25 results/models/competitions.py:69
-#: results/models/competitions.py:128 results/models/records.py:31
-#: results/models/results.py:111 results/models/sports.py:17
-#: results/models/statistics.py:15
+#: results/models/categories.py results/models/competitions.py
+#: results/models/records.py results/models/results.py results/models/sports.py
+#: results/models/statistics.py
 msgid "Order"
 msgstr "Järjestys"
 
-#: results/models/categories.py:24 results/models/categories.py:25
+#: results/models/categories.py
 msgid "Division"
 msgstr "Divisioona"
 
-#: results/models/categories.py:67
+#: results/models/categories.py
 msgid "Maximum age"
 msgstr "Ikä enintään"
 
-#: results/models/categories.py:68
+#: results/models/categories.py
 msgid "Minimum age"
 msgstr "Ikä vähintään"
 
-#: results/models/categories.py:69
+#: results/models/categories.py
 msgid "Age limit checked by the exact day, not year"
 msgstr "Ikäraja tarkistetaan tarkan päivän mukaan, ei vuoden"
 
-#: results/models/categories.py:70
+#: results/models/categories.py
 msgid "Team category"
 msgstr "Joukkuesarja"
 
-#: results/models/categories.py:71
+#: results/models/categories.py
 msgid "Number of team members"
 msgstr "Joukkueen jäsenten määrä"
 
-#: results/models/categories.py:86
+#: results/models/categories.py
 msgid "Category"
 msgstr "Sarja"
 
-#: results/models/categories.py:87
+#: results/models/categories.py
 msgid "Categories"
 msgstr "Sarjat"
 
-#: results/models/categories.py:125 results/models/competitions.py:123
-#: results/models/competitions.py:180
+#: results/models/categories.py results/models/competitions.py
 msgid "Maximum result"
 msgstr "Tulos korkeintaan"
 
-#: results/models/categories.py:126 results/models/competitions.py:126
-#: results/models/competitions.py:183
+#: results/models/categories.py results/models/competitions.py
 msgid "Minimum result"
 msgstr "Tulos vähintään"
 
-#: results/models/categories.py:127
+#: results/models/categories.py
 msgid "Disallow category for this competition type"
 msgstr "Estä sarja tässä kilpailutyypissä."
 
-#: results/models/categories.py:128 results/models/competitions.py:185
+#: results/models/categories.py results/models/competitions.py
 msgid "Check records"
 msgstr "Tarkista ennätykset"
 
-#: results/models/categories.py:129
+#: results/models/categories.py
 msgid "Check partial records"
 msgstr "Tarkista osatulosten ennätykset"
 
-#: results/models/categories.py:130
+#: results/models/categories.py
 msgid "Record group"
 msgstr "Ennätysryhmä"
 
-#: results/models/categories.py:132
+#: results/models/categories.py
 msgid "No partial records for listed result types"
 msgstr "Ei osittaisia ennätyksiä listatuille tulostyypeille"
 
-#: results/models/categories.py:140
+#: results/models/categories.py
 msgid "Competition type and category check"
 msgstr "Kilpailutyypin ja kategorian tarkistus"
 
-#: results/models/categories.py:141
+#: results/models/categories.py
 msgid "Competition type and category checks"
 msgstr "Kilpailutyypin ja kategorian tarkistukset"
 
-#: results/models/competitions.py:19 results/models/competitions.py:132
-#: results/models/competitions.py:240
+#: results/models/competitions.py
 msgid "Layout type"
 msgstr "Asettelutyyppi"
 
-#: results/models/competitions.py:20
+#: results/models/competitions.py
 msgid "Label"
 msgstr "Nimike"
 
-#: results/models/competitions.py:21
+#: results/models/competitions.py
 msgid "Result type name"
 msgstr "Tylostyypin nimi"
 
-#: results/models/competitions.py:22
+#: results/models/competitions.py
 msgid "Block"
 msgstr "Blokki"
 
-#: results/models/competitions.py:23
+#: results/models/competitions.py
 msgid "Row"
 msgstr "Rivi"
 
-#: results/models/competitions.py:24
+#: results/models/competitions.py
 msgid "Column"
 msgstr "Sarake"
 
-#: results/models/competitions.py:26
+#: results/models/competitions.py
 msgid "Hide on smaller screen"
 msgstr "Piilota pienemmällä näytöällä"
 
-#: results/models/competitions.py:27
+#: results/models/competitions.py
 msgid "Show on larger screen"
 msgstr "Näytä suuremmalla näytöllä"
 
-#: results/models/competitions.py:34
+#: results/models/competitions.py
 msgid "Competition layout"
 msgstr "Kilpailutulosten asettelu"
 
-#: results/models/competitions.py:35
+#: results/models/competitions.py
 msgid "Competition layouts"
 msgstr "Kilpailutulosten asettelut"
 
-#: results/models/competitions.py:70 results/models/competitions.py:129
+#: results/models/competitions.py
 msgid "Requirements"
 msgstr "Vaatimukset"
 
-#: results/models/competitions.py:71
+#: results/models/competitions.py
 msgid "Area competition"
 msgstr "Aluekilpailu"
 
-#: results/models/competitions.py:73
+#: results/models/competitions.py
 msgid "Require approved competition to add results"
 msgstr "Vaadi hyväksytty kilpailu tulosten lisäämiseen"
 
-#: results/models/competitions.py:82
+#: results/models/competitions.py
 msgid "Competition level"
 msgstr "Kilpailutaso"
 
-#: results/models/competitions.py:83
+#: results/models/competitions.py
 msgid "Competition levels"
 msgstr "Kilpailutasot"
 
-#: results/models/competitions.py:121
+#: results/models/competitions.py
 msgid "Number of rounds"
 msgstr "Kierrosten määrä"
 
-#: results/models/competitions.py:130
+#: results/models/competitions.py
 msgid "Personal competition"
 msgstr "Yksilökilpailu"
 
-#: results/models/competitions.py:131
+#: results/models/competitions.py
 msgid "Team competition"
 msgstr "Joukkuekilpailu"
 
-#: results/models/competitions.py:140
+#: results/models/competitions.py
 msgid "Competition type"
 msgstr "Kilpailutyyppi"
 
-#: results/models/competitions.py:141
+#: results/models/competitions.py
 msgid "Competition types"
 msgstr "Kilpailutyypit"
 
-#: results/models/competitions.py:192
+#: results/models/competitions.py
 msgid "Result type"
 msgstr "Tulostyyppi"
 
-#: results/models/competitions.py:193
+#: results/models/competitions.py
 msgid "Result types"
 msgstr "Tulostyypit"
 
-#: results/models/competitions.py:232 results/models/events.py:19
-#: results/models/statistics.py:11
+#: results/models/competitions.py results/models/events.py
+#: results/models/statistics.py
 msgid "Description"
 msgstr "Kuvaus"
 
-#: results/models/competitions.py:235 results/models/events.py:22
-#: results/templates/notification/competition_creation_message.html:10
-#: results/templates/notification/event_creation_message.html:5
+#: results/models/competitions.py results/models/events.py
+#: results/templates/notification/competition_creation_message.html
+#: results/templates/notification/event_creation_message.html
 msgid "Location"
 msgstr "Sijainti"
 
-#: results/models/competitions.py:241 results/models/events.py:24
-#: results/models/records.py:85 results/models/results.py:39
+#: results/models/competitions.py results/models/events.py
+#: results/models/records.py results/models/results.py
 msgid "Approved"
 msgstr "Hyväksytty"
 
-#: results/models/competitions.py:242 results/models/events.py:25
+#: results/models/competitions.py results/models/events.py
 msgid "Edit lock"
 msgstr "Muokkauslukko"
 
-#: results/models/competitions.py:244
+#: results/models/competitions.py
 msgid "Trial competition"
 msgstr "Näyttökilpailu"
 
-#: results/models/competitions.py:245 results/models/events.py:35
-#: results/models/records.py:90 results/models/results.py:46
-#: results/models/results.py:117
+#: results/models/competitions.py results/models/events.py
+#: results/models/records.py results/models/results.py
 msgid "Created at"
 msgstr "Luotu"
 
-#: results/models/competitions.py:246 results/models/events.py:36
-#: results/models/records.py:91 results/models/results.py:47
-#: results/models/results.py:118
+#: results/models/competitions.py results/models/events.py
+#: results/models/records.py results/models/results.py
 msgid "Updated at"
 msgstr "Päivitetty"
 
-#: results/models/competitions.py:259
+#: results/models/competitions.py
 msgid "Competition"
 msgstr "Kilpailu"
 
-#: results/models/competitions.py:260
+#: results/models/competitions.py
 msgid "Competitions"
 msgstr "Kilpailut"
 
-#: results/models/events.py:27
+#: results/models/events.py
 msgid "Competition categories"
 msgstr "Kilpailun sarjat"
 
-#: results/models/events.py:28
+#: results/models/events.py
 msgid "Optional dates"
 msgstr "Vaihtoehtoiset päivät"
 
-#: results/models/events.py:29
+#: results/models/events.py
 msgid "Web page"
 msgstr "Nettisivu"
 
-#: results/models/events.py:30
+#: results/models/events.py
 msgid "Invitation URL"
 msgstr "Kutsun osoite"
 
-#: results/models/events.py:31
+#: results/models/events.py
 msgid "Generic notes"
 msgstr "Muut huomiot"
 
-#: results/models/events.py:32
+#: results/models/events.py
 msgid "Safety plan exists"
 msgstr "Turvallisuussuunnitelma on tehty."
 
-#: results/models/events.py:33
+#: results/models/events.py
 msgid "International competition"
 msgstr "Kansainvälinen kilpailu"
 
-#: results/models/events.py:34
+#: results/models/events.py
 msgid "Terms and Conditions agreement"
 msgstr "Ehtojen hyväksyntä"
 
-#: results/models/events.py:43
-#: results/templates/notification/competition_creation_message.html:3
+#: results/models/events.py
+#: results/templates/notification/competition_creation_message.html
 msgid "Event"
 msgstr "Tapahtuma"
 
-#: results/models/events.py:44
+#: results/models/events.py
 msgid "Events"
 msgstr "Tapahtumat"
 
-#: results/models/events.py:87
+#: results/models/events.py
 msgid "Generic contact"
 msgstr "Yleinen yhteystieto"
 
-#: results/models/events.py:88
+#: results/models/events.py
 msgid "Competition manager"
 msgstr "Kilpailunjohtaja"
 
-#: results/models/events.py:89
+#: results/models/events.py
 msgid "Chief judge"
 msgstr "Päätuomari"
 
-#: results/models/events.py:90
+#: results/models/events.py
 msgid "Chief range officer"
 msgstr "Ammunnan johtaja (CRO)"
 
-#: results/models/events.py:91
+#: results/models/events.py
 msgid "Technical manager"
 msgstr "Tekninen vastaava"
 
-#: results/models/events.py:92
+#: results/models/events.py
 msgid "Range officer"
 msgstr "Ratatuomari (RO)"
 
-#: results/models/events.py:95
+#: results/models/events.py
 msgid "Phone number may start with \"+\" and only contain digits."
 msgstr "Puhelinnumero voi alkaa \"+\"-merkillä ja sisältää vain numeroita."
 
-#: results/models/events.py:99
+#: results/models/events.py
 msgid "Contact type"
 msgstr "Yhteystiedon tyyppi"
 
-#: results/models/events.py:103
+#: results/models/events.py
 msgid "Email address"
 msgstr "Sähköpostiosoite"
 
-#: results/models/events.py:104
+#: results/models/events.py
 msgid "Phone number"
 msgstr "Puhelinnumero"
 
-#: results/models/organizations.py:19 results/models/sports.py:18
+#: results/models/organizations.py results/models/sports.py
 msgid "Manager"
 msgstr "Hallinnoija"
 
-#: results/models/organizations.py:26 results/models/records.py:25
+#: results/models/organizations.py results/models/records.py
 msgid "Area"
 msgstr "Alue"
 
-#: results/models/organizations.py:27 results/models/organizations.py:77
+#: results/models/organizations.py
 msgid "Areas"
 msgstr "Alueet"
 
-#: results/models/organizations.py:76
+#: results/models/organizations.py
 msgid "External"
 msgstr "Ulkoinen"
 
-#: results/models/organizations.py:78 results/models/statistics.py:9
+#: results/models/organizations.py results/models/statistics.py
 msgid "Group"
 msgstr "Ryhmä"
 
-#: results/models/organizations.py:89
+#: results/models/organizations.py
 msgid "Organization"
 msgstr "Järjestö"
 
-#: results/models/organizations.py:90
+#: results/models/organizations.py
 msgid "Organizations"
 msgstr "Järjestöt"
 
-#: results/models/records.py:26
+#: results/models/records.py
 msgid "Base results"
 msgstr "Perustulokset"
 
-#: results/models/records.py:27 results/models/results.py:126
+#: results/models/records.py results/models/results.py
 msgid "Partial results"
 msgstr "Osatulokset"
 
-#: results/models/records.py:28
+#: results/models/records.py
 msgid "Personal"
 msgstr "Yksilö"
 
-#: results/models/records.py:29
+#: results/models/records.py
 msgid "Team"
 msgstr "Joukkue"
 
-#: results/models/records.py:30
+#: results/models/records.py
 msgid "Decimals"
 msgstr "Desimaalit"
 
-#: results/models/records.py:39
+#: results/models/records.py
 msgid "Record level"
 msgstr "Ennätystaso"
 
-#: results/models/records.py:40
+#: results/models/records.py
 msgid "Record levels"
 msgstr "Ennätystasot"
 
-#: results/models/records.py:88
+#: results/models/records.py
 msgid "Info"
 msgstr "Tiedot"
 
-#: results/models/records.py:131
+#: results/models/records.py
 msgid "Record"
 msgstr "Ennätys"
 
-#: results/models/records.py:132
+#: results/models/records.py
 msgid "Records"
 msgstr "Ennätykset"
 
-#: results/models/results.py:34 results/models/results.py:70
+#: results/models/results.py
 msgid "Result"
 msgstr "Tulos"
 
-#: results/models/results.py:35
+#: results/models/results.py
 msgid "Result code"
 msgstr "Tuloskoodi"
 
-#: results/models/results.py:36
+#: results/models/results.py
 msgid "Result decimals"
 msgstr "Tuloksen desimaalit"
 
-#: results/models/results.py:37
+#: results/models/results.py
 msgid "Position"
 msgstr "Sijoitus"
 
-#: results/models/results.py:38
+#: results/models/results.py
 msgid "Preliminary position"
 msgstr "Alkukilpailun tulos"
 
-#: results/models/results.py:41
+#: results/models/results.py
 msgid "Additional information"
 msgstr "Lisätiedot"
 
-#: results/models/results.py:43
+#: results/models/results.py
 msgid "Administrational information"
 msgstr "Hallinnolliset tiedot"
 
-#: results/models/results.py:45
+#: results/models/results.py
 msgid "Team result"
 msgstr "Joukkuetulos"
 
-#: results/models/results.py:71
+#: results/models/results.py
 msgid "Results"
 msgstr "Tulos"
 
-#: results/models/results.py:113
+#: results/models/results.py
 msgid "Code"
 msgstr "Koodi"
 
-#: results/models/results.py:114
+#: results/models/results.py
 msgid "Value decimals"
 msgstr "Arvon desimaalit"
 
-#: results/models/results.py:115
+#: results/models/results.py
 msgid "Time"
 msgstr "Aika"
 
-#: results/models/results.py:116
+#: results/models/results.py
 msgid "Text value"
 msgstr "Tekstiarvo"
 
-#: results/models/results.py:125
+#: results/models/results.py
 msgid "Partial result"
 msgstr "Osatulos"
 
-#: results/models/sports.py:27
-#: results/templates/notification/competition_creation_message.html:4
+#: results/models/sports.py
+#: results/templates/notification/competition_creation_message.html
 msgid "Sport"
 msgstr "Laji"
 
-#: results/models/sports.py:28
+#: results/models/sports.py
 msgid "Sports"
 msgstr "Lajit"
 
-#: results/models/statistics.py:12
+#: results/models/statistics.py
 msgid "Link"
 msgstr "Linkki"
 
-#: results/models/statistics.py:13
+#: results/models/statistics.py
 msgid "Highlight"
 msgstr "Korostus"
 
-#: results/models/statistics.py:22
+#: results/models/statistics.py
 msgid "Statistics link"
 msgstr "Tilastolinkki"
 
-#: results/models/statistics.py:23
+#: results/models/statistics.py
 msgid "Statistics links"
 msgstr "Tilastolinkit"
 
-#: results/serializers/athletes.py:83 results/serializers/competitions.py:183
-#: results/serializers/events.py:120
+#: results/serializers/athletes.py results/serializers/competitions.py
+#: results/serializers/events.py
 msgid "User not authenticated"
 msgstr "Käyttäjä ei ole kirjautunut"
 
-#: results/serializers/athletes.py:87
+#: results/serializers/athletes.py
 msgid "No permission to create non external athlete"
 msgstr "Ei oikeutta luoda tai muuttaa urheilijaa"
 
-#: results/serializers/competitions.py:117 results/serializers/events.py:40
+#: results/serializers/competitions.py results/serializers/events.py
 msgid "Has public results"
 msgstr "Sisältää julkisia tuloksia"
 
-#: results/serializers/competitions.py:162 results/serializers/events.py:122
+#: results/serializers/competitions.py results/serializers/events.py
 msgid "Start date may not be later than End date."
 msgstr "Aloituspäivä ei voi olla päättymispäivän jälkeen."
 
-#: results/serializers/competitions.py:170
+#: results/serializers/competitions.py
 msgid "Start date cannot be before event start date."
 msgstr "Aloituspäivä ei voi olla ennen tapahtuman aloituspäivää."
 
-#: results/serializers/competitions.py:172
+#: results/serializers/competitions.py
 msgid "End date cannot be later than event end date."
 msgstr "Lopetuspäivä ei voi olla tapahtuman lopetuspäivän jälkeen."
 
-#: results/serializers/competitions.py:207
+#: results/serializers/competitions.py
 msgid "No permission to alter or create an competition."
 msgstr "Ei oikeutta luoda tai muuttaa kilpailua."
 
-#: results/serializers/competitions.py:214
+#: results/serializers/competitions.py
 msgid "No permission to alter or create a locked competition."
 msgstr "Ei oikeutta luoda tai muuttaa lukittua kilpailua."
 
-#: results/serializers/competitions.py:218
+#: results/serializers/competitions.py
 msgid "No permission to publish competition."
 msgstr "Ei oikeutta julkaista kilpailua."
 
-#: results/serializers/competitions.py:220
+#: results/serializers/competitions.py
 msgid "No permission to approve competition."
 msgstr "Ei oikeutta hyväksyä kilpailua."
 
-#: results/serializers/events.py:108
+#: results/serializers/events.py
 msgid "Must agree to the terms and conditions."
 msgstr "Kilpailun ehdot hyväksymättä."
 
-#: results/serializers/events.py:139
+#: results/serializers/events.py
 msgid "No permission to alter or create an event."
 msgstr "Ei oikeutta luoda tai muuttaa tapahtumaa."
 
-#: results/serializers/events.py:141
+#: results/serializers/events.py
 msgid "No permission to alter or create a locked event."
 msgstr "Ei oikeutta luoda tai muuttaa lukittua tapahtumaa."
 
-#: results/serializers/events.py:145
+#: results/serializers/events.py
 msgid "No permission to publish event."
 msgstr "Ei oikeutta julkaista tapahtumaa."
 
-#: results/serializers/events.py:147
+#: results/serializers/events.py
 msgid "No permission to approve event."
 msgstr "Ei oikeutta hyväksyä tapahtumaa."
 
-#: results/serializers/records.py:50
+#: results/serializers/records.py
 msgid "No permission to alter or create a record."
 msgstr "Ei oikeutta luoda tai muuttaa tulosta."
 
-#: results/serializers/results.py:84 results/serializers/results.py:558
+#: results/serializers/results.py
 msgid "No permission to alter or create a result."
 msgstr "Ei oikeutta luoda tai muuttaa tulosta."
 
-#: results/serializers/results.py:86 results/serializers/results.py:435
+#: results/serializers/results.py
 msgid "Partial result type does not match competition type."
 msgstr "Osatuloksen tyyppi ei täsmää kilpailutyyppiin."
 
-#: results/serializers/results.py:93 results/serializers/results.py:307
-#: results/serializers/results.py:441
+#: results/serializers/results.py
 msgid "A result is too low."
 msgstr "Tulos on liian matala."
 
-#: results/serializers/results.py:100 results/serializers/results.py:309
-#: results/serializers/results.py:447
+#: results/serializers/results.py
 msgid "A result is too high."
 msgstr "Tulos on liian korkea."
 
-#: results/serializers/results.py:241
+#: results/serializers/results.py
 msgid "Athlete is too old for this category."
 msgstr "Urheilija on liian vanha tähän sarjaan."
 
-#: results/serializers/results.py:248
+#: results/serializers/results.py
 msgid "Athlete is too young for this category."
 msgstr "Urheilija on liian nuori tähän sarjaan."
 
-#: results/serializers/results.py:270
+#: results/serializers/results.py
 msgid "Athlete's gender is not allowed for this category."
 msgstr "Urheilijan sukupuoli ei ole sallittu tähän sarjaan."
 
-#: results/serializers/results.py:278
+#: results/serializers/results.py
 msgid "Incorrect number of team members for this category."
 msgstr "Joukkueen jäsenten määrä ei täsmää kategoriaan."
 
-#: results/serializers/results.py:297
+#: results/serializers/results.py
 #, python-format
 msgid "Missing requirement: %s."
 msgstr "Puuttuva vaatimus: %s."
 
-#: results/serializers/results.py:317
+#: results/serializers/results.py
 msgid "Incorrect category for a team result."
 msgstr "Virheellinen sarja joukkuetulokselle."
 
-#: results/serializers/results.py:319
+#: results/serializers/results.py
 msgid "Use team_members instead of athlete field for teams."
 msgstr "Käytä team_members-kenttää athlete-kentän sijaan joukkueille."
 
-#: results/serializers/results.py:321
+#: results/serializers/results.py
 msgid "Team result without team_members."
 msgstr "Joukkuetulos ilman team_members kenttää."
 
-#: results/serializers/results.py:332
+#: results/serializers/results.py
 msgid "Missing category."
 msgstr "Sarja puuttuu."
 
-#: results/serializers/results.py:347 results/serializers/results.py:355
+#: results/serializers/results.py
 msgid "Missing athletes."
 msgstr "Urheilijat puuttuvat."
 
-#: results/serializers/results.py:367
+#: results/serializers/results.py
 msgid "Missing competition."
 msgstr "Kilpailu puuttuu."
 
-#: results/serializers/results.py:392
+#: results/serializers/results.py
 msgid "Category is not allowed for this competition type."
 msgstr "Sarja ei ole sallittu tässä kilpailutyypissä."
 
-#: results/serializers/results.py:415
+#: results/serializers/results.py
 msgid "Entry already exists."
 msgstr "Tietue on jo olemassa."
 
-#: results/serializers/results.py:425
+#: results/serializers/results.py
 msgid "Cannot change team status."
 msgstr "Joukkuestatusta ei voi vaihtaa."
 
-#: results/serializers/results.py:518
+#: results/serializers/results.py
 msgid "No permission to approve results."
 msgstr "Ei oikeutta vahvistaa tuloksia."
 
-#: results/serializers/results.py:524
+#: results/serializers/results.py
 msgid "Cannot approve non-published result."
 msgstr "Julkaisematonta tulosta ei voida vahvistaa."
 
-#: results/serializers/results.py:530
+#: results/serializers/results.py
 msgid "Cannot unpublish approved result."
 msgstr "Vahvistettua tulosta ei voida piilottaa.."
 
-#: results/serializers/results.py:541
+#: results/serializers/results.py
 msgid "No permission to change approved results."
 msgstr "Ei oikeutta muuttaa vahvistettua tuolosta."
 
-#: results/templates/notification/competition_creation_message.html:1
+#: results/templates/notification/competition_creation_message.html
 msgid "New competition created."
 msgstr "Uusi kilpailu luotu."
 
-#: results/templates/notification/competition_creation_message.html:6
+#: results/templates/notification/competition_creation_message.html
 msgid "Level"
 msgstr "Taso"
 
-#: results/templates/notification/competition_creation_message.html:9
-#: results/templates/notification/event_creation_message.html:4
+#: results/templates/notification/competition_creation_message.html
+#: results/templates/notification/event_creation_message.html
 msgid "Organizer"
 msgstr "Järjestäjä"
 
-#: results/templates/notification/competition_creation_subject.html:1
+#: results/templates/notification/competition_creation_subject.html
 #, python-format
 msgid "New competition created by %(creator)s"
 msgstr "Uusi kilpailuo luotu %(creator)s toimesta"
 
-#: results/templates/notification/event_creation_message.html:1
+#: results/templates/notification/event_creation_message.html
 msgid "New event created."
 msgstr "Uusi tapahtuma luotu."
 
-#: results/templates/notification/event_creation_subject.html:1
+#: results/templates/notification/event_creation_subject.html
 #, python-format
 msgid "New event created by %(creator)s"
 msgstr "Uusi tapahtuma luotu %(creator)s toimesta"
