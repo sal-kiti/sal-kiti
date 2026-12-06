@@ -2,6 +2,7 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers, status
+from rest_framework.exceptions import PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.competitions import Competition
@@ -190,6 +191,12 @@ class EventContactSerializer(serializers.ModelSerializer, EagerLoadingMixin):
             "phone",
         )
         extra_kwargs = {"email": {"required": False}, "phone": {"required": False}}
+
+    def validate(self, data):
+        event = data.get("event", self.instance.event if self.instance else None)
+        if event and not EventContact(event=event).has_object_write_permission(self.context["request"]):
+            raise PermissionDenied(_("No permission to alter or create an event contact."))
+        return data
 
 
 class EventPatchSchemaSerializer(EventSerializer):
