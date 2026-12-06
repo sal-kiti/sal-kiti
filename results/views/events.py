@@ -168,12 +168,14 @@ class EventContactViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """
-        Restricts the returned information to the organizer of the event, unless user is
-        staff or superuser.
+        Restricts contacts to the organizer and area managers, unless the user is staff or superuser.
         """
         user = self.request.user
         if not user.is_superuser and not user.is_staff:
-            self.queryset = self.queryset.filter(Q(event__organization__group__in=user.groups.all()))
+            self.queryset = self.queryset.filter(
+                Q(event__organization__group__in=user.groups.all())
+                | Q(event__organization__areas__manager__in=user.groups.all())
+            ).distinct()
         athlete_information_queryset = AthleteInformation.get_visibility_queryset(
             user=self.request.user, queryset=AthleteInformation.objects.all()
         )

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 14:14+0000\n"
+"POT-Creation-Date: 2026-12-06 14:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -635,6 +635,10 @@ msgstr "Ei oikeutta julkaista tapahtumaa."
 #: results/serializers/events.py
 msgid "No permission to approve event."
 msgstr "Ei oikeutta hyväksyä tapahtumaa."
+
+#: results/serializers/events.py
+msgid "No permission to alter or create an event contact."
+msgstr "Ei oikeutta luoda tai muuttaa tapahtuman yhteystietoa."
 
 #: results/serializers/records.py
 msgid "No permission to alter or create a record."

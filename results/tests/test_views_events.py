@@ -387,7 +387,31 @@ class EventContactTestCase(ResultsTestCase):
 
     def test_eventcontact_create_with_organization_user(self):
         response = self._test_create(user=self.organization_user, data=self.newdata)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.object.event.locked = False
+        self.object.event.save()
+        response = self._test_create(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_eventcontact_area_manager_can_manage_locked_event(self):
+        area = Area.objects.create(name="Area 1", abbreviation="area1")
+        self.user.groups.add(area.manager)
+        self.object.event.organization.areas.add(area)
+        response = self._test_access(user=self.user)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        response = self._test_create(user=self.user, data=self.newdata)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        response = self._test_delete(user=self.user)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+    def test_eventcontact_cannot_be_moved_to_unmanaged_event(self):
+        self.object.event.locked = False
+        self.object.event.save()
+        other_event = EventFactory.create()
+        response = self._test_patch(user=self.organization_user, data={"event": other_event.pk})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.object.refresh_from_db()
+        self.assertNotEqual(self.object.event_id, other_event.pk)
 
     def test_eventcontact_delete_with_organization_user(self):
         self.object.event.locked = False
