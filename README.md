@@ -32,3 +32,8 @@ Use flake8 for linting.
 Do not include line numbers or obsolete translations in the translation files.
 
 python manage.py makemessages --all --ignore .venv --no-obsolete --add-location file
+
+### Model graph
+Update model graph after changes.
+
+python manage.py graph_models -o docs/_static/models.png results
