@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.db.models import Q
+from django.utils import timezone
 
 from results.models.athletes import Athlete, AthleteInformation
 from results.models.categories import Category, CategoryForCompetitionType, Division
@@ -27,6 +29,7 @@ admin.site.register(Area, AreaAdmin)
 
 class AthleteAdmin(admin.ModelAdmin):
     list_display = ["sport_id", "first_name", "last_name", "organization"]
+    list_filter = ["no_auto_update", "gender", "organization"]
     search_fields = ["sport_id", "first_name", "last_name"]
 
     def get_queryset(self, request):
@@ -38,9 +41,26 @@ class AthleteAdmin(admin.ModelAdmin):
 admin.site.register(Athlete, AthleteAdmin)
 
 
+class ActiveListFilter(admin.SimpleListFilter):
+    title = "Show only currently active information"
+    parameter_name = "date_start"
+
+    def lookups(self, request, model_admin):
+        return (("active", "Active"),)
+
+    def queryset(self, request, queryset):
+        if self.value() == "active":
+            return queryset.filter(
+                (Q(date_start__lte=timezone.now()) | Q(date_start__isnull=True)),
+                (Q(date_end__gte=timezone.now()) | Q(date_end__isnull=True)),
+            )
+        return queryset
+
+
 class AthleteInformationAdmin(admin.ModelAdmin):
     autocomplete_fields = ["athlete"]
     list_display = ["athlete", "type", "value", "date_start", "date_end", "visibility"]
+    list_filter = ["type", "visibility", ActiveListFilter, "value"]
     search_fields = ["athlete__sport_id", "athlete__first_name", "athlete__last_name"]
 
     def get_queryset(self, request):
@@ -55,6 +75,7 @@ admin.site.register(AthleteInformation, AthleteInformationAdmin)
 class CategoryAdmin(admin.ModelAdmin):
     autocomplete_fields = ["sport"]
     list_display = ["sport", "name", "abbreviation", "gender", "min_age", "max_age", "team"]
+    list_filter = ["sport", "team", "gender", "historical"]
     search_fields = ["name", "abbreviation"]
 
     def get_queryset(self, request):
@@ -69,6 +90,7 @@ admin.site.register(Category, CategoryAdmin)
 class CategoryForCompetitionTypeAdmin(admin.ModelAdmin):
     autocomplete_fields = ["category", "type"]
     list_display = ["category", "type", "max_result", "min_result"]
+    list_filter = ["type"]
     search_fields = ["category__abbreviation", "category__name", "type__abbreviation", "type__name"]
 
     def get_queryset(self, request):
@@ -82,7 +104,21 @@ admin.site.register(CategoryForCompetitionType, CategoryForCompetitionTypeAdmin)
 
 class CompetitionAdmin(admin.ModelAdmin):
     autocomplete_fields = ["organization", "event", "type", "level"]
+    list_display = [
+        "name",
+        "date_start",
+        "date_end",
+        "type__abbreviation",
+        "level__abbreviation",
+        "organization__abbreviation",
+    ]
+    list_filter = ["approved", "public", "locked", "trial", "type__sport", "level", "type__abbreviation"]
     search_fields = ["name", "date_start"]
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        queryset = queryset.prefetch_related("type", "type__sport", "level", "organization")
+        return queryset
 
 
 admin.site.register(Competition, CompetitionAdmin)
@@ -90,6 +126,7 @@ admin.site.register(Competition, CompetitionAdmin)
 
 class CompetitionLevelAdmin(admin.ModelAdmin):
     list_display = ["name", "abbreviation"]
+    list_filter = ["historical"]
     search_fields = ["name", "abbreviation"]
 
 
@@ -99,6 +136,7 @@ admin.site.register(CompetitionLevel, CompetitionLevelAdmin)
 class CompetitionResultTypeAdmin(admin.ModelAdmin):
     autocomplete_fields = ["competition_type"]
     list_display = ["competition_type", "name", "abbreviation", "max_result", "min_result", "records"]
+    list_filter = ["records", "competition_type__sport"]
     search_fields = ["competition_type__name", "competition_type__abbreviation", "name", "abbreviation"]
 
     def get_queryset(self, request):
@@ -112,6 +150,7 @@ admin.site.register(CompetitionResultType, CompetitionResultTypeAdmin)
 
 class CompetitionTypeAdmin(admin.ModelAdmin):
     list_display = ["sport", "name", "abbreviation"]
+    list_filter = ["sport", "historical"]
     search_fields = ["name", "abbreviation"]
 
     def get_queryset(self, request):
@@ -125,6 +164,7 @@ admin.site.register(CompetitionType, CompetitionTypeAdmin)
 
 class CompetitionLayoutAdmin(admin.ModelAdmin):
     list_display = ["type", "label", "name", "block", "row", "col"]
+    list_filter = ["type"]
     search_fields = ["type", "label", "name"]
 
 
@@ -133,6 +173,7 @@ admin.site.register(CompetitionLayout, CompetitionLayoutAdmin)
 
 class DivisionAdmin(admin.ModelAdmin):
     list_display = ["name", "abbreviation"]
+    list_filter = ["sport", "historical"]
     search_fields = ["name", "abbreviation"]
 
 
@@ -141,6 +182,8 @@ admin.site.register(Division, DivisionAdmin)
 
 class EventAdmin(admin.ModelAdmin):
     autocomplete_fields = ["organization"]
+    list_display = ["name", "date_start", "date_end", "approved", "public", "locked"]
+    list_filter = ["approved", "public", "locked"]
     search_fields = ["name", "date_start"]
 
 
@@ -149,6 +192,12 @@ admin.site.register(Event, EventAdmin)
 
 class OrganizationAdmin(admin.ModelAdmin):
     search_fields = ["name", "abbreviation"]
+    list_filter = ["areas", "external", "historical"]
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        queryset = queryset.prefetch_related("areas")
+        return queryset
 
 
 admin.site.register(Organization, OrganizationAdmin)
@@ -157,6 +206,7 @@ admin.site.register(Organization, OrganizationAdmin)
 class RecordAdmin(admin.ModelAdmin):
     autocomplete_fields = ["result", "partial_result", "level", "type", "category"]
     list_display = ["result", "partial_result", "level", "type", "category", "date_start", "date_end"]
+    list_filter = ["level", "type", "category", "historical"]
     search_fields = ["result__competition__name", "result__result", "result__competition__date_start"]
 
     def get_queryset(self, request):
@@ -179,6 +229,7 @@ admin.site.register(Record, RecordAdmin)
 class RecordLevelAdmin(admin.ModelAdmin):
     autocomplete_fields = ["levels", "types"]
     list_display = ["name", "abbreviation"]
+    list_filter = ["base", "partial", "personal", "team", "decimals", "historical", "area"]
     search_fields = ["name", "abbreviation"]
 
     def get_queryset(self, request):
@@ -199,6 +250,8 @@ class ResultAdmin(admin.ModelAdmin):
         "elimination_category",
         "team_members",
     ]
+    list_display = ["competition__name", "first_name", "last_name", "result"]
+    list_filter = ["public", "approved", "team"]
     search_fields = ["athlete__sport_id", "athlete__first_name", "athlete__last_name", "competition__name"]
 
     def get_queryset(self, request):
@@ -212,7 +265,7 @@ admin.site.register(Result, ResultAdmin)
 
 class ResultPartialAdmin(admin.ModelAdmin):
     autocomplete_fields = ["result", "type"]
-    list_display = ["result", "type", "order", "value"]
+    list_display = ["result_id", "result__competition__type__abbreviation", "type__abbreviation", "order", "value"]
     search_fields = [
         "result__athlete__sport_id",
         "result__athlete__first_name",
@@ -223,7 +276,7 @@ class ResultPartialAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request)
-        queryset = queryset.prefetch_related("type__competition_type__sport")
+        queryset = queryset.prefetch_related("result", "result__competition", "result__competition__type", "type")
         return queryset
 
 
@@ -232,6 +285,7 @@ admin.site.register(ResultPartial, ResultPartialAdmin)
 
 class SportAdmin(admin.ModelAdmin):
     list_display = ["name", "abbreviation", "order"]
+    list_filter = ["historical"]
     search_fields = ["name", "abbreviation"]
 
 
@@ -239,7 +293,14 @@ admin.site.register(Sport, SportAdmin)
 
 
 class StatisticsLinkAdmin(admin.ModelAdmin):
-    list_display = ["group", "name", "link", "order", "public"]
+    list_display = [
+        "group",
+        "name",
+        "highlight",
+        "order",
+        "public",
+    ]
+    list_filter = ["public", "group"]
     search_fields = ["group", "name"]
 
 
