@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.0 - 2026-12-06
+- Added type to CompetitionResultType.
+- Added new competition notifications to sport managers.
+- Improved admin views.
+- Removed line numbers from translation files.
+- Added package cooldown to uv to prevent supply chain poisoning.
+- Added filters to check records management command
+- Added gender filtering to result list. Disabled by default.
+- Fixed area manager organizations.
+- Fixed event patch API schema.
+- Fixed competition permission when there is no event.
+- Fixed event contact permissions.
+- Updated requirements.
+
+### Updating notes
+Includes database changes, run migrations
+- Added type to CompetitionResultType
+
 ## 1.7.1 - 2026-06-06
 - Fixed uv.lock version
 
