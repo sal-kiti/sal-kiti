@@ -56,10 +56,11 @@ REST_FRAMEWORK = {
 SPECTACULAR_SETTINGS = {
     "TITLE": "Kiti API",
     "DESCRIPTION": "REST API for competition and results information.",
-    "VERSION": "1.7.1",
+    "VERSION": "1.8.1",
     "SERVE_INCLUDE_SCHEMA": False,
     "SCHEMA_PATH_PREFIX": r"/api/v[0-9]",
     "ENUM_NAME_OVERRIDES": {
+        "ResultTypeEnum": "results.models.competitions.CompetitionResultType.TYPES",
         "SizeChoicesEnum": "results.models.competitions.CompetitionLayout.SIZE_CHOICES",
     },
 }
