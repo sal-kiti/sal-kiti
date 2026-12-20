@@ -319,6 +319,12 @@ class EventTestCase(ResultsTestCase):
         competition.refresh_from_db()
         self.assertFalse(competition.approved)
 
+    def test_event_patch_with_json_array_body(self):
+        request = self.factory.patch(self.url + "1/", [{"approved": True}], format="json")
+        force_authenticate(request, user=self.staff_user)
+        response = self.viewset.as_view(actions={"patch": "partial_update"})(request, pk=1)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
     def test_event_delete_with_superuser(self):
         response = self._test_delete(user=self.superuser)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)

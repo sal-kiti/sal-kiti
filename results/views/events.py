@@ -103,7 +103,9 @@ class EventViewSet(viewsets.ModelViewSet):
 
     @extend_schema(request=EventPatchSchemaSerializer, responses=EventSerializer)
     def partial_update(self, request, *args, **kwargs):
-        self.include_competitions = request.data.get("include_competitions", False)
+        # A JSON array body isn't a dict; the serializer rejects it with 400.
+        if isinstance(request.data, dict):
+            self.include_competitions = request.data.get("include_competitions", False)
         return super().partial_update(request, *args, **kwargs)
 
     def _update_competitions(self, param, serializer):

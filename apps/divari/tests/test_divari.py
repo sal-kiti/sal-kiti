@@ -199,6 +199,12 @@ class CalculateSeasonApiTestCase(DivariTestCase):
             response = self.client.post(reverse("divari-calculate"), data)
             self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, data)
 
+    def test_invalid_json_body(self):
+        self.client.force_authenticate(self.staff)
+        for data in [[self.season.pk], {"season": None}, {"season": [self.season.pk]}]:
+            response = self.client.post(reverse("divari-calculate"), data, format="json")
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST, data)
+
 
 class CalculationTestCase(DivariTestCase):
     def test_results_form_teams_best_first_and_leftovers_do_not_count(self):
