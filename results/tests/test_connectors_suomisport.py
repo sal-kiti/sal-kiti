@@ -2,7 +2,7 @@ import datetime
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from results.connectors.suomisport import Suomisport
 from results.models.athletes import Athlete
@@ -150,6 +150,11 @@ class TestSuomiSport(Suomisport):
 
 
 class SuomisportCase(TestCase):
+    @override_settings(SUOMISPORT={"BASE_URL": "https://example.org/api/"})
+    def test_missing_required_setting_raises(self):
+        with self.assertRaises(KeyError):
+            Suomisport()
+
     def test_get_licence_types(self):
         obj = TestSuomiSport()
         result = obj.get_licence_types()
