@@ -87,3 +87,17 @@ venv.bak/
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
 .ebextensions/*
+
+# Local plans for agentic development
+.plans/
+
+# Tool caches and generated output
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.scannerwork/
+.sonarlint/
+
+# AI agent local state
+.agentbridge/
+.claude/settings.local.json
