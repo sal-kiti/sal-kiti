@@ -4,7 +4,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("results", "0017_alter_division_options_division_order_division_sport"),
     ]

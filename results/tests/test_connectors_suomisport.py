@@ -140,7 +140,6 @@ class OAuth(object):
 
 
 class TestSuomiSport(Suomisport):
-
     def __init__(self):
         self.base_url = ""
         self.organization_id = "1"

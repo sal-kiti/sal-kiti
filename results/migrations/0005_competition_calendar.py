@@ -8,7 +8,6 @@ import results.mixins.change_log
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("results", "0004_categoryforcompetitiontype_check_record_partial"),
     ]
