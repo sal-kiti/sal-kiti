@@ -1,3 +1,4 @@
+from django.apps import apps as django_apps
 from django.contrib import admin
 from django.urls import include, path
 from django.utils.translation import gettext_lazy as _
@@ -27,3 +28,11 @@ urlpatterns = [
     path("swagger/", RedirectView.as_view(url="/api/schema/swagger/")),
     path("", TemplateView.as_view(template_name="index.html")),
 ]
+
+# Optional apps (KITI_OPTIONAL_APPS) are mounted before the catch-all "api/" router.
+optional_urlpatterns = []
+if django_apps.is_installed("apps.sjal_ranking"):
+    optional_urlpatterns.append(path("api/sjal/", include("apps.sjal_ranking.urls")))
+if django_apps.is_installed("apps.divari"):
+    optional_urlpatterns.append(path("api/divari/", include("apps.divari.urls")))
+urlpatterns = optional_urlpatterns + urlpatterns
