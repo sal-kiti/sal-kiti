@@ -82,7 +82,9 @@ class ResultPartialSerializer(serializers.ModelSerializer):
         """
         user = self.context["request"].user
         if not self._check_permission(data, user):
-            raise serializers.ValidationError(_("No permission to alter or create a result."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create a result."), code="permission_denied"
+            )
         if data["type"].competition_type != data["result"].competition.type:
             raise serializers.ValidationError(_("Partial result type does not match competition type."))
         if (
@@ -547,7 +549,9 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer, EagerLoadi
         """
         user = self.context["request"].user
         if not self._check_permission(data, user):
-            raise serializers.ValidationError(_("No permission to alter or create a result."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create a result."), code="permission_denied"
+            )
         self._check_team_status(data)
         athletes, team = self._get_athletes(data)
         category = self._get_category(data)

@@ -106,7 +106,7 @@ class EventSerializer(serializers.ModelSerializer, EagerLoadingMixin):
     @staticmethod
     def validate_toc_agreement(value):
         if not value:
-            raise serializers.ValidationError(_("Must agree to the terms and conditions."), 403)
+            raise serializers.ValidationError(_("Must agree to the terms and conditions."))
         return value
 
     def validate(self, data):
@@ -118,7 +118,7 @@ class EventSerializer(serializers.ModelSerializer, EagerLoadingMixin):
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), 403)
+            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
         if "date_end" in data and "date_start" in data and data["date_end"] < data["date_start"]:
             raise serializers.ValidationError(_("Start date may not be later than End date."))
         if (
@@ -137,9 +137,13 @@ class EventSerializer(serializers.ModelSerializer, EagerLoadingMixin):
         if not (self.instance and self.instance.organization.group in user.groups.all()) and (
             "organization" not in data or data["organization"].group not in user.groups.all()
         ):
-            raise serializers.ValidationError(_("No permission to alter or create an event."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create an event."), code="permission_denied"
+            )
         if (self.instance and self.instance.locked) or ("locked" in data and data["locked"]):
-            raise serializers.ValidationError(_("No permission to alter or create a locked event."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create a locked event."), code="permission_denied"
+            )
         if settings.EVENT_PUBLISH_REQUIRES_STAFF and (
             (not self.instance or not self.instance.public) and "public" in data and data["public"]
         ):

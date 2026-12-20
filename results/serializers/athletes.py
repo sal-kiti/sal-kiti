@@ -80,11 +80,13 @@ class AthleteSerializer(serializers.ModelSerializer, EagerLoadingMixin):
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), 403)
+            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
         if user.is_superuser or user.is_staff:
             return data
         if "organization" not in data or not data["organization"].external:
-            raise serializers.ValidationError(_("No permission to create non external athlete"), 403)
+            raise serializers.ValidationError(
+                _("No permission to create non external athlete"), code="permission_denied"
+            )
         return data
 
 

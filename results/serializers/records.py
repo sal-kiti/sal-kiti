@@ -47,7 +47,9 @@ class RecordSerializer(serializers.ModelSerializer):
                 or self.instance.type.sport.is_manager(user)
             )
         ):
-            raise serializers.ValidationError(_("No permission to alter or create a record."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create a record."), code="permission_denied"
+            )
         return data
 
 

@@ -180,7 +180,7 @@ class CompetitionSerializer(serializers.ModelSerializer, EagerLoadingMixin):
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), 403)
+            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
         self._check_dates(data)
         if (
             user.is_superuser
@@ -204,14 +204,18 @@ class CompetitionSerializer(serializers.ModelSerializer, EagerLoadingMixin):
         if not (self.instance and self.instance.organization.group in user.groups.all()) and (
             "organization" not in data or data["organization"].group not in user.groups.all()
         ):
-            raise serializers.ValidationError(_("No permission to alter or create an competition."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create an competition."), code="permission_denied"
+            )
         if (
             self.instance
             and (self.instance.locked or self.instance.event.locked)
             or ("locked" in data and data["locked"])
             or (not self.instance and data["event"].locked)
         ):
-            raise serializers.ValidationError(_("No permission to alter or create a locked competition."), 403)
+            raise serializers.ValidationError(
+                _("No permission to alter or create a locked competition."), code="permission_denied"
+            )
         if settings.COMPETITION_PUBLISH_REQUIRES_STAFF and (
             (not self.instance or not self.instance.public) and "public" in data and data["public"]
         ):
