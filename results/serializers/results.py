@@ -5,7 +5,8 @@ from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
 
 from results.mixins.eager_loading import EagerLoadingMixin
-from results.models.categories import CategoryForCompetitionType
+from results.models.categories import Category, CategoryForCompetitionType
+from results.models.organizations import Organization
 from results.models.results import Result, ResultPartial
 from results.serializers.athletes import AthleteLimitedSerializer, AthleteNameSerializer
 from results.serializers.competitions import (
@@ -16,7 +17,7 @@ from results.serializers.records import RecordLimitedSerializer
 from results.utils.requirements import get_missing_requirement
 
 
-class ResultPartialSerializer(serializers.ModelSerializer):
+class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
     """
     Serializer for partial results
     """
@@ -118,13 +119,14 @@ class ResultPartialNestedSerializer(ResultPartialSerializer):
         return data
 
 
-class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer, EagerLoadingMixin):
+class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], EagerLoadingMixin):
     """
     Serializer for results
     """
 
     dry_run = serializers.BooleanField(required=False)
-    partial = ResultPartialNestedSerializer(many=True, required=False)
+    # DRF moves declared fields into _declared_fields, so this field doesn't replace BaseSerializer.partial.
+    partial = ResultPartialNestedSerializer(many=True, required=False)  # type: ignore[assignment]
     permissions = DRYPermissionsField()
 
     _PREFETCH_RELATED_FIELDS = [
@@ -583,7 +585,7 @@ class ResultPartialLimitedSerializer(ResultPartialSerializer):
         fields = ("id", "type", "order", "value", "decimals", "code", "time", "text")
 
 
-class ResultLimitedSerializer(QueryFieldsMixin, serializers.ModelSerializer, EagerLoadingMixin):
+class ResultLimitedSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], EagerLoadingMixin):
     """
     Serializer for limited result information
     """
@@ -591,12 +593,13 @@ class ResultLimitedSerializer(QueryFieldsMixin, serializers.ModelSerializer, Eag
     athlete = AthleteLimitedSerializer(read_only=True)
     team_members = AthleteNameSerializer(read_only=True, many=True)
     competition = CompetitionLimitedSerializer(read_only=True)
-    partial = ResultPartialLimitedSerializer(many=True, read_only=True)
+    # DRF moves declared fields into _declared_fields, so this field doesn't replace BaseSerializer.partial.
+    partial = ResultPartialLimitedSerializer(many=True, read_only=True)  # type: ignore[assignment]
     record = RecordLimitedSerializer(many=True, read_only=True)
 
-    category = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
-    elimination_category = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
-    organization = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
+    category = serializers.SlugRelatedField[Category](read_only=True, slug_field="abbreviation")
+    elimination_category = serializers.SlugRelatedField[Category](read_only=True, slug_field="abbreviation")
+    organization = serializers.SlugRelatedField[Organization](read_only=True, slug_field="abbreviation")
 
     _PREFETCH_RELATED_FIELDS = [
         "athlete",

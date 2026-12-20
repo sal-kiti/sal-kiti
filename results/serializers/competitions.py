@@ -18,7 +18,7 @@ from results.serializers.organizations import OrganizationSerializer
 from results.utils.custom_validation import CustomValidation
 
 
-class CompetitionLevelSerializer(serializers.ModelSerializer):
+class CompetitionLevelSerializer(serializers.ModelSerializer[CompetitionLevel]):
     """
     Serializer for competition levels
     """
@@ -39,7 +39,7 @@ class CompetitionLevelSerializer(serializers.ModelSerializer):
         )
 
 
-class CompetitionTypeSerializer(serializers.ModelSerializer):
+class CompetitionTypeSerializer(serializers.ModelSerializer[CompetitionType]):
     """
     Serializer for competition types
     """
@@ -65,7 +65,7 @@ class CompetitionTypeSerializer(serializers.ModelSerializer):
         )
 
 
-class CompetitionLayoutSerializer(serializers.ModelSerializer):
+class CompetitionLayoutSerializer(serializers.ModelSerializer[CompetitionLayout]):
     """
     Serializer for competition layouts
     """
@@ -77,7 +77,7 @@ class CompetitionLayoutSerializer(serializers.ModelSerializer):
         fields = ("id", "type", "label", "name", "block", "row", "col", "order", "hide", "show", "permissions")
 
 
-class CompetitionResultTypeSerializer(serializers.ModelSerializer):
+class CompetitionResultTypeSerializer(serializers.ModelSerializer[CompetitionResultType]):
     """
     Serializer for competition result types
     """
@@ -89,7 +89,7 @@ class CompetitionResultTypeSerializer(serializers.ModelSerializer):
         fields = ("id", "competition_type", "name", "abbreviation", "max_result", "min_result", "type", "permissions")
 
 
-class CompetitionResultTypeLimitedSerializer(serializers.ModelSerializer):
+class CompetitionResultTypeLimitedSerializer(serializers.ModelSerializer[CompetitionResultType]):
     """
     Limited serializer for competition result types
     """
@@ -99,7 +99,7 @@ class CompetitionResultTypeLimitedSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "abbreviation", "type")
 
 
-class CompetitionSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class CompetitionSerializer(serializers.ModelSerializer[Competition], EagerLoadingMixin):
     """
     Serializer for competitions
     """

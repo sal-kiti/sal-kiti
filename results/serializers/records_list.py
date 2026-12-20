@@ -1,15 +1,18 @@
+from django.db.models import QuerySet
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
 
 from results.mixins.eager_loading import EagerLoadingMixin
-from results.models.records import Record
+from results.models.categories import Category
+from results.models.organizations import Organization
+from results.models.records import Record, RecordLevel
 from results.models.results import Result
 from results.serializers.athletes import AthleteLimitedSerializer
 from results.serializers.competitions import CompetitionLimitedSerializer
 from results.serializers.results import ResultPartialLimitedSerializer
 
 
-class ResultRecordListSerializer(serializers.ModelSerializer):
+class ResultRecordListSerializer(serializers.ModelSerializer[Result]):
     """
     Serializer for limited result information
     """
@@ -18,7 +21,7 @@ class ResultRecordListSerializer(serializers.ModelSerializer):
     competition = CompetitionLimitedSerializer(read_only=True)
     team_members = AthleteLimitedSerializer(read_only=True, many=True)
 
-    organization = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
+    organization = serializers.SlugRelatedField[Organization](read_only=True, slug_field="abbreviation")
 
     class Meta:
         model = Result
@@ -38,7 +41,7 @@ class ResultRecordListSerializer(serializers.ModelSerializer):
         )
 
 
-class RecordListSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class RecordListSerializer(serializers.ModelSerializer[Record], EagerLoadingMixin):
     """
     Serializer for listing records.
     """
@@ -46,12 +49,12 @@ class RecordListSerializer(serializers.ModelSerializer, EagerLoadingMixin):
     result = ResultRecordListSerializer(read_only=True)
     partial_result = ResultPartialLimitedSerializer(read_only=True)
 
-    level = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
-    category = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
+    level = serializers.SlugRelatedField[RecordLevel](read_only=True, slug_field="abbreviation")
+    category = serializers.SlugRelatedField[Category](read_only=True, slug_field="abbreviation")
 
     permissions = DRYPermissionsField()
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Record]:
         """
         Filter to active records
         """

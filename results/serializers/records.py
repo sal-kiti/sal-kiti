@@ -3,10 +3,11 @@ from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
 
 from results.mixins.eager_loading import EagerLoadingMixin
+from results.models.categories import Category
 from results.models.records import Record, RecordLevel
 
 
-class RecordSerializer(serializers.ModelSerializer):
+class RecordSerializer(serializers.ModelSerializer[Record]):
     """
     Serializer for records.
     """
@@ -60,15 +61,15 @@ class RecordLimitedSerializer(RecordSerializer):
 
     permissions = DRYPermissionsField()
 
-    level = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
-    category = serializers.SlugRelatedField(read_only=True, slug_field="abbreviation")
+    level = serializers.SlugRelatedField[RecordLevel](read_only=True, slug_field="abbreviation")
+    category = serializers.SlugRelatedField[Category](read_only=True, slug_field="abbreviation")
 
     class Meta:
         model = Record
         fields = ("id", "level", "approved", "partial_result", "category", "date_end", "historical")
 
 
-class RecordLevelSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class RecordLevelSerializer(serializers.ModelSerializer[RecordLevel], EagerLoadingMixin):
     """
     Serializer for record levels.
     """

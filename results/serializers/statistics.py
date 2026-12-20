@@ -4,7 +4,7 @@ from rest_framework import serializers
 from results.models.statistics import StatisticsLink
 
 
-class StatisticsLinkSerializer(serializers.ModelSerializer):
+class StatisticsLinkSerializer(serializers.ModelSerializer[StatisticsLink]):
     """
     Serializer for statistics links
     """
