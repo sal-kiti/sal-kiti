@@ -100,7 +100,6 @@ module = [
     "results.serializers.events",
     "results.serializers.records",
     "results.serializers.results",
-    "results.tests.test_views_competitions",
     "results.tests.test_views_records",
     "results.tests.test_views_results",
     "results.views.results",

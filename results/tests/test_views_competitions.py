@@ -24,7 +24,7 @@ from results.tests.factories.competitions import (
 )
 from results.tests.factories.events import EventFactory
 from results.tests.factories.results import ResultFactory
-from results.tests.utils import ResultsTestCase, require
+from results.tests.utils import RequestData, ResultsTestCase, require
 from results.views.competitions import (
     CompetitionLayoutViewSet,
     CompetitionLevelViewSet,
@@ -459,7 +459,7 @@ class CompetitionNotificationTestCase(TestCase):
     def test_competition_create_no_notification(self) -> None:
         competition = CompetitionFactory.create()
         self.assertEqual(
-            "New event created by " + require(competition.event).organization.abbreviation,
+            "New event created by " + require(require(competition.event).organization).abbreviation,
             mail.outbox[len(mail.outbox) - 1].subject,
         )
 
@@ -538,8 +538,9 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.object = CompetitionFactory.create()
         require(self.object.organization).group = self.group
         require(self.object.organization).save()
-        require(self.object.event).organization.group = self.group
-        require(self.object.event).organization.group.save()
+        event_organization = require(require(self.object.event).organization)
+        event_organization.group = self.group
+        event_organization.group.save()
         self.data = {
             "name": self.object.name,
             "date_start": self.object.date_start.strftime("%Y-%m-%d"),
@@ -567,12 +568,6 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.viewset = CompetitionViewSet
         self.model = Competition
 
-    def _test_access(self, user):
-        request = self.factory.get(self.url + "1/")
-        force_authenticate(request, user=user)
-        view = self.viewset.as_view(actions={"get": "retrieve"})
-        return view(request, pk=self.object.pk)
-
     def _test_access_not_public(self, user: User | None, limit: str = "authenticated") -> Response:
         self.object.public = False
         self.object.save()
@@ -583,7 +578,7 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
             result = view(request, pk=self.object.pk)
         return result
 
-    def _test_create(self, user, data, locked=True):
+    def _test_create(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             require(self.object.event).locked = False
             require(self.object.event).save()
@@ -593,7 +588,7 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         view = self.viewset.as_view(actions={"post": "create"})
         return view(request)
 
-    def _test_delete(self, user, locked=True):
+    def _test_delete(self, user: User | None, locked: bool = True) -> Response:
         if not locked:
             require(self.object.event).locked = False
             require(self.object.event).save()
@@ -603,7 +598,7 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         view = self.viewset.as_view(actions={"delete": "destroy"})
         return view(request, pk=1)
 
-    def _test_update(self, user, data, locked=True):
+    def _test_update(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             require(self.object.event).locked = False
             require(self.object.event).save()
@@ -613,7 +608,7 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         view = self.viewset.as_view(actions={"put": "update"})
         return view(request, pk=1)
 
-    def _test_patch(self, user, data, locked=True):
+    def _test_patch(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             require(self.object.event).locked = False
             require(self.object.event).save()
@@ -670,12 +665,12 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_access_not_public_sports_manager(self) -> None:
-        self.user.groups.add(require(self.object.type.sport.manager))
+        self.user.groups.add(require(require(self.object.type.sport).manager))
         response = self._test_access_not_public(user=self.user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_access_not_public_sports_manager_staff_limit(self) -> None:
-        self.user.groups.add(require(self.object.type.sport.manager))
+        self.user.groups.add(require(require(self.object.type.sport).manager))
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -748,12 +743,12 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_update_with_sport_manager(self) -> None:
-        self.user.groups.add(require(self.object.type.sport.manager))
+        self.user.groups.add(require(require(self.object.type.sport).manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_locked_competition_update_with_sport_manager(self) -> None:
-        self.user.groups.add(require(self.object.type.sport.manager))
+        self.user.groups.add(require(require(self.object.type.sport).manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -766,14 +761,14 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
     def test_competition_patch_future_time_with_staffuser(self) -> None:
         response = self._test_patch(
             user=self.staff_user,
-            data={"date_end": (self.object.event.date_end + timedelta(days=1)).strftime("%Y-%m-%d")},
+            data={"date_end": (require(self.object.event).date_end + timedelta(days=1)).strftime("%Y-%m-%d")},
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_competition_patch_past_time_with_staffuser(self) -> None:
         response = self._test_patch(
             user=self.staff_user,
-            data={"date_start": (self.object.event.date_start + timedelta(days=-1)).strftime("%Y-%m-%d")},
+            data={"date_start": (require(self.object.event).date_start + timedelta(days=-1)).strftime("%Y-%m-%d")},
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
