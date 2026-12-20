@@ -5,6 +5,7 @@ usage: ./manage.py suomisportorganizations
 """
 
 from sys import stderr
+from typing import Any
 
 from django.core.management.base import BaseCommand
 
@@ -17,7 +18,7 @@ class Command(BaseCommand):
     args = "None"
     help = "Get organizations from Suomisport"
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         try:
             suomisport = Suomisport()
             suomisport.get_organizations(print_to_stdout=True)

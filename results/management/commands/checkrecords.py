@@ -5,28 +5,34 @@ usage: ./manage.py checkrecords
 """
 
 from datetime import date
+from typing import Any, TypeVar
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
+from django.db.models import QuerySet
 
 from results.models.results import Result, ResultPartial
 from results.utils.records import check_records, check_records_partial
 
+_ResultT = TypeVar("_ResultT", Result, ResultPartial)
+
 
 class Command(BaseCommand):
-    """Approve records"""
+    """Check results and partial results for records, from oldest to newest."""
 
     args = "None"
     help = "Approve records"
 
-    def __init__(self):
-        super().__init__()
+    # Any: the same arguments as BaseCommand.__init__().
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        """Set the default filters."""
+        super().__init__(*args, **kwargs)
         self.verbosity = 0
-        self.sports = []
-        self.competition_types = []
-        self.competition_levels = []
-        self.date = None
+        self.sports: list[str] = []
+        self.competition_types: list[str] = []
+        self.competition_levels: list[str] = []
+        self.date: date | None = None
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "-r",
             "--results",
@@ -70,7 +76,11 @@ class Command(BaseCommand):
             help="Checks only results greater and equal to given date (ISO format, e.g. 2024-01-01)",
         )
 
-    def get_queryset(self, queryset, prefix=""):
+    def get_queryset(self, queryset: QuerySet[_ResultT], prefix: str = "") -> QuerySet[_ResultT]:
+        """Filter the queryset with the command options.
+
+        :param prefix: lookup path from the queryset's model to the result, e.g. ``"result__"``.
+        """
         q = queryset.filter(**{f"{prefix}organization__external": False})
         if self.sports:
             q = q.filter(**{f"{prefix}competition__type__sport__abbreviation__in": self.sports})
@@ -82,7 +92,8 @@ class Command(BaseCommand):
             q = q.filter(**{f"{prefix}competition__date_start__gte": self.date})
         return q
 
-    def check_results(self):
+    def check_results(self) -> None:
+        """Check the results for records."""
         results = self.get_queryset(Result.objects.all())
         results = results.order_by("competition__date_start", "-result")
         for result in results:
@@ -92,7 +103,8 @@ class Command(BaseCommand):
             if created and self.verbosity:
                 self.stdout.write(f"Created {len(created)} record(s) for result {result}")
 
-    def check_partial_results(self):
+    def check_partial_results(self) -> None:
+        """Check the partial results for records."""
         partials = self.get_queryset(ResultPartial.objects.all(), prefix="result__")
         partials = partials.order_by("result__competition__date_start", "-value")
         for partial in partials:
@@ -102,14 +114,14 @@ class Command(BaseCommand):
             if created and self.verbosity:
                 self.stdout.write(f"Created {len(created)} record(s) for partial result {partial}")
 
-    def handle(self, *args, **options):
-        self.verbosity = options.get("verbosity")
-        check_results = options.get("check_results")
-        check_partial_results = options.get("check_partial_results")
-        self.sports = options.get("sports")
-        self.competition_types = options.get("competition_types")
-        self.competition_levels = options.get("competition_levels")
-        self.date = options.get("date")
+    def handle(self, *args: Any, **options: Any) -> None:
+        self.verbosity = options["verbosity"]
+        check_results = options["check_results"]
+        check_partial_results = options["check_partial_results"]
+        self.sports = options["sports"]
+        self.competition_types = options["competition_types"]
+        self.competition_levels = options["competition_levels"]
+        self.date = options["date"]
         if check_results:
             self.check_results()
         if check_partial_results:

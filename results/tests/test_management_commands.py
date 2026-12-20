@@ -1,14 +1,18 @@
-from datetime import timedelta
+import tempfile
+from datetime import date, timedelta
 from io import StringIO
+from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
 
+from results.models.athletes import Athlete
 from results.models.competitions import Competition
 from results.models.events import Event
 from results.models.records import RecordLevel
 from results.models.results import Result
+from results.tests.factories.organizations import OrganizationFactory
 from results.tests.factories.results import ResultFactory, ResultPartialFactory
 
 
@@ -116,3 +120,40 @@ class TestRecordCheck(TestCase):
             stdout=out,
         )
         self.assertEqual("", out.getvalue())
+
+
+class ImportAthletes(TestCase):
+    def setUp(self):
+        User.objects.create(username="logger")
+        self.club = OrganizationFactory.create(name="Club")
+        self.other_club = OrganizationFactory.create(name="Other club")
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "athletes.csv"
+
+    def _import(self, rows: list[str]) -> None:
+        self.path.write_text("\n".join(["# sport_id,last_name,first_name,date_of_birth,gender,organization", *rows]))
+        call_command("importathletes", i=str(self.path), verbosity=0)
+
+    def test_creates_and_updates_athletes(self):
+        self._import(
+            [
+                f"1001,Virtanen,Aino,2000-01-02,W,{self.club.pk}",
+                f"1001,Virtanen,Aino,2000-01-02,W,{self.other_club.pk}",
+                "1002,Korhonen,Eino,1990-05-06,M,unknown",
+            ]
+        )
+        athlete = Athlete.objects.get(sport_id="1001")
+        self.assertEqual((athlete.first_name, athlete.last_name), ("Aino", "Virtanen"))
+        self.assertEqual(athlete.date_of_birth, date(2000, 1, 2))
+        self.assertEqual(athlete.organization, self.club)
+        self.assertEqual(list(athlete.additional_organizations.all()), [self.other_club])
+        self.assertFalse(Athlete.objects.filter(sport_id="1002").exists())
+
+    def test_updates_existing_athlete_in_a_new_import(self):
+        self._import([f"1001,Virtanen,Aino,2000-01-02,W,{self.club.pk}"])
+        self._import([f"1001,Virtanen-Koski,Aino,2000-01-03,W,{self.other_club.pk}"])
+        athlete = Athlete.objects.get(sport_id="1001")
+        self.assertEqual(athlete.last_name, "Virtanen-Koski")
+        self.assertEqual(athlete.date_of_birth, date(2000, 1, 3))
+        self.assertEqual(athlete.organization, self.other_club)
