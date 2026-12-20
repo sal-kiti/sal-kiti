@@ -151,16 +151,16 @@ class TestSuomiSport(Suomisport):
 
 class SuomisportCase(TestCase):
     @override_settings(SUOMISPORT={"BASE_URL": "https://example.org/api/"})
-    def test_missing_required_setting_raises(self):
+    def test_missing_required_setting_raises(self) -> None:
         with self.assertRaises(KeyError):
             Suomisport()
 
-    def test_get_licence_types(self):
+    def test_get_licence_types(self) -> None:
         obj = TestSuomiSport()
         result = obj.get_licence_types()
         self.assertEqual(result[0]["id"], 5)
 
-    def test_get_licences(self):
+    def test_get_licences(self) -> None:
         obj = TestSuomiSport()
         result = obj.get_licences(1, 1)
         self.assertEqual(len(result), 2)
@@ -179,7 +179,7 @@ class SuomisportCase(TestCase):
         self.assertEqual(Athlete.objects.get(id=2).first_name, "Maju")
         self.assertEqual(Athlete.objects.get(id=2).last_name, "Aina-Meikäläinen")
 
-    def test_ignore_athlete_updates(self):
+    def test_ignore_athlete_updates(self) -> None:
         User.objects.create_user("log")
         OrganizationFactory.create(sport_id=1)
         athlete = AthleteFactory.create(sport_id="123456789", no_auto_update=True)

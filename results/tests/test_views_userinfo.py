@@ -10,11 +10,11 @@ from results.models.sports import Sport
 
 
 class UserInfoTestCase(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.factory = RequestFactory()
         self.url = reverse("current-user")
 
-    def test_userinfo_access_object_without_user(self):
+    def test_userinfo_access_object_without_user(self) -> None:
         data = {
             "is_authenticated": False,
             "is_superuser": False,
@@ -47,15 +47,15 @@ class UserInfoTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.content.decode(), json.dumps(data))
 
-    def test_userinfo_access_object_with_normal_user(self):
+    def test_userinfo_access_object_with_normal_user(self) -> None:
         user = User.objects.create(username="tester", first_name="Testname")
         self._test_userinfo_access(user)
 
-    def test_userinfo_access_object_with_superuser(self):
+    def test_userinfo_access_object_with_superuser(self) -> None:
         user = User.objects.create(username="superuser", is_superuser=True, email="admin@example.org")
         self._test_userinfo_access(user)
 
-    def test_manager_info(self):
+    def test_manager_info(self) -> None:
         area = Area.objects.create(name="Area", abbreviation="area")
         org = Organization.objects.create(name="Org", abbreviation="org")
         org.areas.add(area)

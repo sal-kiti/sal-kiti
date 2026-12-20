@@ -16,8 +16,8 @@ from results.tests.utils import ResultsTestCase
 from results.views.events import EventContactViewSet, EventViewSet
 
 
-class EventTestCase(ResultsTestCase):
-    def setUp(self):
+class EventTestCase(ResultsTestCase[Event]):
+    def setUp(self) -> None:
         self.factory = APIRequestFactory()
         self.user = User.objects.create(username="tester")
         self.group = Group.objects.create(name="testgroup")
@@ -58,53 +58,53 @@ class EventTestCase(ResultsTestCase):
             result = view(request, pk=self.object.pk)
         return result
 
-    def test_event_access_list(self):
+    def test_event_access_list(self) -> None:
         request = self.factory.get(self.url)
         view = self.viewset.as_view(actions={"get": "list"})
         response = view(request)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_object_without_user(self):
+    def test_event_access_object_without_user(self) -> None:
         response = self._test_access(user=None)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for key in self.data:
             self.assertEqual(response.data[key], self.data[key])
 
-    def test_event_access_object_with_normal_user(self):
+    def test_event_access_object_with_normal_user(self) -> None:
         response = self._test_access(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for key in self.data:
             self.assertEqual(response.data[key], self.data[key])
 
-    def test_event_access_not_public_without_user_no_limit(self):
+    def test_event_access_not_public_without_user_no_limit(self) -> None:
         response = self._test_access_not_public(user=None, limit="none")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_without_user(self):
+    def test_event_access_not_public_without_user(self) -> None:
         response = self._test_access_not_public(user=None, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_event_access_not_public_without_user_staff_limit(self):
+    def test_event_access_not_public_without_user_staff_limit(self) -> None:
         response = self._test_access_not_public(user=None, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_event_access_not_public_with_normal_user(self):
+    def test_event_access_not_public_with_normal_user(self) -> None:
         response = self._test_access_not_public(user=self.user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_with_normal_user_staff_limit(self):
+    def test_event_access_not_public_with_normal_user_staff_limit(self) -> None:
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_event_access_not_public_organization_user(self):
+    def test_event_access_not_public_organization_user(self) -> None:
         response = self._test_access_not_public(user=self.organization_user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_organization_user_staff_limit(self):
+    def test_event_access_not_public_organization_user_staff_limit(self) -> None:
         response = self._test_access_not_public(user=self.organization_user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_sports_manager_staff_limit(self):
+    def test_event_access_not_public_sports_manager_staff_limit(self) -> None:
         competition = CompetitionFactory.create(event=self.object)
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
@@ -112,7 +112,7 @@ class EventTestCase(ResultsTestCase):
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_area_manager(self):
+    def test_event_access_not_public_area_manager(self) -> None:
         area_group = Group.objects.create(name="AreaGroup")
         area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
         self.object.organization.areas.add(area)
@@ -120,7 +120,7 @@ class EventTestCase(ResultsTestCase):
         response = self._test_access_not_public(user=self.user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_area_manager_staff_limit(self):
+    def test_event_access_not_public_area_manager_staff_limit(self) -> None:
         area_group = Group.objects.create(name="AreaGroup")
         area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
         self.object.organization.areas.add(area)
@@ -128,15 +128,15 @@ class EventTestCase(ResultsTestCase):
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_staff(self):
+    def test_event_access_not_public_staff(self) -> None:
         response = self._test_access_not_public(user=self.staff_user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_access_not_public_staff_staff_limit(self):
+    def test_event_access_not_public_staff_staff_limit(self) -> None:
         response = self._test_access_not_public(user=self.staff_user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_has_results(self):
+    def test_event_has_results(self) -> None:
         competition = CompetitionFactory.create(event=self.object, public=False)
         public_competition = CompetitionFactory.create(event=self.object, public=True)
         request = self.factory.get(self.url + "1/")
@@ -154,36 +154,36 @@ class EventTestCase(ResultsTestCase):
         response = view(request, pk=self.object.pk)
         self.assertTrue(response.data["has_results"])
 
-    def test_event_update_without_user(self):
+    def test_event_update_without_user(self) -> None:
         response = self._test_update(user=None, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_event_update_with_superuser(self):
+    def test_event_update_with_superuser(self) -> None:
         response = self._test_update(user=self.superuser, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_update_with_staffruser(self):
+    def test_event_update_with_staffruser(self) -> None:
         response = self._test_update(user=self.staff_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_update_with_organizational_user(self):
+    def test_event_update_with_organizational_user(self) -> None:
         self.object.locked = False
         self.object.save()
         response = self._test_update(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_update_with_organizational_user_locked(self):
+    def test_event_update_with_organizational_user_locked(self) -> None:
         response = self._test_update(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_event_update_with_area_user_locked(self):
+    def test_event_update_with_area_user_locked(self) -> None:
         area = Area.objects.create(name="Area 1", abbreviation="area1")
         self.user.groups.add(area.manager)
         self.object.organization.areas.add(area)
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_update_with_sport_manager_no_sport_competition(self):
+    def test_event_update_with_sport_manager_no_sport_competition(self) -> None:
         sport = SportFactory.create()
         other_sport = SportFactory.create(abbreviation="other")
         CompetitionFactory.create(event=self.object, type__sport=other_sport)
@@ -191,24 +191,24 @@ class EventTestCase(ResultsTestCase):
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_event_update_with_sport_manager(self):
+    def test_event_update_with_sport_manager(self) -> None:
         competition = CompetitionFactory.create(event=self.object)
         self.user.groups.add(competition.type.sport.manager)
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_event_update_with_normal_user(self):
+    def test_event_update_with_normal_user(self) -> None:
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_event_publish_with_staffruser(self):
+    def test_event_publish_with_staffruser(self) -> None:
         self.object.public = False
         self.object.save()
         response = self._test_patch(user=self.staff_user, data={"public": True})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     @override_settings(EVENT_PUBLISH_REQUIRES_STAFF=False)
-    def test_event_publish_with_organizational_user_permitted(self):
+    def test_event_publish_with_organizational_user_permitted(self) -> None:
         self.object.locked = False
         self.object.public = False
         self.object.save()
@@ -216,80 +216,80 @@ class EventTestCase(ResultsTestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     @override_settings(EVENT_PUBLISH_REQUIRES_STAFF=True)
-    def test_event_publish_with_organizational_user_not_permitted(self):
+    def test_event_publish_with_organizational_user_not_permitted(self) -> None:
         self.object.locked = False
         self.object.public = False
         self.object.save()
         response = self._test_patch(user=self.organization_user, data={"public": True})
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_event_create_without_user(self):
+    def test_event_create_without_user(self) -> None:
         response = self._test_create(user=None, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_event_create_with_superuser(self):
+    def test_event_create_with_superuser(self) -> None:
         response = self._test_create(user=self.superuser, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(self.model.objects.all().count(), 2)
         for key in self.newdata:
             self.assertEqual(response.data[key], self.newdata[key])
 
-    def test_event_create_existing_with_superuser(self):
+    def test_event_create_existing_with_superuser(self) -> None:
         response = self._test_create(user=self.superuser, data=self.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_event_create_with_staffuser(self):
+    def test_event_create_with_staffuser(self) -> None:
         response = self._test_create(user=self.staff_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(self.model.objects.all().count(), 2)
         for key in self.newdata:
             self.assertEqual(response.data[key], self.newdata[key])
 
-    def test_event_create_existing_with_staffuser(self):
+    def test_event_create_existing_with_staffuser(self) -> None:
         response = self._test_create(user=self.staff_user, data=self.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_event_create_with_organization_user(self):
+    def test_event_create_with_organization_user(self) -> None:
         response = self._test_create(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(mail.outbox[0].subject, "New event created by " + self.object.organization.abbreviation)
 
-    def test_event_create_with_normal_user(self):
+    def test_event_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_event_delete_with_user(self):
+    def test_event_delete_with_user(self) -> None:
         response = self._test_delete(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_event_delete_with_organization_user(self):
+    def test_event_delete_with_organization_user(self) -> None:
         self.object.locked = False
         self.object.save()
         response = self._test_delete(user=self.organization_user)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-    def test_event_delete_approved_with_organization_user(self):
+    def test_event_delete_approved_with_organization_user(self) -> None:
         self.object.locked = True
         self.object.save()
         response = self._test_delete(user=self.organization_user)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     @override_settings(APPROVE_COMPETITIONS_WITH_EVENT=False)
-    def test_event_approval_do_not_approve_competitions(self):
+    def test_event_approval_do_not_approve_competitions(self) -> None:
         competition = CompetitionFactory.create(event=self.object)
         self._test_patch(user=self.staff_user, data={"approved": True})
         competition.refresh_from_db()
         self.assertFalse(competition.approved)
 
     @override_settings(APPROVE_COMPETITIONS_WITH_EVENT=True)
-    def test_event_approval_approve_competitions(self):
+    def test_event_approval_approve_competitions(self) -> None:
         competition = CompetitionFactory.create(event=self.object)
         self._test_patch(user=self.staff_user, data={"approved": True})
         competition.refresh_from_db()
         self.assertTrue(competition.approved)
 
     @override_settings(REMOVE_COMPETITION_APPROVAL_WITH_EVENT=False)
-    def test_event_remove_approval_do_not_remove_competition_approval(self):
+    def test_event_remove_approval_do_not_remove_competition_approval(self) -> None:
         self.object.approved = True
         self.object.save()
         competition = CompetitionFactory.create(event=self.object, approved=True)
@@ -298,7 +298,7 @@ class EventTestCase(ResultsTestCase):
         self.assertTrue(competition.approved)
 
     @override_settings(REMOVE_COMPETITION_APPROVAL_WITH_EVENT=True)
-    def test_event_remove_approval_remove_competition_approval(self):
+    def test_event_remove_approval_remove_competition_approval(self) -> None:
         self.object.approved = True
         self.object.save()
         competition = CompetitionFactory.create(event=self.object, approved=True)
@@ -306,13 +306,13 @@ class EventTestCase(ResultsTestCase):
         competition.refresh_from_db()
         self.assertFalse(competition.approved)
 
-    def test_event_include_competitions(self):
+    def test_event_include_competitions(self) -> None:
         competition = CompetitionFactory.create(event=self.object)
         self._test_patch(user=self.staff_user, data={"approved": True, "include_competitions": True})
         competition.refresh_from_db()
         self.assertTrue(competition.approved)
 
-    def test_event_include_competitions_remove(self):
+    def test_event_include_competitions_remove(self) -> None:
         self.object.approved = True
         self.object.save()
         competition = CompetitionFactory.create(event=self.object, approved=True)
@@ -320,28 +320,28 @@ class EventTestCase(ResultsTestCase):
         competition.refresh_from_db()
         self.assertFalse(competition.approved)
 
-    def test_event_patch_with_json_array_body(self):
+    def test_event_patch_with_json_array_body(self) -> None:
         request = self.factory.patch(self.url + "1/", [{"approved": True}], format="json")
         force_authenticate(request, user=self.staff_user)
         response = self.viewset.as_view(actions={"patch": "partial_update"})(request, pk=1)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_event_perform_update_without_instance(self):
+    def test_event_perform_update_without_instance(self) -> None:
         serializer = EventSerializer(data={})
         with self.assertRaises(RuntimeError):
             EventViewSet().perform_update(serializer)
 
-    def test_event_delete_with_superuser(self):
+    def test_event_delete_with_superuser(self) -> None:
         response = self._test_delete(user=self.superuser)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-    def test_event_delete_with_staffuser(self):
+    def test_event_delete_with_staffuser(self) -> None:
         response = self._test_delete(user=self.staff_user)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
 
-class EventContactTestCase(ResultsTestCase):
-    def setUp(self):
+class EventContactTestCase(ResultsTestCase[EventContact]):
+    def setUp(self) -> None:
         self.factory = APIRequestFactory()
         self.user = User.objects.create(username="tester")
         self.group = Group.objects.create(name="testgroup")
@@ -373,31 +373,31 @@ class EventContactTestCase(ResultsTestCase):
         self.viewset = EventContactViewSet
         self.model = EventContact
 
-    def test_eventcontact_access_list(self):
+    def test_eventcontact_access_list(self) -> None:
         request = self.factory.get(self.url)
         view = self.viewset.as_view(actions={"get": "list"})
         response = view(request)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_eventcontact_access_object_without_user(self):
+    def test_eventcontact_access_object_without_user(self) -> None:
         response = self._test_access(user=None)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_eventcontact_access_object_with_normal_user(self):
+    def test_eventcontact_access_object_with_normal_user(self) -> None:
         response = self._test_access(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_eventcontact_access_object_with_organization_user(self):
+    def test_eventcontact_access_object_with_organization_user(self) -> None:
         response = self._test_access(user=self.organization_user)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for key in self.data:
             self.assertEqual(response.data[key], self.data[key])
 
-    def test_eventcontact_create_existing_with_staffuser(self):
+    def test_eventcontact_create_existing_with_staffuser(self) -> None:
         response = self._test_create(user=self.staff_user, data=self.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_eventcontact_create_with_organization_user(self):
+    def test_eventcontact_create_with_organization_user(self) -> None:
         response = self._test_create(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.object.event.locked = False
@@ -405,7 +405,7 @@ class EventContactTestCase(ResultsTestCase):
         response = self._test_create(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_eventcontact_area_manager_can_manage_locked_event(self):
+    def test_eventcontact_area_manager_can_manage_locked_event(self) -> None:
         area = Area.objects.create(name="Area 1", abbreviation="area1")
         self.user.groups.add(area.manager)
         self.object.event.organization.areas.add(area)
@@ -416,7 +416,7 @@ class EventContactTestCase(ResultsTestCase):
         response = self._test_delete(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-    def test_eventcontact_cannot_be_moved_to_unmanaged_event(self):
+    def test_eventcontact_cannot_be_moved_to_unmanaged_event(self) -> None:
         self.object.event.locked = False
         self.object.event.save()
         other_event = EventFactory.create()
@@ -425,12 +425,12 @@ class EventContactTestCase(ResultsTestCase):
         self.object.refresh_from_db()
         self.assertNotEqual(self.object.event_id, other_event.pk)
 
-    def test_eventcontact_delete_with_organization_user(self):
+    def test_eventcontact_delete_with_organization_user(self) -> None:
         self.object.event.locked = False
         self.object.event.save()
         response = self._test_delete(user=self.organization_user)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-    def test_eventcontact_delete_with_organization_user_locked_event(self):
+    def test_eventcontact_delete_with_organization_user_locked_event(self) -> None:
         response = self._test_delete(user=self.organization_user)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
