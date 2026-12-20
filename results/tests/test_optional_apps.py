@@ -72,6 +72,7 @@ class OptionalAppUrlsTestCase(SimpleTestCase):
         url_names = {
             "apps.sjal_ranking": ("sjal-ranking-v2", {"division": "y"}),
             "apps.divari": ("divari-calculate", {}),
+            "apps.pohjolan_malja": ("sal-pohjolan-malja", {"year": 2026}),
         }
         for app, (name, kwargs) in url_names.items():
             with self.subTest(app=app):

@@ -13,9 +13,9 @@ SECRET_KEY = "change_me"
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
 
-# Optional, deployment-specific apps. Available: "apps.divari" (SJAL divari team competition) and
-# "apps.sjal_ranking" (SJAL archer ranking). The KITI_OPTIONAL_APPS environment variable (comma-separated)
-# overrides this setting.
+# Optional, deployment-specific apps. Available: "apps.divari" (SJAL divari team competition),
+# "apps.pohjolan_malja" (SAL Pohjolan Malja club competition) and "apps.sjal_ranking" (SJAL archer ranking).
+# The KITI_OPTIONAL_APPS environment variable (comma-separated) overrides this setting.
 KITI_OPTIONAL_APPS = []
 
 # List of allowed hosts

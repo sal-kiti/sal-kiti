@@ -27,6 +27,16 @@ created, teams with enough results in the previous season are copied to it.
 .. automodule:: apps.divari.utils
     :members:
 
+SAL Pohjolan Malja
+------------------
+Pohjolan Malja is a club competition scored from SM competition results during a calendar year. In each
+competition and category, the best eight athletes or teams earn points for their club: 8 for the first, 7 for the
+second and so on. Results from external organizations don't earn points and don't take a points position. Staff
+only, at ``/api/sal/pohjolanmalja/<year>/``.
+
+.. automodule:: apps.pohjolan_malja.views
+    :members: pohjolan_malja
+
 SJAL ranking
 ------------
 Ranks archers by their best indoor, 70 m and 1440 round results from public competition results of the last two

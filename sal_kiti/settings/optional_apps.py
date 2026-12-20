@@ -4,6 +4,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 AVAILABLE_OPTIONAL_APPS: tuple[str, ...] = (
     "apps.divari",
+    "apps.pohjolan_malja",
     "apps.sjal_ranking",
 )
 

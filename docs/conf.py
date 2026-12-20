@@ -21,7 +21,7 @@ import django
 sys.path.insert(0, os.path.abspath(".."))
 os.environ["DJANGO_SETTINGS_MODULE"] = "sal_kiti.settings.settings"
 # Document the optional apps too.
-os.environ.setdefault("KITI_OPTIONAL_APPS", "apps.divari,apps.sjal_ranking")
+os.environ.setdefault("KITI_OPTIONAL_APPS", "apps.divari,apps.pohjolan_malja,apps.sjal_ranking")
 django.setup()
 
 # sys.path.insert(0, os.path.abspath('.'))

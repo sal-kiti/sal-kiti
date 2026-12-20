@@ -3,6 +3,7 @@
 ## Unreleased
 - Added optional apps, enabled with the KITI_OPTIONAL_APPS setting.
 - Added SJAL divari (`apps.divari`) and SJAL ranking (`apps.sjal_ranking`) from the sjal branch as optional apps.
+- Moved Pohjolan Malja statistics to an optional app (`apps.pohjolan_malja`).
 - SJAL ranking counts only public results.
 - Fixed SJAL ranking listing athletes with the same name and no sport ID more than once.
 - Fixed divari permissions: only organization members and staff may change or delete competitions and results, and
@@ -11,6 +12,9 @@
 - Fixed divari admin search.
 
 ### Updating notes
+SAL deployments: add `"apps.pohjolan_malja"` to `KITI_OPTIONAL_APPS` in `local_settings.py` to keep the
+Pohjolan Malja statistics. The API path is unchanged and no migrations are needed.
+
 SJAL deployments: set `KITI_OPTIONAL_APPS = ["apps.divari", "apps.sjal_ranking"]` in `local_settings.py`. The
 database is unchanged and no migrations are needed. The divari calculation API is now at `/api/divari/calculate/`;
 the old path without the trailing slash still works.
