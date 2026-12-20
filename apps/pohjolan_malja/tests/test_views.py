@@ -14,26 +14,26 @@ from results.tests.factories.results import ResultFactory
 
 
 class PohjolanMaljaTestCase(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.url = reverse("sal-pohjolan-malja", kwargs={"year": date.today().year})
         self.logger = logging.getLogger("django.request")
         self.previous_level = self.logger.getEffectiveLevel()
         self.logger.setLevel(logging.ERROR)
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         self.logger.setLevel(self.previous_level)
 
-    def test_pohjolanmalja_access_object_without_user(self):
+    def test_pohjolanmalja_access_object_without_user(self) -> None:
         response = self.client.get(self.url, follow=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_pohjolanmalja_access_object_with_normal_user(self):
+    def test_pohjolanmalja_access_object_with_normal_user(self) -> None:
         user = User.objects.create(username="tester", first_name="Testname")
         self.client.force_login(user)
         response = self.client.get(self.url, follow=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_pohjolanmalja_access_object_with_staff(self):
+    def test_pohjolanmalja_access_object_with_staff(self) -> None:
         level = CompetitionLevel.objects.create(name="SM", abbreviation="SM")
         org1 = OrganizationFactory.create(abbreviation="A", name="AN")
         org2 = OrganizationFactory.create(abbreviation="B", name="BN")

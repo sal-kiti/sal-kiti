@@ -76,61 +76,19 @@ ignore = [
 [tool.mypy]
 python_version = "3.11"
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+strict = true
+# factory_boy is only partly typed; calling its untyped functions in the test factories is allowed.
+untyped_calls_exclude = ["factory"]
 # Local stubs for untyped third-party packages.
 mypy_path = "typings"
 exclude = ["\\.venv/", "docs/", "/migrations/", "sal_kiti/settings/local_settings\\.py$"]
-warn_unused_configs = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-no_implicit_optional = true
-check_untyped_defs = true
 
 [tool.django-stubs]
 django_settings_module = "sal_kiti.settings.type_checking"
 
 [[tool.mypy.overrides]]
-# Modules that pass strict mode. The list only grows, until strict mode is turned on globally.
-# mypy doesn't apply `strict` per module, so its flags are listed one by one.
-module = [
-    "apps.*.apps",
-    "apps.*.urls",
-    "apps.*.views",
-    "apps.divari.admin",
-    "apps.divari.management.*",
-    "apps.divari.models",
-    "apps.divari.serializers",
-    "apps.divari.signals",
-    "apps.divari.utils",
-    "apps.sjal_ranking.services",
-    "results.admin",
-    "results.apps",
-    "results.connectors.*",
-    "results.extensions",
-    "results.management.*",
-    "results.middleware.*",
-    "results.mixins.*",
-    "results.models.*",
-    "results.routers",
-    "results.serializers.*",
-    "results.signals",
-    "results.utils.*",
-    "results.views.*",
-    "sal_kiti.*",
-]
-disallow_any_generics = true
-disallow_subclassing_any = true
-disallow_untyped_calls = true
-disallow_untyped_defs = true
-disallow_incomplete_defs = true
-disallow_untyped_decorators = true
-warn_return_any = true
-no_implicit_reexport = true
-strict_equality = true
-extra_checks = true
-
-[[tool.mypy.overrides]]
-# Baseline: modules with type errors when mypy was adopted. Remove a module from this list when you fix it;
-# never add one.
+# Baseline: modules with type errors under strict mode. Remove a module from this list when you fix it; never
+# add one.
 module = [
     "apps.divari.tests.test_divari",
     "apps.pohjolan_malja.views",

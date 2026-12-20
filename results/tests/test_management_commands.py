@@ -17,7 +17,7 @@ from results.tests.factories.results import ResultFactory, ResultPartialFactory
 
 
 class CreateEvent(TestCase):
-    def test_command_output(self):
+    def test_command_output(self) -> None:
         self.user = User.objects.create(username="logger")
         call_command("createevent", "5", base_data=True, verbosity=0)
         self.assertEqual(Result.objects.count(), 36)
@@ -25,7 +25,7 @@ class CreateEvent(TestCase):
 
 
 class Approve(TestCase):
-    def test_approve_no_objects_within_date_limit(self):
+    def test_approve_no_objects_within_date_limit(self) -> None:
         self.user = User.objects.create(username="logger")
         ResultFactory.create(approved=False, competition__locked=False, competition__event__locked=False)
         call_command("approve", days=1, result=True, record=True, event=True, competition=True, verbosity=0)
@@ -33,7 +33,7 @@ class Approve(TestCase):
         self.assertEqual(Event.objects.filter(locked=False).count(), 1)
         self.assertEqual(Competition.objects.filter(locked=False).count(), 1)
 
-    def test_approve_objects_within_date_limit(self):
+    def test_approve_objects_within_date_limit(self) -> None:
         self.user = User.objects.create(username="logger")
         result = ResultFactory.create(approved=False, competition__locked=False, competition__event__locked=False)
         call_command("approve", days=0, result=True, record=True, event=True, competition=True, verbosity=0)
@@ -42,13 +42,16 @@ class Approve(TestCase):
         self.assertEqual(Competition.objects.filter(locked=False).count(), 1)
         result.competition.date_end = result.competition.date_start
         result.competition.save()
-        result.competition.event.date_end = result.competition.event.date_start
-        result.competition.event.save()
+        event = result.competition.event
+        if event is None:
+            self.fail("ResultFactory should create an event.")
+        event.date_end = event.date_start
+        event.save()
         call_command("approve", days=0, result=True, record=True, event=True, competition=True, verbosity=0)
         self.assertEqual(Event.objects.filter(locked=False).count(), 0)
         self.assertEqual(Competition.objects.filter(locked=False).count(), 0)
 
-    def test_approve_unpublished_result(self):
+    def test_approve_unpublished_result(self) -> None:
         self.user = User.objects.create(username="logger")
         result = ResultFactory.create(
             approved=False, public=False, competition__locked=False, competition__event__locked=False
@@ -60,7 +63,7 @@ class Approve(TestCase):
         call_command("approve", days=0, result=True, verbosity=0)
         self.assertEqual(Result.objects.filter(approved=False).count(), 0)
 
-    def test_approve_checks_requirements_for_athlete_without_organization(self):
+    def test_approve_checks_requirements_for_athlete_without_organization(self) -> None:
         User.objects.create(username="logger")
         result = ResultFactory.create(approved=False, athlete__organization=None)
         result.competition.type.requirements = "licence"
@@ -70,11 +73,11 @@ class Approve(TestCase):
 
 
 class TestRecordCheck(TestCase):
-    def test_record_check_script(self):
+    def test_record_check_script(self) -> None:
         User.objects.create(username="logger")
         out = StringIO()
         result = ResultFactory.create()
-        ResultPartialFactory(result=result)
+        ResultPartialFactory.create(result=result)
         record_level = RecordLevel.objects.create(
             name="TEST", abbreviation="TEST", base=True, decimals=True, team=True
         )
@@ -123,7 +126,7 @@ class TestRecordCheck(TestCase):
 
 
 class ImportAthletes(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         User.objects.create(username="logger")
         self.club = OrganizationFactory.create(name="Club")
         self.other_club = OrganizationFactory.create(name="Other club")
@@ -135,7 +138,7 @@ class ImportAthletes(TestCase):
         self.path.write_text("\n".join(["# sport_id,last_name,first_name,date_of_birth,gender,organization", *rows]))
         call_command("importathletes", i=str(self.path), verbosity=0)
 
-    def test_creates_and_updates_athletes(self):
+    def test_creates_and_updates_athletes(self) -> None:
         self._import(
             [
                 f"1001,Virtanen,Aino,2000-01-02,W,{self.club.pk}",
@@ -150,7 +153,7 @@ class ImportAthletes(TestCase):
         self.assertEqual(list(athlete.additional_organizations.all()), [self.other_club])
         self.assertFalse(Athlete.objects.filter(sport_id="1002").exists())
 
-    def test_updates_existing_athlete_in_a_new_import(self):
+    def test_updates_existing_athlete_in_a_new_import(self) -> None:
         self._import([f"1001,Virtanen,Aino,2000-01-02,W,{self.club.pk}"])
         self._import([f"1001,Virtanen-Koski,Aino,2000-01-03,W,{self.other_club.pk}"])
         athlete = Athlete.objects.get(sport_id="1001")

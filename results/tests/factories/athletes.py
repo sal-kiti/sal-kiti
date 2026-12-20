@@ -1,15 +1,17 @@
 import datetime
 from random import randint
 
-import factory
 from django.conf import settings
 from factory import fuzzy
+from factory.declarations import SubFactory
+from factory.django import DjangoModelFactory
+from factory.faker import Faker
 
 from results.models.athletes import Athlete, AthleteInformation
 from results.tests.factories.organizations import OrganizationFactory
 
 
-class AthleteFactory(factory.django.DjangoModelFactory):
+class AthleteFactory(DjangoModelFactory[Athlete]):
     class Meta:
         model = Athlete
         django_get_or_create = ("sport_id",)
@@ -19,20 +21,20 @@ class AthleteFactory(factory.django.DjangoModelFactory):
     else:
         gender = "M"
     if gender == "W":
-        first_name = factory.Faker("first_name_female", locale=settings.FAKER_LOCALE)
+        first_name = Faker("first_name_female", locale=settings.FAKER_LOCALE)
     else:
-        first_name = factory.Faker("first_name_male", locale=settings.FAKER_LOCALE)
-    last_name = factory.Faker("last_name", locale=settings.FAKER_LOCALE)
-    sport_id = factory.Faker("ean8")
+        first_name = Faker("first_name_male", locale=settings.FAKER_LOCALE)
+    last_name = Faker("last_name", locale=settings.FAKER_LOCALE)
+    sport_id = Faker("ean8")
     date_of_birth = fuzzy.FuzzyDate(datetime.date(1950, 1, 1), datetime.date(2010, 1, 1))
-    organization = factory.SubFactory(OrganizationFactory)
+    organization = SubFactory(OrganizationFactory)
 
 
-class AthleteInformationFactory(factory.django.DjangoModelFactory):
+class AthleteInformationFactory(DjangoModelFactory[AthleteInformation]):
     class Meta:
         model = AthleteInformation
 
-    athlete = factory.SubFactory(AthleteFactory)
+    athlete = SubFactory(AthleteFactory)
     type = "Medal"
     value = "Olympic Gold 2000"
     visibility = "P"
