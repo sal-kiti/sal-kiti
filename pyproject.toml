@@ -45,9 +45,15 @@ target-version = "py311"
 
 [tool.ruff.lint]
 # F = pyflakes, E/W = pycodestyle, I = isort: the same checks flake8 and isort ran before Ruff.
-# UP = pyupgrade, B = bugbear.
-select = ["F", "E", "W", "I", "UP", "B"]
-ignore = ["E701"]
+# UP = pyupgrade, B = bugbear, DJ = Django.
+select = ["F", "E", "W", "I", "UP", "B", "DJ"]
+ignore = [
+    "E701",
+    # Nullable CharFields: changing them needs data migrations that turn NULL into "", decided separately.
+    "DJ001",
+    # Model body order: only reorders the existing models, no functional value.
+    "DJ012",
+]
 
 [tool.ruff.lint.per-file-ignores]
 # settings.py star-imports local_settings.
