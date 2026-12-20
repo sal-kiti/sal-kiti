@@ -1,6 +1,4 @@
-"""
-Send email notifications
-"""
+"""Send email notifications."""
 
 import logging
 from smtplib import SMTPException
@@ -11,11 +9,12 @@ from django.core.mail.message import BadHeaderError
 from django.template.loader import render_to_string
 
 from results.models.competitions import Competition
+from results.models.events import Event
 
 logger = logging.getLogger(__name__)
 
 
-def send_notification(addresses, subject, message):
+def send_notification(addresses: list[str], subject: str, message: str) -> None:
     """Send email notification."""
     try:
         send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, addresses)
@@ -25,27 +24,24 @@ def send_notification(addresses, subject, message):
         logger.error("Notification email contained invalid headers.")
 
 
-def event_creation_notification(event):
+def event_creation_notification(event: Event | None) -> None:
     """Send notification when event is created."""
     addresses = getattr(settings, "EVENT_CREATION_NOTIFICATION_ADDRESSES", [])
     if addresses and event:
-        subject = render_to_string(
-            "notification/event_creation_subject.html", {"creator": event.organization.abbreviation}
-        )
+        creator = event.organization.abbreviation if event.organization else ""
+        subject = render_to_string("notification/event_creation_subject.html", {"creator": creator})
         message = render_to_string("notification/event_creation_message.html", {"event": event})
         send_notification(addresses, subject, message)
 
 
-def competition_creation_notification(competition):
+def competition_creation_notification(competition: Competition) -> None:
     """Send notification when competition is created."""
     default_addresses = getattr(settings, "COMPETITION_CREATION_NOTIFICATION_ADDRESSES", [])
-    manager_addresses = []
+    manager_addresses: list[str] = []
     notify_sport_managers = getattr(settings, "COMPETITION_CREATION_NOTIFY_SPORT_MANAGERS", False)
     if notify_sport_managers:
-        try:
-            manager_group = competition.type.sport.manager
-        except AttributeError:
-            manager_group = None
+        sport = competition.type.sport
+        manager_group = sport.manager if sport else None
         if manager_group:
             managers = manager_group.user_set.exclude(email="")
             for user in managers:
@@ -63,8 +59,7 @@ def competition_creation_notification(competition):
     else:
         addresses = []
     if addresses:
-        subject = render_to_string(
-            "notification/competition_creation_subject.html", {"creator": competition.organization.abbreviation}
-        )
+        creator = competition.organization.abbreviation if competition.organization else ""
+        subject = render_to_string("notification/competition_creation_subject.html", {"creator": creator})
         message = render_to_string("notification/competition_creation_message.html", {"competition": competition})
         send_notification(addresses, subject, message)

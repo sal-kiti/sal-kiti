@@ -1,27 +1,28 @@
+"""Find and create the records that a result or a partial result sets."""
+
+from collections.abc import Iterable
+
 from django.conf import settings
 from django.core.exceptions import MultipleObjectsReturned
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 
+from results.models.athletes import Athlete
 from results.models.categories import Category, CategoryForCompetitionType
 from results.models.records import Record, RecordLevel
+from results.models.results import Result, ResultPartial
 
 
-def _get_ages(result):
-    """
-    Returns possible age limits for the athlete or the team of athletes.
+def _get_ages(result: Result) -> tuple[int | None, int | None]:
+    """Return the age limits for the athlete or the team of athletes at the time of the competition.
 
-    :param result:
-    :type result: result object
-    :return max_age: youngest age in a team at the time of the competition
-    :return min_age: oldest age in a team at the time of the competition
-    :rtype max_age: int
-    :rtype min_age: int
+    :return: ``(max_age, min_age)``: the oldest and the youngest age, or ``None`` if no date of birth is known.
     """
     max_age = None
     min_age = None
+    athletes: Iterable[Athlete] = []
     if result.team:
         athletes = result.team_members.all()
-    else:
+    elif result.athlete:
         athletes = [result.athlete]
     for athlete in athletes:
         if athlete.date_of_birth:
@@ -33,23 +34,15 @@ def _get_ages(result):
     return max_age, min_age
 
 
-def _get_gender(result):
-    """
-    Returns possible gender limits for the athlete or the team of athletes.
-
-    :param result:
-    :type result: result object
-    :return: gender code or None
-    :rtype: str
-    """
+def _get_gender(result: Result) -> str | None:
+    """Return the gender code shared by the athlete or the team of athletes, or ``None`` for mixed or unknown."""
     gender_list = []
     if result.team:
         for athlete in result.team_members.all():
             if athlete.gender:
                 gender_list.append(athlete.gender)
-    else:
-        if result.athlete.gender:
-            gender_list.append(result.athlete.gender)
+    elif result.athlete and result.athlete.gender:
+        gender_list.append(result.athlete.gender)
     if "M" in gender_list and "W" not in gender_list:
         gender = "M"
     elif "M" not in gender_list and "W" in gender_list:
@@ -59,17 +52,8 @@ def _get_gender(result):
     return gender
 
 
-def get_categories(result, partial=None):
-    """
-    Returns the list of possible record categories for the result.
-
-    :param result:
-    :param partial:
-    :type result: result object
-    :type partial: partial result object
-    :return: categories
-    :rtype: QuerySet
-    """
+def get_categories(result: Result, partial: ResultPartial | None = None) -> QuerySet[Category]:
+    """Return the possible record categories for the result, or for its partial result if given."""
     check = CategoryForCompetitionType.objects.filter(type=result.competition.type, category=result.category).first()
     if check and ((not partial and not check.check_record) or (partial and not check.check_record_partial)):
         return Category.objects.none()
@@ -97,18 +81,10 @@ def get_categories(result, partial=None):
     return categories
 
 
-def _create_record(result, record_level, category):
-    """
-    Creates a record for the result. Pass if it already exists.
+def _create_record(result: Result, record_level: RecordLevel, category: Category) -> Record | None:
+    """Create a record for the result and delete weaker unapproved records.
 
-    :param result:
-    :param record_level:
-    :param category:
-    :type result: result object
-    :type record_level: record level object
-    :type category: category object
-    :return: record if record was created
-    :rtype: record or None
+    :return: the new record, or ``None`` if it already existed.
     """
     try:
         record, created = Record.objects.get_or_create(
@@ -134,18 +110,10 @@ def _create_record(result, record_level, category):
     return None
 
 
-def _create_record_partial(partial, record_level, category):
-    """
-    Creates a record for the partial result. Pass if it already exists.
+def _create_record_partial(partial: ResultPartial, record_level: RecordLevel, category: Category) -> Record | None:
+    """Create a record for the partial result and delete weaker unapproved records.
 
-    :param partial:
-    :param record_level:
-    :param category:
-    :type partial: partial result object
-    :type record_level: record level object
-    :type category: category object
-    :return: record if record was created
-    :rtype: record or None
+    :return: the new record, or ``None`` if it already existed.
     """
     try:
         record, created = Record.objects.get_or_create(
@@ -172,20 +140,12 @@ def _create_record_partial(partial, record_level, category):
     return None
 
 
-def build_record_check_queryset(result, category, record_level, partial=None):
-    """
-    Build queryset for checking existing records greater than checked result.
+def build_record_check_queryset(
+    result: Result, category: Category, record_level: RecordLevel, partial: ResultPartial | None = None
+) -> QuerySet[Record]:
+    """Return the existing records that are better than the checked result.
 
-    :param result: checked result
-    :param category: category to check
-    :param record_level: record_level to check
-    :param partial: checked partial result, if checking partial records
-    :type result: result object
-    :type category: category object
-    :type record_level: record level object
-    :type partial: partial result object
-    :return: queryset for existing records
-    :rtype: Record queryset
+    :param partial: the checked partial result, if checking partial records.
     """
     if partial:
         if settings.CREATE_RECORD_FOR_SAME_RESULT_VALUE:
@@ -232,17 +192,10 @@ def build_record_check_queryset(result, category, record_level, partial=None):
         return queryset_base.filter(partial_result=None)
 
 
-def check_team_records(result, categories):
-    """
-    Checks possible records for the team results
-
-    :param result:
-    :param categories:
-    :type result: result object
-    :type categories: list
-    :return: list of created records
-    :rtype: list of records
-    """
+def check_team_records(result: Result, categories: Iterable[Category]) -> list[Record]:
+    """Create the records that the team result sets and return them."""
+    if result.organization is None:
+        return []
     decimals = True if result.decimals else False
     record_levels = RecordLevel.objects.filter(
         Q(area=None) | Q(area__in=result.organization.areas.all()),
@@ -253,7 +206,7 @@ def check_team_records(result, categories):
         base=True,
         team=True,
     )
-    created = []
+    created: list[Record] = []
     for record_level in record_levels:
         for category in categories:
             if not build_record_check_queryset(result, category, record_level).exists():
@@ -263,17 +216,10 @@ def check_team_records(result, categories):
     return created
 
 
-def check_personal_records(result, categories):
-    """
-    Checks possible records for the personal results
-
-    :param result:
-    :param categories:
-    :type result: result object
-    :type categories: list
-    :return: list of created records
-    :rtype: list of records
-    """
+def check_personal_records(result: Result, categories: Iterable[Category]) -> list[Record]:
+    """Create the records that the personal result sets and return them."""
+    if result.organization is None:
+        return []
     decimals = True if result.decimals else False
     record_levels = RecordLevel.objects.filter(
         Q(area=None) | Q(area__in=result.organization.areas.all()),
@@ -284,7 +230,7 @@ def check_personal_records(result, categories):
         base=True,
         personal=True,
     )
-    created = []
+    created: list[Record] = []
     for record_level in record_levels:
         for category in categories:
             if not build_record_check_queryset(result, category, record_level).exists():
@@ -294,15 +240,8 @@ def check_personal_records(result, categories):
     return created
 
 
-def check_records(result):
-    """
-    Checks possible records for the result and creates them if found.
-
-    :param result:
-    :type result: result object
-    :return: list of created records
-    :rtype: list of records
-    """
+def check_records(result: Result) -> list[Record]:
+    """Replace the result's unapproved records with the records it sets now, and return the new records."""
     Record.objects.filter(result=result, partial_result=None, approved=False).delete()
     # A personal result without an athlete (possible in the admin) has no age or gender to check categories with.
     if not result.team and not result.athlete:
@@ -316,19 +255,12 @@ def check_records(result):
     return []
 
 
-def check_records_partial(partial):
-    """
-    Checks possible records for the partial result and creates them if found.
-
-    :param partial:
-    :type partial: partial result object
-    :return: list of created records
-    :rtype: list of records
-    """
+def check_records_partial(partial: ResultPartial) -> list[Record]:
+    """Replace the partial result's unapproved records with the records it sets now, and return the new records."""
     Record.objects.filter(partial_result=partial, partial_result__type=partial.type, approved=False).delete()
     if not partial.result.team and not partial.result.athlete:
         return []
-    created = []
+    created: list[Record] = []
     if (
         partial.type.records
         and partial.value
