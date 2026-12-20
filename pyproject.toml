@@ -95,6 +95,8 @@ ignore_missing_imports = true
 # Modules that pass strict mode. The list only grows, until strict mode is turned on globally.
 # mypy doesn't apply `strict` per module, so its flags are listed one by one.
 module = [
+    "results.middleware.*",
+    "results.mixins.*",
     "results.utils.*",
 ]
 disallow_any_generics = true
@@ -121,7 +123,6 @@ module = [
     "results.management.commands.athletebirthyearonly",
     "results.management.commands.checkrecords",
     "results.management.commands.createevent",
-    "results.mixins.change_log",
     "results.models.competitions",
     "results.models.events",
     "results.models.results",

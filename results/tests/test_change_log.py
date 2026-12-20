@@ -57,3 +57,7 @@ class ChangeLogEntryTestCase(APITestCase):
         self.assertEqual(addition.change_message, '[{"added": {}}, {"changed": {"fields": []}}]')
         self.assertEqual(len(addition.object_repr), 200)
         self.assertEqual(entries.get(action_flag=DELETION).change_message, "Deleted")
+
+    def test_delete_returns_the_deleted_counts(self):
+        sport = Sport.objects.create(name="Sport", abbreviation="S")
+        self.assertEqual(sport.delete(), (1, {"results.Sport": 1}))
