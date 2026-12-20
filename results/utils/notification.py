@@ -43,7 +43,7 @@ def competition_creation_notification(competition):
     notify_sport_managers = getattr(settings, "COMPETITION_CREATION_NOTIFY_SPORT_MANAGERS", False)
     if notify_sport_managers:
         try:
-            manager_group = competition.type.sport.managers
+            manager_group = competition.type.sport.manager
         except AttributeError:
             manager_group = None
         if manager_group:

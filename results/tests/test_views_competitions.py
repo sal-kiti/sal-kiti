@@ -485,8 +485,10 @@ class CompetitionNotificationTestCase(ResultsTestCase):
         event = EventFactory.create(approved=True)
         competition_type = CompetitionTypeFactory.create()
         group = Group.objects.create(name="Test Managers")
-        competition_type.sport.managers = group
+        competition_type.sport.manager = group
         competition_type.sport.save()
+        # Reload, so the notification reads the manager from the database like in production.
+        competition_type = CompetitionType.objects.get(pk=competition_type.pk)
         manager = User.objects.create(username="manager", email="manager@example.org")
         manager.groups.add(group)
         another_manager = User.objects.create(username="another_manager", email="")
@@ -505,8 +507,9 @@ class CompetitionNotificationTestCase(ResultsTestCase):
         managed_competition_type = CompetitionTypeFactory.create(abbreviation="First")
         another_competition_type = CompetitionTypeFactory.create(abbreviation="Second")
         group = Group.objects.create(name="Test Managers")
-        managed_competition_type.sport.managers = group
+        managed_competition_type.sport.manager = group
         managed_competition_type.sport.save()
+        managed_competition_type = CompetitionType.objects.get(pk=managed_competition_type.pk)
         manager = User.objects.create(username="manager", email="manager@example.org")
         manager.groups.add(group)
         another_manager = User.objects.create(username="another_manager", email="")

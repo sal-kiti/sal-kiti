@@ -13,6 +13,7 @@
 - Fixed the "Missing requirement" result validation message not being translated.
 - Fixed team record checks: a team result was only checked against the first matching record level.
 - Fixed saving a personal result without an athlete (possible in the admin) failing in the record check.
+- Fixed new competition notifications never being sent to sport managers.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 - Added type checking with mypy to CI (development only).
 
