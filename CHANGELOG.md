@@ -10,6 +10,7 @@
   only staff may recalculate seasons.
 - Fixed divari teams not being copied to a new season.
 - Fixed divari admin search.
+- Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 
 ### Updating notes
 SAL deployments: add `"apps.pohjolan_malja"` to `KITI_OPTIONAL_APPS` in `local_settings.py` to keep the

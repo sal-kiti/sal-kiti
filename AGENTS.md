@@ -35,14 +35,13 @@ uv run coverage run manage.py test && uv run coverage report
 **Before declaring any task done, all of these must pass** (they mirror `.github/workflows`):
 
 ```bash
-uv run black --check .
-uv run isort --check-only .
-uv run flake8 --exclude .venv
+uv run ruff check .
+uv run ruff format --check .
 uv run manage.py makemigrations --check --dry-run
 uv run manage.py test
 ```
 
-Fix formatting with `uv run black . && uv run isort .`. Do not disable lint rules or add `# noqa`
+Fix formatting and import order with `uv run ruff format . && uv run ruff check --fix .`. Do not disable lint rules or add `# noqa`
 without a comment explaining why.
 
 ### SonarQube quality gate
@@ -85,8 +84,8 @@ If none of these is available, say so in your report instead of claiming the Son
 
 ## Code quality rules
 
-- **Style:** black (line length 119), isort (`profile = "black"`), flake8. Don't reformat code you aren't
-  otherwise changing.
+- **Style:** Ruff: `ruff format` (line length 119) and `ruff check` (pyflakes, pycodestyle and isort rules).
+  Don't reformat code you aren't otherwise changing.
 - **Keep changes small and focused.** One logical change per commit/PR. Don't refactor unrelated code in the
   same change; propose it separately.
 - **Clear code over clever code.** Descriptive names, short functions, early returns, no dead code or

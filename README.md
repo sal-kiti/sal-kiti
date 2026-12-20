@@ -37,8 +37,8 @@ Documentation in the Read the Docs: https://sal-kiti.readthedocs.io/
 
 ## Development
 ### Style guide
-Use black and isort for formatting and sorting imports.
-Use flake8 for linting.
+Use Ruff for formatting, import sorting and linting:
+`uv run ruff format .` and `uv run ruff check --fix .`.
 
 ### Translations
 
