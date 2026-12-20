@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:09+0000\n"
+"POT-Creation-Date: 2026-12-20 15:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,186 +17,190 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: divari/models.py
-msgid "Date"
+#: apps.py
+msgid "Divari"
 msgstr ""
 
-#: divari/models.py
-msgid "Competition"
-msgstr ""
-
-#: divari/models.py
-msgid "Competitions"
-msgstr ""
-
-#: divari/models.py
-msgid "Season name"
-msgstr ""
-
-#: divari/models.py
-msgid "Start date"
-msgstr ""
-
-#: divari/models.py
-msgid "End date"
-msgstr ""
-
-#: divari/models.py
-msgid "Number of included results"
-msgstr ""
-
-#: divari/models.py
-msgid "Recurve start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Compound start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Barebow start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Longbow start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Junior Recurve start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Junior Compound start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Junior Barebow start level"
-msgstr ""
-
-#: divari/models.py
-msgid "Season"
-msgstr ""
-
-#: divari/models.py
-msgid "Seasons"
-msgstr ""
-
-#: divari/models.py
+#: models.py
 msgid "Recurve"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Compound"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Barebow"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Longbow"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Junior Recurve"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Junior Compound"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Junior Barebow"
 msgstr ""
 
-#: divari/models.py
+#: models.py
+msgid "Date"
+msgstr ""
+
+#: models.py
+msgid "Competition"
+msgstr ""
+
+#: models.py
+msgid "Competitions"
+msgstr ""
+
+#: models.py
+msgid "Season name"
+msgstr ""
+
+#: models.py
+msgid "Start date"
+msgstr ""
+
+#: models.py
+msgid "End date"
+msgstr ""
+
+#: models.py
+msgid "Number of included results"
+msgstr ""
+
+#: models.py
+msgid "Recurve start level"
+msgstr ""
+
+#: models.py
+msgid "Compound start level"
+msgstr ""
+
+#: models.py
+msgid "Barebow start level"
+msgstr ""
+
+#: models.py
+msgid "Longbow start level"
+msgstr ""
+
+#: models.py
+msgid "Junior Recurve start level"
+msgstr ""
+
+#: models.py
+msgid "Junior Compound start level"
+msgstr ""
+
+#: models.py
+msgid "Junior Barebow start level"
+msgstr ""
+
+#: models.py
+msgid "Season"
+msgstr ""
+
+#: models.py
+msgid "Seasons"
+msgstr ""
+
+#: models.py
 msgid "Bow type"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Number"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Division"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Team"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Teams"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Result"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Team result"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Team results"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "result"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Season result"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Season results"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Target type"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Athlete"
 msgstr ""
 
-#: divari/models.py
+#: models.py
 msgid "Results"
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "User not authenticated"
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "There is no Divari season active."
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "No permission to alter or create an competition."
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "Cannot create a competition more than one month in past."
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "Cannot create a future competition."
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "There is already two competitions in this month."
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "Invalid result value"
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "No permission to create a result for this competition."
 msgstr ""
 
-#: divari/serializers.py
+#: serializers.py
 msgid "Cannot create a result more than one month in past."
 msgstr ""

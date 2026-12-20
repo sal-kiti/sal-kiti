@@ -5,7 +5,8 @@ from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import serializers, viewsets
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission
+from rest_framework.request import Request
 from rest_framework.views import APIView
 
 from apps.divari.models import Competition, Result, Season, SeasonResult, Team
@@ -183,8 +184,17 @@ class TeamViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.DjangoFilterBackend]
 
 
+class IsStaffOrSuperuser(BasePermission):
+    """Allow access to staff users and superusers only."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return bool(request.user and (request.user.is_staff or request.user.is_superuser))
+
+
 class CalculateSeason(APIView):
-    permission_classes = [IsAuthenticated]
+    """Recalculate a season's team and season results. Staff only, because it replaces all results."""
+
+    permission_classes = [IsStaffOrSuperuser]
 
     @extend_schema(
         request=inline_serializer("CalculateSeasonRequest", {"season": serializers.IntegerField()}),
@@ -201,3 +211,11 @@ class CalculateSeason(APIView):
             raise ValidationError("Invalid season")
         calculate_season_results(season)
         return JsonResponse({"season": season.pk, "calculated": "true"})
+
+
+class CalculateSeasonWithoutTrailingSlash(CalculateSeason):
+    """Original path of :class:`CalculateSeason`, kept for existing clients and left out of the API schema."""
+
+    @extend_schema(exclude=True)
+    def post(self, request: Request) -> JsonResponse:
+        return super().post(request)

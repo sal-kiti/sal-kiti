@@ -6,7 +6,14 @@ from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
 from rest_framework.validators import UniqueTogetherValidator
 
-from apps.divari.models import Competition, Result, Season, SeasonResult, Team
+from apps.divari.models import (
+    Competition,
+    Result,
+    Season,
+    SeasonResult,
+    Team,
+    can_manage_organization,
+)
 from results.models.organizations import Organization
 
 
@@ -39,7 +46,7 @@ class CompetitionSerializer(serializers.ModelSerializer):
         if Season.objects.filter(date_start__lte=date, date_end__gte=date).count() == 0:
             raise serializers.ValidationError(_("There is no Divari season active."))
         if not user.is_superuser and not user.is_staff:
-            if "organization" not in data or data["organization"].group not in user.groups.all():
+            if "organization" not in data or not can_manage_organization(user, data["organization"]):
                 raise serializers.ValidationError(_("No permission to alter or create an competition."), 403)
             if date < datetime.date.today() - datetime.timedelta(days=31):
                 raise serializers.ValidationError(_("Cannot create a competition more than one month in past."))
@@ -87,7 +94,7 @@ class ResultSerializer(serializers.ModelSerializer):
         if not user.is_authenticated:
             raise serializers.ValidationError(_("User not authenticated"), 403)
         if not user.is_superuser and not user.is_staff:
-            if "competition" not in data or data["competition"].organization.group not in user.groups.all():
+            if "competition" not in data or not can_manage_organization(user, data["competition"].organization):
                 raise serializers.ValidationError(_("No permission to create a result for this competition."), 403)
             if data["competition"].date < datetime.date.today() - datetime.timedelta(days=31):
                 raise serializers.ValidationError(_("Cannot create a result more than one month in past."))

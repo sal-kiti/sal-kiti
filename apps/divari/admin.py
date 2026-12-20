@@ -5,12 +5,8 @@ from apps.divari.models import Competition, Result, Season, Team
 
 class CompetitionAdmin(admin.ModelAdmin):
     list_display = ["organization", "date"]
-    search_fields = ["organization", "date"]
-
-    def get_queryset(self, request):
-        queryset = super().get_queryset(request)
-        queryset = queryset.prefetch_related("organization")
-        return queryset
+    list_select_related = ["organization"]
+    search_fields = ["organization__name", "organization__abbreviation", "date"]
 
 
 admin.site.register(Competition, CompetitionAdmin)
@@ -26,12 +22,8 @@ admin.site.register(Season, SeasonAdmin)
 
 class TeamAdmin(admin.ModelAdmin):
     list_display = ["season", "organization", "bow_type", "number", "division"]
-    search_fields = ["organization", "bow_type", "season"]
-
-    def get_queryset(self, request):
-        queryset = super().get_queryset(request)
-        queryset = queryset.prefetch_related("organization")
-        return queryset
+    list_select_related = ["season", "organization"]
+    search_fields = ["organization__name", "organization__abbreviation", "bow_type", "season__name"]
 
 
 admin.site.register(Team, TeamAdmin)
@@ -39,7 +31,8 @@ admin.site.register(Team, TeamAdmin)
 
 class ResultAdmin(admin.ModelAdmin):
     list_display = ["competition", "bow_type", "target_type", "athlete", "result"]
-    search_fields = ["competition", "bow_type", "athlete"]
+    list_select_related = ["competition__organization"]
+    search_fields = ["competition__organization__name", "bow_type", "athlete"]
 
 
 admin.site.register(Result, ResultAdmin)
