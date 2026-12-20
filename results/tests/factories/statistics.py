@@ -1,9 +1,9 @@
-import factory
+from factory.django import DjangoModelFactory
 
 from results.models.statistics import StatisticsLink
 
 
-class StatisticsLinkFactory(factory.django.DjangoModelFactory):
+class StatisticsLinkFactory(DjangoModelFactory[StatisticsLink]):
     class Meta:
         model = StatisticsLink
         django_get_or_create = ("name",)

@@ -8,13 +8,13 @@ from results.tests.factories.results import ResultFactory, ResultPartialFactory
 
 
 class AdminViewTestCase(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.user = User.objects.create(username="tester", is_staff=True, is_superuser=True)
         self.url = "/admin/results/"
         self.client = Client()
         self.client.force_login(self.user)
 
-    def test_admin_endpoints(self):
+    def test_admin_endpoints(self) -> None:
         endpoints = [
             "area/",
             "athleteinformation/",
@@ -40,15 +40,19 @@ class AdminViewTestCase(TestCase):
             response = self.client.get(f"{self.url}{endpoint}")
             self.assertEqual(response.status_code, 200)
 
-    def test_admin_views_athlete(self):
+    def test_admin_views_athlete(self) -> None:
         obj = AthleteFactory.create()
+        if obj.organization is None:
+            self.fail("AthleteFactory should create an organization.")
         with self.assertNumQueries(7):
             response = self.client.get(f"{self.url}athlete/")
         self.assertIn(obj.first_name, response.content.decode("utf-8"))
         self.assertIn(obj.organization.name, response.content.decode("utf-8"))
 
-    def test_admin_views_competition(self):
+    def test_admin_views_competition(self) -> None:
         obj = CompetitionFactory.create()
+        if obj.organization is None:
+            self.fail("CompetitionFactory should create an organization.")
         with self.assertNumQueries(12):
             response = self.client.get(f"{self.url}competition/")
         self.assertIn(obj.name, response.content.decode("utf-8"))
@@ -58,20 +62,20 @@ class AdminViewTestCase(TestCase):
         with self.assertNumQueries(12):
             self.client.get(f"{self.url}competition/")
 
-    def test_admin_views_event(self):
+    def test_admin_views_event(self) -> None:
         obj = EventFactory.create()
         with self.assertNumQueries(5):
             response = self.client.get(f"{self.url}event/")
         self.assertIn(obj.name, response.content.decode("utf-8"))
 
-    def test_admin_views_result(self):
+    def test_admin_views_result(self) -> None:
         obj = ResultFactory.create()
         with self.assertNumQueries(6):
             response = self.client.get(f"{self.url}result/")
         self.assertIn(obj.competition.name, response.content.decode("utf-8"))
         self.assertIn(obj.first_name, response.content.decode("utf-8"))
 
-    def test_admin_views_result_partial(self):
+    def test_admin_views_result_partial(self) -> None:
         obj = ResultPartialFactory.create()
         with self.assertNumQueries(11):
             response = self.client.get(f"{self.url}resultpartial/")

@@ -1,10 +1,11 @@
-import factory
+from factory.declarations import SubFactory
+from factory.django import DjangoModelFactory
 
 from results.models.categories import Category, Division
 from results.models.sports import Sport
 
 
-class SportFactory(factory.django.DjangoModelFactory):
+class SportFactory(DjangoModelFactory[Sport]):
     class Meta:
         model = Sport
         django_get_or_create = ("abbreviation",)
@@ -13,7 +14,7 @@ class SportFactory(factory.django.DjangoModelFactory):
     abbreviation = "Sport"
 
 
-class DivisionFactory(factory.django.DjangoModelFactory):
+class DivisionFactory(DjangoModelFactory[Division]):
     class Meta:
         model = Division
         django_get_or_create = ("abbreviation",)
@@ -22,14 +23,14 @@ class DivisionFactory(factory.django.DjangoModelFactory):
     abbreviation = "Code"
 
 
-class CategoryFactory(factory.django.DjangoModelFactory):
+class CategoryFactory(DjangoModelFactory[Category]):
     class Meta:
         model = Category
         django_get_or_create = ("abbreviation",)
 
     name = "Code Juniors"
     abbreviation = "CJ"
-    division = factory.SubFactory(DivisionFactory)
+    division = SubFactory(DivisionFactory)
     max_age = 20
     min_age = 17
     gender = "M"

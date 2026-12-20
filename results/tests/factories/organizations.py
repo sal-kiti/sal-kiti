@@ -1,22 +1,23 @@
-import factory
 from factory import fuzzy
+from factory.django import DjangoModelFactory
+from factory.faker import Faker
 
 from results.models.organizations import Area, Organization
 
 
-class AreaFactory(factory.django.DjangoModelFactory):
+class AreaFactory(DjangoModelFactory[Area]):
     class Meta:
         model = Area
         django_get_or_create = ("abbreviation",)
 
-    name = factory.Faker("city")
+    name = Faker("city")
     abbreviation = fuzzy.FuzzyChoice(["Club", "ABC", "Athlete", "Kings", "Queens"])
 
 
-class OrganizationFactory(factory.django.DjangoModelFactory):
+class OrganizationFactory(DjangoModelFactory[Organization]):
     class Meta:
         model = Organization
         django_get_or_create = ("name",)
 
-    name = factory.Faker("city")
+    name = Faker("city")
     abbreviation = fuzzy.FuzzyChoice(["Club", "ABC", "Athlete", "Kings", "Queens"])

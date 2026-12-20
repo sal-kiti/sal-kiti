@@ -91,10 +91,10 @@ If none of these is available, say so in your report instead of claiming the Son
   same change; propose it separately.
 - **Clear code over clever code.** Descriptive names, short functions, early returns, no dead code or
   commented-out blocks. Put shared logic in `results/utils/` instead of copy-pasting it.
-- **Type hints** on all new and changed functions (parameters and return values). mypy runs in CI and is moving
-  to `strict` module by module (see the mypy overrides in `pyproject.toml`); write code that
-  passes `strict`. Don't add modules to the baseline, and no new `Any`, `cast()` or `# type: ignore[code]` without
-  a comment explaining why.
+- **Type hints** on all new and changed functions (parameters and return values). mypy runs in CI in `strict`
+  mode. The baseline override in `pyproject.toml` lists modules whose errors are still ignored: remove a module
+  when you fix it, and never add one. No new `Any`, `cast()` or `# type: ignore[code]` without a comment
+  explaining why. Stubs for untyped third-party packages go in `typings/`.
 - **Django conventions:**
   - Business rules go in models, model methods or `utils/`, not in views. Views stay thin.
   - Use the ORM. Raw SQL (`.raw()`, `cursor()`, `.extra()`) needs a strong reason, must use query

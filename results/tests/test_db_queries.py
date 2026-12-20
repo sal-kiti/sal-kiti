@@ -12,7 +12,7 @@ from results.views.results import ResultList, ResultPartialViewSet, ResultViewSe
 
 
 class DatabaseQueryTestCase(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.user = User.objects.create(username="tester")
         self.factory = APIRequestFactory()
         self.events = [EventFactory.create(name=str(n)) for n in range(2)]
@@ -23,7 +23,7 @@ class DatabaseQueryTestCase(TestCase):
         ]
         self.partial_results = [ResultPartialFactory.create(value=n, result=self.results[0]) for n in range(2)]
 
-    def test_number_of_queries(self):
+    def test_number_of_queries(self) -> None:
         request = self.factory.get("/api/events/1/")
         view = EventViewSet.as_view(actions={"get": "list"})
         with self.assertNumQueries(8):

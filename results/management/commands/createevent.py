@@ -9,10 +9,10 @@ import decimal
 import random
 from typing import Any
 
-import factory
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db.models import Q, QuerySet
+from factory.faker import Faker
 
 from results.models.athletes import Athlete
 from results.models.categories import Category
@@ -222,9 +222,8 @@ def _create_athletes(number: int, verbosity: int = 1) -> None:
         print("Creating athletes...")
     gender = "W"
     for x in range(0, number):
-        # factory_boy's Faker is untyped.
         faker_name = "first_name_female" if gender == "W" else "first_name_male"
-        first_name = factory.Faker(faker_name, locale=settings.FAKER_LOCALE)  # type: ignore[no-untyped-call]
+        first_name = Faker(faker_name, locale=settings.FAKER_LOCALE)
         athlete = AthleteFactory.create(
             gender=gender, first_name=first_name, organization=Organization.objects.order_by("?").first()
         )
