@@ -470,6 +470,17 @@ class ResultTestCase(TestCase):
         self.assertIn(response.data["non_field_errors"][0], "Missing requirement: licence.")
 
     @override_settings(CHECK_COMPETITION_REQUIREMENTS=True)
+    def test_result_create_requirement_for_athlete_without_organization(self):
+        self.athlete.organization = None
+        self.athlete.save()
+        self.data["athlete"] = self.athlete.pk
+        self.object.competition.type.requirements = "licence"
+        self.object.competition.type.save()
+        response = self._test_create(user=self.staff_user, data=self.data, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["non_field_errors"][0], "Missing requirement: licence.")
+
+    @override_settings(CHECK_COMPETITION_REQUIREMENTS=True)
     def test_result_create_missing_requirement_message_is_translatable(self):
         """Look up the message template, not the formatted text, so it can be translated."""
         self.data["athlete"] = self.athlete.pk

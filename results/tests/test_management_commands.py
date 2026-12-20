@@ -56,6 +56,14 @@ class Approve(TestCase):
         call_command("approve", days=0, result=True, verbosity=0)
         self.assertEqual(Result.objects.filter(approved=False).count(), 0)
 
+    def test_approve_checks_requirements_for_athlete_without_organization(self):
+        User.objects.create(username="logger")
+        result = ResultFactory.create(approved=False, athlete__organization=None)
+        result.competition.type.requirements = "licence"
+        result.competition.type.save()
+        call_command("approve", days=0, result=True, verbosity=0)
+        self.assertFalse(Result.objects.get(pk=result.pk).approved)
+
 
 class TestRecordCheck(TestCase):
     def test_record_check_script(self):

@@ -12,29 +12,17 @@ from results.models.competitions import Competition
 from results.models.events import Event
 from results.models.records import Record
 from results.models.results import Result
+from results.utils.requirements import get_missing_requirement
 
 logger = logging.getLogger(__name__)
 
 
 def _check_requirements(result):
-    competition = result.competition
     if result.athlete:
         athletes = [result.athlete]
     else:
         athletes = result.team_members.all()
-    for requirement in competition.type.requirements.split(",") + competition.level.requirements.split(","):
-        if requirement.strip():
-            for athlete in athletes:
-                if (
-                    not athlete.organization.external
-                    and not athlete.info.filter(
-                        type=requirement.strip(),
-                        date_start__lte=competition.date_start,
-                        date_end__gte=competition.date_start,
-                    ).count()
-                ):
-                    return False
-    return True
+    return get_missing_requirement(result.competition, athletes) is None
 
 
 class Command(BaseCommand):
