@@ -9,3 +9,7 @@ class DivariConfig(AppConfig):
     # Existing SJAL databases have tables, migrations and permissions under this label.
     label = "divari"
     verbose_name = _("Divari")
+
+    def ready(self) -> None:
+        """Connect the signal handlers."""
+        import apps.divari.signals  # noqa: F401

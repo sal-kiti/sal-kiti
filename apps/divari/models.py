@@ -1,8 +1,30 @@
+from django.contrib.auth.models import AnonymousUser, User
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
 
 from results.models.organizations import Organization
+
+BOW_TYPE_CHOICES = (
+    ("recurve", _("Recurve")),
+    ("compound", _("Compound")),
+    ("barebow", _("Barebow")),
+    ("longbow", _("Longbow")),
+    ("junrecurve", _("Junior Recurve")),
+    ("juncompound", _("Junior Compound")),
+    ("junbarebow", _("Junior Barebow")),
+)
+JUNIOR_BOW_TYPES = frozenset({"junrecurve", "juncompound", "junbarebow"})
+
+
+def can_manage_organization(user: User | AnonymousUser, organization: Organization) -> bool:
+    """Return True if the user is staff, a superuser or a member of the organization's group.
+
+    The serializers use the same rule when creating competitions and results.
+    """
+    if user.is_staff or user.is_superuser:
+        return True
+    return organization.group_id is not None and user.groups.filter(pk=organization.group_id).exists()
 
 
 class Competition(models.Model):
@@ -32,7 +54,7 @@ class Competition(models.Model):
 
     @authenticated_users
     def has_object_write_permission(self, request):
-        return True
+        return can_manage_organization(request.user, self.organization)
 
     @authenticated_users
     def has_object_update_permission(self, request):
@@ -95,15 +117,6 @@ class Season(models.Model):
 class Team(models.Model):
     """Stores a single team."""
 
-    BOW_TYPE_CHOICES = (
-        ("recurve", _("Recurve")),
-        ("compound", _("Compound")),
-        ("barebow", _("Barebow")),
-        ("longbow", _("Longbow")),
-        ("junrecurve", _("Junior Recurve")),
-        ("juncompound", _("Junior Compound")),
-        ("junbarebow", _("Junior Barebow")),
-    )
     bow_type = models.CharField(_("Bow type"), max_length=11, choices=BOW_TYPE_CHOICES, default="recurve")
     organization = models.ForeignKey(Organization, related_name="divari_team", on_delete=models.CASCADE)
     number = models.SmallIntegerField(_("Number"))
@@ -202,15 +215,6 @@ class Result(models.Model):
     """Stores a single result."""
 
     competition = models.ForeignKey(Competition, on_delete=models.CASCADE)
-    BOW_TYPE_CHOICES = (
-        ("recurve", _("Recurve")),
-        ("compound", _("Compound")),
-        ("barebow", _("Barebow")),
-        ("longbow", _("Longbow")),
-        ("junrecurve", _("Junior Recurve")),
-        ("juncompound", _("Junior Compound")),
-        ("junbarebow", _("Junior Barebow")),
-    )
     bow_type = models.CharField(_("Bow type"), max_length=11, choices=BOW_TYPE_CHOICES, default="recurve")
     TARGET_CHOICES = (("40", "40 cm"), ("60", "60 cm"), ("80", "80 cm"), ("122", "122 cm"))
     target_type = models.CharField(_("Target type"), max_length=3, choices=TARGET_CHOICES, default="40")
@@ -238,11 +242,11 @@ class Result(models.Model):
 
     @authenticated_users
     def has_object_write_permission(self, request):
-        return True
+        return can_manage_organization(request.user, self.competition.organization)
 
     @authenticated_users
     def has_object_update_permission(self, request):
-        return True
+        return can_manage_organization(request.user, self.competition.organization)
 
     @staticmethod
     @authenticated_users

@@ -9,6 +9,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.sjal_ranking.services import rank_entries
+from results.middleware import current_user
 from results.models.athletes import Athlete
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.categories import CategoryFactory
@@ -22,13 +23,16 @@ from results.tests.factories.results import ResultFactory
 
 class RankingTestCase(TestCase):
     def setUp(self):
+        # The change log reads the user of the previous request from a thread local; don't leak it between tests.
+        current_user._local.user = None
+        self.addCleanup(setattr, current_user._local, "user", None)
         cache.clear()
         User.objects.create(id=1, username="log")
         self.types = {
             abbreviation: CompetitionTypeFactory(abbreviation=abbreviation)
             for abbreviation in ("18m", "25m", "70m", "1440")
         }
-        self.athlete = AthleteFactory(gender="W")
+        self.athlete = AthleteFactory(gender="W", sport_id="ranked", organization=OrganizationFactory(name="Club"))
 
     def add_results(self, competition_type, values, athlete=None, category="N", days_ago=0, **kwargs):
         start = datetime.date.today() - datetime.timedelta(days=days_ago)
@@ -78,14 +82,14 @@ class RankingTestCase(TestCase):
 
     def test_men_and_women_are_ranked_separately(self):
         self.add_results("18m", [500])
-        self.add_results("18m", [400], athlete=AthleteFactory(gender="M"), category="Y")
+        self.add_results("18m", [400], athlete=AthleteFactory(gender="M", sport_id="man"), category="Y")
         self.assertEqual([entry["result"] for entry in self.get_ranking("n")], [500])
         self.assertEqual([entry["result"] for entry in self.get_ranking("y")], [400])
 
     def test_excludes_non_public_old_and_external_results(self):
         self.add_results("18m", [300], public=False)
         self.add_results("18m", [400], days_ago=800)
-        external = AthleteFactory(gender="W", organization=OrganizationFactory(external=True))
+        external = AthleteFactory(gender="W", organization=OrganizationFactory(name="External club", external=True))
         self.add_results("18m", [500], athlete=external)
         self.assertEqual(self.get_ranking("n"), [])
 
@@ -108,8 +112,8 @@ class RankingTestCase(TestCase):
         )
 
     def test_limit(self):
-        for gender_athlete in [AthleteFactory(gender="W") for _ in range(3)]:
-            self.add_results("18m", [500], athlete=gender_athlete)
+        for number in range(3):
+            self.add_results("18m", [500], athlete=AthleteFactory(gender="W", sport_id=f"limit-{number}"))
         self.assertEqual(len(self.get_ranking("n", "?limit=2")), 2)
         self.assertEqual(len(self.get_ranking("n", "?limit=-1")), 3)
         self.assertEqual(len(self.get_ranking("n", "?limit=x")), 3)

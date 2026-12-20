@@ -3,6 +3,7 @@ from rest_framework import routers
 
 from apps.divari.views import (
     CalculateSeason,
+    CalculateSeasonWithoutTrailingSlash,
     CompetitionViewSet,
     ResultViewSet,
     SeasonResultViewSet,
@@ -18,6 +19,7 @@ router.register(r"seasonresults", SeasonResultViewSet)
 router.register(r"teams", TeamViewSet)
 
 urlpatterns = [
-    path("calculate", CalculateSeason.as_view(), name="divari-calculate"),
+    path("calculate/", CalculateSeason.as_view(), name="divari-calculate"),
+    path("calculate", CalculateSeasonWithoutTrailingSlash.as_view()),
     *router.urls,
 ]
