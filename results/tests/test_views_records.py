@@ -14,6 +14,7 @@ from results.tests.factories.competitions import (
     CompetitionResultTypeFactory,
 )
 from results.tests.factories.results import ResultFactory, ResultPartialFactory
+from results.tests.utils import require
 from results.utils.records import check_records_partial
 from results.views.records import RecordViewSet
 
@@ -93,28 +94,28 @@ class RecordsTestCase(TestCase):
         )
         self.object = Record.objects.all().first()
         self.data = {
-            "result": self.object.result.id,
+            "result": require(self.object).result.id,
             "partial_result": None,
-            "level": self.object.level.id,
-            "type": self.object.type.id,
-            "category": self.object.category.id,
-            "approved": self.object.approved,
-            "date_start": self.object.date_start.strftime("%Y-%m-%d"),
+            "level": require(self.object).level.id,
+            "type": require(self.object).type.id,
+            "category": require(self.object).category.id,
+            "approved": require(self.object).approved,
+            "date_start": require(self.object).date_start.strftime("%Y-%m-%d"),
             "date_end": None,
-            "info": self.object.info,
-            "historical": self.object.historical,
+            "info": require(self.object).info,
+            "historical": require(self.object).historical,
         }
         self.newdata = {
-            "result": self.object.result.id,
+            "result": require(self.object).result.id,
             "partial_result": None,
-            "level": self.object.level.id,
-            "type": self.object.type.id,
-            "category": self.object.category.id,
+            "level": require(self.object).level.id,
+            "type": require(self.object).type.id,
+            "category": require(self.object).category.id,
             "approved": True,
-            "date_start": self.object.date_start.strftime("%Y-%m-%d"),
+            "date_start": require(self.object).date_start.strftime("%Y-%m-%d"),
             "date_end": None,
-            "info": self.object.info,
-            "historical": self.object.historical,
+            "info": require(self.object).info,
+            "historical": require(self.object).historical,
         }
         self.url = "/api/results/"
         self.viewset = RecordViewSet
@@ -124,7 +125,7 @@ class RecordsTestCase(TestCase):
         request = self.factory.get(self.url + "1/")
         force_authenticate(request, user=user)
         view = self.viewset.as_view(actions={"get": "retrieve"})
-        return view(request, pk=self.object.pk)
+        return view(request, pk=require(self.object).pk)
 
     def _test_create(self, user, data):
         request = self.factory.post(self.url, data)
@@ -188,7 +189,7 @@ class RecordsTestCase(TestCase):
 
     def test_record_creation_higher_area(self) -> None:
         self.model.objects.all().update(approved=True)
-        self.athlete_old.organization.areas.add(self.area)
+        require(self.athlete_old.organization).areas.add(self.area)
         ResultFactory.create(
             competition=self.competition,
             athlete=self.athlete_old,
@@ -257,7 +258,7 @@ class RecordsTestCase(TestCase):
     def test_team_record_creation_on_every_record_level(self) -> None:
         """A team result is checked against every matching record level, not only the first one."""
         self.model.objects.all().update(approved=True)
-        self.athlete_old.organization.areas.add(self.area)
+        require(self.athlete_old.organization).areas.add(self.area)
         ResultFactory.create(
             competition=self.competition,
             athlete=self.athlete_old,
@@ -344,7 +345,7 @@ class RecordsTestCase(TestCase):
     def _test_area_approve(self, data=None):
         if data is None:
             data = {"approved": True}
-        self.athlete.organization.areas.add(self.area)
+        require(self.athlete.organization).areas.add(self.area)
         self.result = ResultFactory.create(
             competition=self.competition_later,
             athlete=self.athlete,
@@ -375,21 +376,21 @@ class RecordsTestCase(TestCase):
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
     def test_record_update_area_record_with_area_manager(self) -> None:
         self.user.groups.add(self.area_group)
-        response = self._test_area_approve(data={"approved": True, "category": self.object.category.id})
+        response = self._test_area_approve(data={"approved": True, "category": require(self.object).category.id})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["non_field_errors"][0], "No permission to alter or create a record.")
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
     def test_record_approve_area_record_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.result.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.result.competition.type.sport.manager))
         response = self._test_area_approve()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(Record.objects.filter(level__area__isnull=False).first().approved)
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
     def test_record_update_area_record_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.result.competition.type.sport.manager)
-        response = self._test_area_approve(data={"approved": True, "category": self.object.category.id})
+        self.user.groups.add(require(self.object.result.competition.type.sport.manager))
+        response = self._test_area_approve(data={"approved": True, "category": require(self.object).category.id})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["non_field_errors"][0], "No permission to alter or create a record.")
 

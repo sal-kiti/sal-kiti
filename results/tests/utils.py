@@ -10,9 +10,20 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 from rest_framework.viewsets import ViewSetMixin
 
 _ModelT = TypeVar("_ModelT", bound=Model)
+_T = TypeVar("_T")
 
 # Any: request data holds values of each field's type.
 RequestData = dict[str, Any]
+
+
+def require(value: _T | None) -> _T:
+    """Return the value, or fail the test if it is None.
+
+    For nullable fields and relations that the test factories always set.
+    """
+    if value is None:
+        raise AssertionError("Expected a value, got None.")
+    return value
 
 
 class ResultsTestCase(TestCase, Generic[_ModelT]):

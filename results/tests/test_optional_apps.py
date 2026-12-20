@@ -69,7 +69,7 @@ class CoreIndependenceTestCase(SimpleTestCase):
 
 class OptionalAppUrlsTestCase(SimpleTestCase):
     def test_urls_mounted_only_for_installed_apps(self) -> None:
-        url_names = {
+        url_names: dict[str, tuple[str, dict[str, object]]] = {
             "apps.sjal_ranking": ("sjal-ranking-v2", {"division": "y"}),
             "apps.divari": ("divari-calculate", {}),
             "apps.pohjolan_malja": ("sal-pohjolan-malja", {"year": 2026}),

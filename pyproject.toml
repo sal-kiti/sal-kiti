@@ -101,14 +101,9 @@ module = [
     "results.serializers.records",
     "results.serializers.results",
     "results.tests.test_connectors_suomisport",
-    "results.tests.test_optional_apps",
-    "results.tests.test_views_athletes",
-    "results.tests.test_views_categories",
     "results.tests.test_views_competitions",
-    "results.tests.test_views_events",
     "results.tests.test_views_records",
     "results.tests.test_views_results",
-    "results.tests.test_views_userinfo",
     "results.views.results",
 ]
 ignore_errors = true

@@ -7,6 +7,7 @@ from rest_framework import status
 
 from results.models.organizations import Area, Organization
 from results.models.sports import Sport
+from results.tests.utils import require
 
 
 class UserInfoTestCase(TestCase):
@@ -30,7 +31,7 @@ class UserInfoTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.content.decode(), json.dumps(data))
 
-    def _test_userinfo_access(self, user):
+    def _test_userinfo_access(self, user: User) -> None:
         data = {
             "is_authenticated": True,
             "is_superuser": user.is_superuser,
@@ -62,9 +63,9 @@ class UserInfoTestCase(TestCase):
         org2 = Organization.objects.create(name="Org2", abbreviation="org2")
         org2.areas.add(area)
         user = User.objects.create(username="tester", first_name="Testname")
-        user.groups.add(area.manager)
+        user.groups.add(require(area.manager))
         sport = Sport.objects.create()
-        user.groups.add(sport.manager)
+        user.groups.add(require(sport.manager))
         data = {
             "is_authenticated": True,
             "is_superuser": user.is_superuser,
