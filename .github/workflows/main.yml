@@ -49,17 +49,13 @@ jobs:
           uv run manage.py check
           uv run manage.py test
 
-      - name: Check code style with flake8
+      - name: Check code style and import sorting with Ruff
         run: |
-          uv run flake8 --exclude .venv
+          uv run ruff check .
 
-      - name: Check code formatting with black
+      - name: Check code formatting with Ruff
         run: |
-          uv run black --check .
-
-      - name: Check import sorting with isort
-        run: |
-          uv run isort --check-only .
+          uv run ruff format --check .
 
       - name: Check for missing migrations
         run: |

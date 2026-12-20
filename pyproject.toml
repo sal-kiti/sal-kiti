@@ -21,11 +21,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "black==26.10.1",
     "coverage==7.16.2",
     "factory-boy==3.3.3",
-    "flake8==7.5.0",
-    "isort==9.0.2",
     "pygraphviz==2.0.4",
     "ruff==0.17.7",
     "sphinx==9.0.4",
@@ -42,19 +39,12 @@ audit.malware-check = true
 exclude-newer = "7 days"
 exclude-newer-package = { django = false }
 
-[tool.isort]
-profile = "black"
-skip_gitignore = true
-
-[tool.black]
-line-length = 119
-
 [tool.ruff]
 line-length = 119
 target-version = "py311"
 
 [tool.ruff.lint]
-# F = pyflakes, E/W = pycodestyle, I = isort: the checks flake8 and isort ran.
+# F = pyflakes, E/W = pycodestyle, I = isort: the same checks flake8 and isort ran before Ruff.
 select = ["F", "E", "W", "I"]
 ignore = ["E701"]
 
