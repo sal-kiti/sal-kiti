@@ -2,6 +2,7 @@ from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 from results.models.athletes import Athlete
@@ -35,7 +36,7 @@ class Event(LogChangesMixing, models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.date_start} {self.name}"
 
     class Meta:
@@ -44,20 +45,20 @@ class Event(LogChangesMixing, models.Model):
         verbose_name_plural = _("Events")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         if (
             self.organization
             and self.organization.is_area_manager(request.user)
@@ -72,7 +73,7 @@ class Event(LogChangesMixing, models.Model):
         return False
 
     @authenticated_users
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return self.has_object_write_permission(request)
 
 
@@ -103,24 +104,24 @@ class EventContact(LogChangesMixing, models.Model):
     email = models.EmailField(blank=True, verbose_name=_("Email address"))
     phone = models.CharField(max_length=17, validators=[phone_regex], blank=True, verbose_name=_("Phone number"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.type}: {self.first_name} {self.last_name}"
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         if (
             self.event.organization
             and self.event.organization.is_area_manager(request.user)
@@ -132,5 +133,5 @@ class EventContact(LogChangesMixing, models.Model):
         return False
 
     @authenticated_users
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return self.has_object_write_permission(request)

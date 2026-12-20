@@ -1,9 +1,12 @@
 from datetime import date
 
 from django.conf import settings
+from django.contrib.auth.models import AnonymousUser, User
 from django.db import models
+from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 from results.models.organizations import Organization
@@ -41,33 +44,33 @@ class Athlete(LogChangesMixing, models.Model):
         verbose_name = _("Athlete")
         verbose_name_plural = _("Athletes")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.first_name} {self.last_name}, {self.organization}"
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @authenticated_users
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return True
 
 
@@ -96,11 +99,11 @@ class AthleteInformation(LogChangesMixing, models.Model):
     visibility = models.CharField(max_length=1, choices=VISIBILITY_CHOICES, default="P", verbose_name=_("Visibility"))
     modification_time = models.DateTimeField(null=True, blank=True, verbose_name=_("Suomisport update timestamp"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.athlete}, {self.type}"
 
     @staticmethod
-    def get_visibility(user):
+    def get_visibility(user: User | AnonymousUser | None) -> list[str]:
         """
         Returns the list of allowed visibility for user
 
@@ -117,7 +120,9 @@ class AthleteInformation(LogChangesMixing, models.Model):
             return ["P", "A"]
 
     @staticmethod
-    def get_visibility_queryset(user, queryset):
+    def get_visibility_queryset(
+        user: User | AnonymousUser | None, queryset: QuerySet["AthleteInformation"]
+    ) -> QuerySet["AthleteInformation"]:
         """
         Returns the queryset of athlete information allowed for user
 
@@ -144,10 +149,10 @@ class AthleteInformation(LogChangesMixing, models.Model):
         return queryset
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         if self.visibility == "P":
             return True
         elif request.user.is_authenticated and self.visibility == "A":
@@ -160,18 +165,18 @@ class AthleteInformation(LogChangesMixing, models.Model):
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False

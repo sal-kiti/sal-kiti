@@ -1,8 +1,9 @@
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import AnonymousUser, Group, User
 from django.db import models
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 
@@ -18,7 +19,7 @@ class Area(LogChangesMixing, models.Model):
     abbreviation = models.CharField(max_length=100, unique=True, verbose_name=_("Abbreviation"))
     manager = models.OneToOneField(Group, on_delete=models.SET_NULL, blank=True, null=True, verbose_name=_("Manager"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.abbreviation
 
     class Meta:
@@ -27,33 +28,33 @@ class Area(LogChangesMixing, models.Model):
         verbose_name_plural = _("Areas")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
-class OrganizationManager(models.Manager):
-    def get_user_organizations(self, user):
+class OrganizationManager(models.Manager["Organization"]):
+    def get_user_organizations(self, user: User | AnonymousUser) -> QuerySet["Organization"]:
         """Get list of organizations which user has access either directly or through Area
 
         :param user: user object
@@ -81,7 +82,7 @@ class Organization(LogChangesMixing, models.Model):
 
     objects = OrganizationManager()
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.abbreviation} - {self.name}"
 
     class Meta:
@@ -90,7 +91,7 @@ class Organization(LogChangesMixing, models.Model):
         verbose_name_plural = _("Organizations")
         unique_together = ("name", "abbreviation")
 
-    def is_manager(self, user):
+    def is_manager(self, user: User | AnonymousUser) -> bool:
         """Check if user is organization manager either directly or through Area
 
         :param user: user object
@@ -104,7 +105,7 @@ class Organization(LogChangesMixing, models.Model):
             pass
         return False
 
-    def is_area_manager(self, user):
+    def is_area_manager(self, user: User | AnonymousUser) -> bool:
         """Check if user has is area manager for the organization
 
         :param user: user object
@@ -119,26 +120,26 @@ class Organization(LogChangesMixing, models.Model):
         return False
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False

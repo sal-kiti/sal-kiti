@@ -76,14 +76,14 @@ ignore = [
 [tool.mypy]
 python_version = "3.11"
 plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+# Local stubs for untyped third-party packages.
+mypy_path = "typings"
 exclude = ["\\.venv/", "docs/", "/migrations/", "sal_kiti/settings/local_settings\\.py$"]
 warn_unused_configs = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 no_implicit_optional = true
 check_untyped_defs = true
-# Temporary: strict modules may call the models' untyped methods (e.g. save()) until results.models is typed.
-untyped_calls_exclude = ["results.models"]
 
 [tool.django-stubs]
 django_settings_module = "sal_kiti.settings.type_checking"
@@ -100,6 +100,7 @@ module = [
     "apps.*.apps",
     "apps.*.urls",
     "apps.divari.management.*",
+    "apps.divari.models",
     "apps.divari.signals",
     "apps.divari.utils",
     "apps.sjal_ranking.services",
@@ -107,6 +108,7 @@ module = [
     "results.management.*",
     "results.middleware.*",
     "results.mixins.*",
+    "results.models.*",
     "results.utils.*",
 ]
 disallow_any_generics = true
@@ -124,13 +126,13 @@ extra_checks = true
 # Baseline: modules with type errors when mypy was adopted. Remove a module from this list when you fix it;
 # never add one.
 module = [
+    "results.models.competitions",
+    "results.models.events",
+    "results.models.results",
     "apps.divari.serializers",
     "apps.divari.tests.test_divari",
     "apps.pohjolan_malja.views",
     "apps.sjal_ranking.tests.test_ranking",
-    "results.models.competitions",
-    "results.models.events",
-    "results.models.results",
     "results.serializers.athletes",
     "results.serializers.competitions",
     "results.serializers.events",
