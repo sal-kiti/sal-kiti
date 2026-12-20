@@ -1,7 +1,8 @@
-from django.contrib.auth.models import Group
+from django.contrib.auth.models import AnonymousUser, Group, User
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 
@@ -19,7 +20,7 @@ class Sport(LogChangesMixing, models.Model):
 
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name}"
 
     class Meta:
@@ -27,7 +28,7 @@ class Sport(LogChangesMixing, models.Model):
         verbose_name = _("Sport")
         verbose_name_plural = _("Sports")
 
-    def is_manager(self, user):
+    def is_manager(self, user: User | AnonymousUser) -> bool:
         """Check if user is sports manager
 
         :param user: user object
@@ -42,26 +43,26 @@ class Sport(LogChangesMixing, models.Model):
         return False
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False

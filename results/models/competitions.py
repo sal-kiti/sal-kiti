@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 from results.models.events import Event
@@ -26,7 +27,7 @@ class CompetitionLayout(LogChangesMixing, models.Model):
     hide = models.CharField(max_length=3, choices=SIZE_CHOICES, blank=True, verbose_name=_("Hide on smaller screen"))
     show = models.CharField(max_length=3, choices=SIZE_CHOICES, blank=True, verbose_name=_("Show on larger screen"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.type} {self.label} {self.name}"
 
     class Meta:
@@ -36,28 +37,28 @@ class CompetitionLayout(LogChangesMixing, models.Model):
         unique_together = ("type", "block", "row", "col")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -74,7 +75,7 @@ class CompetitionLevel(LogChangesMixing, models.Model):
     )
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.abbreviation} {self.name}"
 
     class Meta:
@@ -83,28 +84,28 @@ class CompetitionLevel(LogChangesMixing, models.Model):
         verbose_name_plural = _("Competition levels")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -132,7 +133,7 @@ class CompetitionType(LogChangesMixing, models.Model):
     layout = models.SmallIntegerField(default=1, verbose_name=_("Layout type"))
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.sport} : {self.abbreviation} {self.name}"
 
     class Meta:
@@ -141,28 +142,28 @@ class CompetitionType(LogChangesMixing, models.Model):
         verbose_name_plural = _("Competition types")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -191,7 +192,7 @@ class CompetitionResultType(LogChangesMixing, models.Model):
     type = models.CharField(max_length=10, choices=TYPES, default="value", verbose_name=_("Type"))
     records = models.BooleanField(default=True, verbose_name=_("Check records"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.competition_type} {self.abbreviation}"
 
     class Meta:
@@ -200,28 +201,28 @@ class CompetitionResultType(LogChangesMixing, models.Model):
         verbose_name_plural = _("Result types")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -252,10 +253,10 @@ class Competition(LogChangesMixing, models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.date_start} {self.name}"
 
-    def date(self):
+    def date(self) -> str:
         if self.date_start != self.date_end:
             return f"{self.date_start} - {self.date_end}"
         else:
@@ -267,20 +268,20 @@ class Competition(LogChangesMixing, models.Model):
         verbose_name_plural = _("Competitions")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         if (
             self.organization
             and self.organization.is_area_manager(request.user)
@@ -301,7 +302,7 @@ class Competition(LogChangesMixing, models.Model):
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         if self.organization and self.organization.is_area_manager(request.user):
             return True
         if (

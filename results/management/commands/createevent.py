@@ -15,7 +15,7 @@ from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db.models import Q, QuerySet
 
 from results.models.athletes import Athlete
-from results.models.categories import Category, Sport
+from results.models.categories import Category
 from results.models.competitions import (
     Competition,
     CompetitionLayout,
@@ -27,6 +27,7 @@ from results.models.events import Event
 from results.models.organizations import Organization
 from results.models.records import RecordLevel
 from results.models.results import Result, ResultPartial
+from results.models.sports import Sport
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.competitions import CompetitionFactory
 from results.tests.factories.events import EventFactory

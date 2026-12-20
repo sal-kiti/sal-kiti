@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 from results.models.competitions import CompetitionResultType, CompetitionType
@@ -16,7 +17,7 @@ class Division(LogChangesMixing, models.Model):
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
     order = models.SmallIntegerField(default=0, verbose_name=_("Order"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.abbreviation} - {self.name}"
 
     class Meta:
@@ -25,28 +26,28 @@ class Division(LogChangesMixing, models.Model):
         verbose_name_plural = _("Division")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -78,7 +79,7 @@ class Category(LogChangesMixing, models.Model):
     order = models.SmallIntegerField(default=0, verbose_name=_("Order"))
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.sport}: {self.abbreviation} - {self.name}"
 
     class Meta:
@@ -87,28 +88,28 @@ class Category(LogChangesMixing, models.Model):
         verbose_name_plural = _("Categories")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -132,7 +133,7 @@ class CategoryForCompetitionType(LogChangesMixing, models.Model):
         CompetitionResultType, blank=True, verbose_name=_("No partial records for listed result types")
     )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.type} {self.category}"
 
     class Meta:
@@ -141,26 +142,26 @@ class CategoryForCompetitionType(LogChangesMixing, models.Model):
         verbose_name_plural = _("Competition type and category checks")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False

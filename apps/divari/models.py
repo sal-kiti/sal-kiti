@@ -2,6 +2,7 @@ from django.contrib.auth.models import AnonymousUser, User
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
+from rest_framework.request import Request
 
 from results.models.organizations import Organization
 
@@ -33,7 +34,7 @@ class Competition(models.Model):
     organization = models.ForeignKey(Organization, related_name="divari_competition", on_delete=models.CASCADE)
     date = models.DateField(_("Date"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.organization}, {self.date}"
 
     class Meta:
@@ -41,28 +42,28 @@ class Competition(models.Model):
         verbose_name_plural = _("Competitions")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return can_manage_organization(request.user, self.organization)
 
     @authenticated_users
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @authenticated_users
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return True
 
 
@@ -81,7 +82,7 @@ class Season(models.Model):
     start_level_juncompound = models.SmallIntegerField(_("Junior Compound start level"), default=1)
     start_level_junbarebow = models.SmallIntegerField(_("Junior Barebow start level"), default=1)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name}, {self.date_start} - {self.date_end}"
 
     class Meta:
@@ -89,28 +90,28 @@ class Season(models.Model):
         verbose_name_plural = _("Seasons")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -123,7 +124,7 @@ class Team(models.Model):
     division = models.SmallIntegerField(_("Division"))
     season = models.ForeignKey(Season, on_delete=models.CASCADE)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.season}: {self.organization} {self.bow_type} {self.number}"
 
     class Meta:
@@ -131,28 +132,28 @@ class Team(models.Model):
         verbose_name_plural = _("Teams")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -163,7 +164,7 @@ class TeamResult(models.Model):
     team = models.ForeignKey(Team, on_delete=models.CASCADE)
     result = models.SmallIntegerField(_("Result"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.competition}, {self.team}"
 
     class Meta:
@@ -177,7 +178,7 @@ class SeasonResult(models.Model):
     team = models.ForeignKey(Team, on_delete=models.CASCADE)
     result = models.SmallIntegerField(_("result"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.team}"
 
     class Meta:
@@ -186,28 +187,28 @@ class SeasonResult(models.Model):
         ordering = ["team__bow_type", "team__division", "-result"]
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -221,7 +222,7 @@ class Result(models.Model):
     athlete = models.CharField(_("Athlete"), max_length=50)
     result = models.SmallIntegerField(_("result"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.competition}, {self.athlete}"
 
     class Meta:
@@ -229,26 +230,26 @@ class Result(models.Model):
         verbose_name_plural = _("Results")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return can_manage_organization(request.user, self.competition.organization)
 
     @authenticated_users
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return can_manage_organization(request.user, self.competition.organization)
 
     @staticmethod
     @authenticated_users
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return True

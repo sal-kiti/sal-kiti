@@ -1,6 +1,9 @@
+from typing import Any
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 from results.models.categories import Category
@@ -31,7 +34,7 @@ class RecordLevel(LogChangesMixing, models.Model):
     order = models.SmallIntegerField(default=0, verbose_name=_("Order"))
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.abbreviation} {self.name}"
 
     class Meta:
@@ -41,28 +44,28 @@ class RecordLevel(LogChangesMixing, models.Model):
         unique_together = ("name", "abbreviation")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         return False
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False
 
 
@@ -90,10 +93,11 @@ class Record(LogChangesMixing, models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.level} : {self.type} : {self.category}"
 
-    def save(self, *args, **kwargs):
+    # Any: the same arguments as Model.save().
+    def save(self, *args: Any, **kwargs: Any) -> None:
         """
         When saved, end approved and delete unapproved lower records.
         """
@@ -132,24 +136,26 @@ class Record(LogChangesMixing, models.Model):
         verbose_name_plural = _("Records")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @allow_staff_or_superuser
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return False
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
+        if request.user.pk is None:
+            return False
         user_groups = get_user_groups(request.user.pk)
         if (
             self.level.area
@@ -164,10 +170,10 @@ class Record(LogChangesMixing, models.Model):
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_destroy_permission(self, request):
+    def has_object_destroy_permission(self, request: Request) -> bool:
         return self.has_object_update_permission(request)
 
     @staticmethod
     @allow_staff_or_superuser
-    def has_create_permission(request):
+    def has_create_permission(request: Request) -> bool:
         return False

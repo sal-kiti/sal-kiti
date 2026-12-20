@@ -1,6 +1,9 @@
+from typing import Any
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import allow_staff_or_superuser, authenticated_users
+from rest_framework.request import Request
 
 from results.mixins.change_log import LogChangesMixing
 from results.models.athletes import Athlete
@@ -46,10 +49,11 @@ class Result(LogChangesMixing, models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.competition} {self.last_name} {self.first_name}"
 
-    def save(self, *args, **kwargs):
+    # Any: the same arguments as Model.save().
+    def save(self, *args: Any, **kwargs: Any) -> None:
         """
         Add result names from the athlete if not included.
         Set position_pre as position if not included and vice versa.
@@ -71,20 +75,20 @@ class Result(LogChangesMixing, models.Model):
         verbose_name_plural = _("Results")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         if not self.competition.locked and (
             self.competition.organization.is_area_manager(request.user)
             or self.competition.type.sport.is_manager(request.user)
@@ -94,7 +98,7 @@ class Result(LogChangesMixing, models.Model):
         return False
 
     @authenticated_users
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return self.has_object_update_permission(request)
 
 
@@ -117,7 +121,7 @@ class ResultPartial(LogChangesMixing, models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.result} : {self.type} {self.order}"
 
     class Meta:
@@ -130,20 +134,20 @@ class ResultPartial(LogChangesMixing, models.Model):
         unique_together = ("result", "type", "order")
 
     @staticmethod
-    def has_read_permission(request):
+    def has_read_permission(request: Request) -> bool:
         return True
 
-    def has_object_read_permission(self, request):
+    def has_object_read_permission(self, request: Request) -> bool:
         return True
 
     @staticmethod
     @authenticated_users
-    def has_write_permission(request):
+    def has_write_permission(request: Request) -> bool:
         return True
 
     @authenticated_users
     @allow_staff_or_superuser
-    def has_object_update_permission(self, request):
+    def has_object_update_permission(self, request: Request) -> bool:
         if not self.result.competition.locked and (
             self.result.competition.organization.is_area_manager(request.user)
             or self.result.competition.type.sport.is_manager(request.user)
@@ -153,5 +157,5 @@ class ResultPartial(LogChangesMixing, models.Model):
         return False
 
     @authenticated_users
-    def has_object_write_permission(self, request):
+    def has_object_write_permission(self, request: Request) -> bool:
         return self.has_object_update_permission(request)
