@@ -10,24 +10,25 @@ File may contain athlete multiple times, in different organizations
 """
 
 import csv
-from datetime import datetime
+from datetime import date, datetime
+from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 from results.models.athletes import Athlete
 from results.models.organizations import Organization
 
 
 class Command(BaseCommand):
-    """Approve records"""
+    """Create and update athletes from a CSV file."""
 
     args = "None"
     help = "Approve records"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("-i", type=str, action="store", dest="input", help="Import file")
 
-    def _create_athlete(self, row, date_of_birth, organization):
+    def _create_athlete(self, row: list[str], date_of_birth: date, organization: Organization) -> None:
         athlete = Athlete.objects.create(
             sport_id=row[0],
             first_name=row[2],
@@ -40,7 +41,9 @@ class Command(BaseCommand):
             print(f"Created athlete: {athlete.sport_id}, {athlete.first_name} {athlete.last_name}")
         self.athletes.add(row[0])
 
-    def _update_athlete(self, row, athlete, date_of_birth, organization):
+    def _update_athlete(
+        self, row: list[str], athlete: Athlete, date_of_birth: date, organization: Organization
+    ) -> None:
         if athlete.first_name != row[2]:
             athlete.first_name = row[2]
             if self.verbosity > 1:
@@ -80,7 +83,7 @@ class Command(BaseCommand):
                     )
         athlete.save()
 
-    def _parse_row(self, row):
+    def _parse_row(self, row: list[str]) -> None:
         try:
             athlete = Athlete.objects.get(sport_id=row[0])
         except Athlete.DoesNotExist:
@@ -90,18 +93,18 @@ class Command(BaseCommand):
         except (Organization.DoesNotExist, ValueError):
             organization = None
         date_of_birth = datetime.strptime(row[3], "%Y-%m-%d").date()
-        if not athlete and organization:
-            self._create_athlete(row, date_of_birth, organization)
-        elif organization:
-            self._update_athlete(row, athlete, date_of_birth, organization)
-        else:
+        if organization is None:
             if self.verbosity > 0:
                 print(f"Could not parse organization {row[5]}")
+        elif athlete is None:
+            self._create_athlete(row, date_of_birth, organization)
+        else:
+            self._update_athlete(row, athlete, date_of_birth, organization)
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         input_file = options["input"]
         self.verbosity = options["verbosity"]
-        self.athletes = set()
+        self.athletes: set[str] = set()
         with open(input_file) as csv_file:
             csv_reader = csv.reader(filter(lambda row: row[0] != "#", csv_file))
             for row in csv_reader:

@@ -1,6 +1,5 @@
 """
-Generate a event, competition and results
-Only for the test and demo use
+Generate an event, competitions and results. Only for test and demo use.
 
 usage: ./manage.py createevent <number of athletes>
 """
@@ -8,20 +7,23 @@ usage: ./manage.py createevent <number of athletes>
 import datetime
 import decimal
 import random
+from typing import Any
 
 import factory
 from django.conf import settings
-from django.core.management.base import BaseCommand
-from django.db.models import Q
+from django.core.management.base import BaseCommand, CommandError, CommandParser
+from django.db.models import Q, QuerySet
 
 from results.models.athletes import Athlete
 from results.models.categories import Category, Sport
 from results.models.competitions import (
+    Competition,
     CompetitionLayout,
     CompetitionLevel,
     CompetitionResultType,
     CompetitionType,
 )
+from results.models.events import Event
 from results.models.organizations import Organization
 from results.models.records import RecordLevel
 from results.models.results import Result, ResultPartial
@@ -30,7 +32,7 @@ from results.tests.factories.competitions import CompetitionFactory
 from results.tests.factories.events import EventFactory
 
 
-def _create_categories(sport=None, verbosity=1):
+def _create_categories(sport: Sport | None = None, verbosity: int = 1) -> None:
     """Creates listed categories if they do not exists."""
     if verbosity:
         print("Creating categories...")
@@ -72,7 +74,7 @@ def _create_categories(sport=None, verbosity=1):
             print(category)
 
 
-def _create_organizations(verbosity=1):
+def _create_organizations(verbosity: int = 1) -> None:
     """Creates listed organizations if they do not exists."""
     if verbosity:
         print("Creating organizations...")
@@ -89,7 +91,9 @@ def _create_organizations(verbosity=1):
             print(organization)
 
 
-def _create_competition_types(sport=None, record_level=None, verbosity=1):
+def _create_competition_types(
+    sport: Sport | None = None, record_level: RecordLevel | None = None, verbosity: int = 1
+) -> None:
     """Creates listed competition types if they do not exists."""
     if verbosity:
         print("Creating competition types...")
@@ -122,7 +126,7 @@ def _create_competition_types(sport=None, record_level=None, verbosity=1):
             print(competition_type)
 
 
-def _create_competition_result_types(verbosity=1):
+def _create_competition_result_types(verbosity: int = 1) -> None:
     """Creates layouts for competition types."""
     if verbosity:
         print("Creating competition result types and layouts...")
@@ -174,7 +178,7 @@ def _create_competition_result_types(verbosity=1):
             )
 
 
-def _create_competition_levels(record_level=None, verbosity=1):
+def _create_competition_levels(record_level: RecordLevel | None = None, verbosity: int = 1) -> None:
     """Creates listed competition levels if they do not exists."""
     if verbosity:
         print("Creating competition levels...")
@@ -196,7 +200,8 @@ def _create_competition_levels(record_level=None, verbosity=1):
             print(competition_level)
 
 
-def create_base_data(verbosity=1):
+def create_base_data(verbosity: int = 1) -> None:
+    """Create the sport, categories, competition types and levels, and organizations that results need."""
     if verbosity:
         print("Creating base data...")
     sport = Sport.objects.get_or_create(abbreviation="Kivääri", name="Kivääri", historical=False)[0]
@@ -208,7 +213,7 @@ def create_base_data(verbosity=1):
     _create_organizations(verbosity=verbosity)
 
 
-def _create_athletes(number, verbosity=1):
+def _create_athletes(number: int, verbosity: int = 1) -> None:
     """
     Creates number athletes, 50% men / 50% women
     """
@@ -216,10 +221,9 @@ def _create_athletes(number, verbosity=1):
         print("Creating athletes...")
     gender = "W"
     for x in range(0, number):
-        if gender == "W":
-            first_name = factory.Faker("first_name_female", locale=settings.FAKER_LOCALE)
-        else:
-            first_name = factory.Faker("first_name_male", locale=settings.FAKER_LOCALE)
+        # factory_boy's Faker is untyped.
+        faker_name = "first_name_female" if gender == "W" else "first_name_male"
+        first_name = factory.Faker(faker_name, locale=settings.FAKER_LOCALE)  # type: ignore[no-untyped-call]
         athlete = AthleteFactory.create(
             gender=gender, first_name=first_name, organization=Organization.objects.order_by("?").first()
         )
@@ -228,10 +232,12 @@ def _create_athletes(number, verbosity=1):
             print(f"{x}: {athlete}")
 
 
-def _get_category(athlete, competition):
+def _get_category(athlete: Athlete, competition: Competition) -> Category:
     """
     Gets the list of possible categories for a athlete, based on age and gender.
     """
+    if athlete.date_of_birth is None:
+        raise CommandError(f"Athlete {athlete} has no date of birth.")
     age = competition.date_start.year - athlete.date_of_birth.year
     categories = Category.objects.filter(
         Q(max_age=None) | Q(max_age__gte=age),
@@ -245,7 +251,7 @@ def _get_category(athlete, competition):
     return categories[random.randint(0, categories.count() - 1)]
 
 
-def _create_competition(event, competition_type, verbosity=1):
+def _create_competition(event: Event, competition_type: CompetitionType, verbosity: int = 1) -> Competition:
     """
     Creates a competition, based on event info.
     """
@@ -254,7 +260,7 @@ def _create_competition(event, competition_type, verbosity=1):
     else:
         competition_date = event.date_end
     competition_level = CompetitionLevel.objects.order_by("?").first()
-    competition = CompetitionFactory.create(
+    competition: Competition = CompetitionFactory.create(
         event=event,
         date_start=competition_date,
         date_end=competition_date,
@@ -270,19 +276,19 @@ def _create_competition(event, competition_type, verbosity=1):
     return competition
 
 
-def _get_decimals(competition):
-    if competition.type.sport.abbreviation == "Practical":
+def _get_decimals(competition: Competition) -> int:
+    """Return the number of decimals for the competition's results."""
+    sport = competition.type.sport.abbreviation if competition.type.sport else ""
+    if sport == "Practical":
         decimals = 2
-    elif (
-        competition.type.max_result and competition.type.max_result % 10 == 0
-    ) or competition.type.sport.abbreviation == "Haulikko":
+    elif (competition.type.max_result and competition.type.max_result % 10 == 0) or sport == "Haulikko":
         decimals = 0
     else:
         decimals = 1
     return decimals
 
 
-def _create_results(competition, index, number, verbosity=1):
+def _create_results(competition: Competition, index: int, number: int, verbosity: int = 1) -> None:
     """
     Creates a randomized result, including partial results for the base
     competition.
@@ -304,9 +310,9 @@ def _create_results(competition, index, number, verbosity=1):
             decimals=decimals,
             result=0,
         )
-        result_sum = 0
+        result_sum = decimal.Decimal(0)
         previous_pr_type = None
-        part_sum = 0
+        part_sum = decimal.Decimal(0)
         for layout in layouts:
             temp_decimals = decimals
             if "x" in layout.name:
@@ -314,7 +320,7 @@ def _create_results(competition, index, number, verbosity=1):
             if "f" not in layout.name and "sum" not in layout.name:
                 pr_type = partial_result_types.filter(abbreviation=layout.name.split("-")[0])[0]
                 if pr_type != previous_pr_type:
-                    part_sum = 0
+                    part_sum = decimal.Decimal(0)
                 previous_pr_type = pr_type
                 max_result = int(pr_type.max_result if pr_type.max_result else 100)
                 if temp_decimals:
@@ -342,7 +348,7 @@ def _create_results(competition, index, number, verbosity=1):
                     value=part_sum,
                     decimals=temp_decimals,
                 )
-                part_sum = 0
+                part_sum = decimal.Decimal(0)
         if layouts.count() == 0:
             result_sum = decimal.Decimal(random.randint(1, 100))
         result.result = result_sum
@@ -351,17 +357,23 @@ def _create_results(competition, index, number, verbosity=1):
             print(f"Result {i}: {result}")
 
 
-def _create_finals_partial_results(position, category_result, layouts, partial_result_types, competition_type):
+def _create_finals_partial_results(
+    position: int,
+    category_result: Result,
+    layouts: QuerySet[CompetitionLayout],
+    partial_result_types: QuerySet[CompetitionResultType],
+    competition_type: int,
+) -> None:
     """
     Creates partial results for finals.
     """
-    result_sum = 0
+    result_sum = decimal.Decimal(0)
     fsum = None
     for p in layouts:
         if "fin" in p.name and "-" in p.name:
             pr_type = partial_result_types.filter(abbreviation=p.name.split("-")[0])[0]
             order = int(p.name.split("-")[1])
-            if pr_type.max_result % 10 == 0:
+            if pr_type.max_result is not None and pr_type.max_result % 10 == 0:
                 decimals = 0
             else:
                 decimals = 1
@@ -403,7 +415,7 @@ def _create_finals_partial_results(position, category_result, layouts, partial_r
         )
 
 
-def _create_finals(competition):
+def _create_finals(competition: Competition) -> None:
     """
     Creates finals and calculates position values for the results in the
     competition.
@@ -424,7 +436,7 @@ def _create_finals(competition):
         category_size = category_results.count()
         position = 1
         for category_result in category_results:
-            if competition.type.sport.abbreviation == "Practical":
+            if competition.type.sport and competition.type.sport.abbreviation == "Practical":
                 if position == 1:
                     category_result.result = decimal.Decimal(100.00)
                 else:
@@ -453,11 +465,11 @@ class Command(BaseCommand):
     args = "None"
     help = "Create event"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("number", type=int, help="Number of athletes in the event")
         parser.add_argument("-b", action="store_true", dest="base_data", help="Create base data")
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         verbosity = options["verbosity"]
         number = options["number"]
         if number < 1:

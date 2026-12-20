@@ -5,8 +5,9 @@ usage: ./manage.py suomisportimport
 """
 
 from sys import stderr
+from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 from results.connectors.suomisport import Suomisport
 
@@ -17,7 +18,7 @@ class Command(BaseCommand):
     args = "None"
     help = "Import athletes and licences from Suomisport"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "-a",
             action="store_true",
@@ -33,7 +34,7 @@ class Command(BaseCommand):
             help="Set day and month of birth date as YYYY-01-01.",
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         update_only_latest = not options["update_all"]
         only_year = options["only_year"]
         try:

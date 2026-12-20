@@ -3,11 +3,15 @@ Approve or lock objects from the database
 """
 
 import logging
+from collections.abc import Iterable
+from datetime import datetime
+from typing import Any
 
 from dateutil.relativedelta import relativedelta
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 from django.utils import timezone
 
+from results.models.athletes import Athlete
 from results.models.competitions import Competition
 from results.models.events import Event
 from results.models.records import Record
@@ -17,20 +21,20 @@ from results.utils.requirements import get_missing_requirement
 logger = logging.getLogger(__name__)
 
 
-def _check_requirements(result):
-    if result.athlete:
-        athletes = [result.athlete]
-    else:
-        athletes = result.team_members.all()
+def _check_requirements(result: Result) -> bool:
+    """Return whether the result's athletes meet the competition's requirements."""
+    athletes: Iterable[Athlete] = [result.athlete] if result.athlete else result.team_members.all()
     return get_missing_requirement(result.competition, athletes) is None
 
 
 class Command(BaseCommand):
+    """Approve results and records, and lock events and competitions, that haven't changed for a while."""
+
     list_only = False
     check_requirements = False
     verbosity = 0
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "-d", type=int, action="store", dest="days", help="Date limit for approval or locking, default 30."
         )
@@ -66,7 +70,8 @@ class Command(BaseCommand):
         )
         parser.add_argument("-l", action="store_true", dest="list_only", help="List only, do not approve")
 
-    def output(self, text):
+    def output(self, text: str) -> None:
+        """Write the message to stdout and the log, or only to stdout in list-only mode."""
         if self.list_only:
             self.stdout.write("(List only) " + text)
         else:
@@ -74,7 +79,7 @@ class Command(BaseCommand):
                 self.stdout.write(text)
             logger.info(text)
 
-    def approve_results(self, date_limit):
+    def approve_results(self, date_limit: datetime) -> None:
         """Approve public results which have not been modified during date limits"""
         for result in Result.objects.filter(updated_at__lt=date_limit, approved=False, public=True):
             if _check_requirements(result):
@@ -85,7 +90,7 @@ class Command(BaseCommand):
             else:
                 self.output(f"Requirements not met: {result}")
 
-    def approve_records(self, date_limit):
+    def approve_records(self, date_limit: datetime) -> None:
         """Approve records which have not been modified during date limits"""
         for record in Record.objects.filter(updated_at__lt=date_limit, approved=False):
             record.approved = True
@@ -93,7 +98,7 @@ class Command(BaseCommand):
             if not self.list_only:
                 record.save()
 
-    def lock_competitions(self, date_limit):
+    def lock_competitions(self, date_limit: datetime) -> None:
         """Lock past competitions which have not been modified during date limit"""
         for competition in Competition.objects.filter(
             date_end__lte=date_limit, updated_at__lt=date_limit, locked=False
@@ -109,7 +114,7 @@ class Command(BaseCommand):
                 if not self.list_only:
                     competition.save()
 
-    def lock_events(self, date_limit):
+    def lock_events(self, date_limit: datetime) -> None:
         """Lock past events which have not been modified during date limit"""
         for event in Event.objects.filter(date_end__lte=date_limit, updated_at__lt=date_limit, locked=False):
             if Competition.objects.filter(event=event, updated_at__lt=date_limit).exclude(locked=True).count() == 0:
@@ -118,7 +123,7 @@ class Command(BaseCommand):
                 if not self.list_only:
                     event.save()
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         days = options["days"]
         approve_results = options["approve_results"]
         approve_records = options["approve_records"]

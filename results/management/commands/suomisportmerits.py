@@ -5,6 +5,7 @@ usage: ./manage.py suomisportmerits
 """
 
 from sys import stderr
+from typing import Any
 
 from django.core.management.base import BaseCommand
 
@@ -17,7 +18,7 @@ class Command(BaseCommand):
     args = "None"
     help = "Update judge merits from Suomisport to Kiti"
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         try:
             suomisport = Suomisport()
             suomisport.update_judge_merits(print_to_stdout=True)
