@@ -5,8 +5,9 @@ usage: ./manage.py divaricalculation
 """
 
 import datetime
+from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 
 from apps.divari.models import Season
 from apps.divari.utils import calculate_season_results
@@ -18,7 +19,7 @@ class Command(BaseCommand):
     args = "None"
     help = "Calculate Divari season results."
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument(
             "--date",
             type=lambda s: datetime.datetime.strptime(s, "%Y-%m-%d"),
@@ -27,7 +28,7 @@ class Command(BaseCommand):
             default=None,
         )
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         date = options["date"]
         seasons = Season.objects.all()
         if date:
