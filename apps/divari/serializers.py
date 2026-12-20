@@ -39,7 +39,7 @@ class CompetitionSerializer(serializers.ModelSerializer):
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), 403)
+            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
         date = data["date"]
         date_start = date.replace(day=1)
         date_end = date.replace(day=calendar.monthrange(date.year, date.month)[1])
@@ -47,7 +47,9 @@ class CompetitionSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(_("There is no Divari season active."))
         if not user.is_superuser and not user.is_staff:
             if "organization" not in data or not can_manage_organization(user, data["organization"]):
-                raise serializers.ValidationError(_("No permission to alter or create an competition."), 403)
+                raise serializers.ValidationError(
+                    _("No permission to alter or create an competition."), code="permission_denied"
+                )
             if date < datetime.date.today() - datetime.timedelta(days=31):
                 raise serializers.ValidationError(_("Cannot create a competition more than one month in past."))
         if date > datetime.date.today():
@@ -92,10 +94,12 @@ class ResultSerializer(serializers.ModelSerializer):
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), 403)
+            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
         if not user.is_superuser and not user.is_staff:
             if "competition" not in data or not can_manage_organization(user, data["competition"].organization):
-                raise serializers.ValidationError(_("No permission to create a result for this competition."), 403)
+                raise serializers.ValidationError(
+                    _("No permission to create a result for this competition."), code="permission_denied"
+                )
             if data["competition"].date < datetime.date.today() - datetime.timedelta(days=31):
                 raise serializers.ValidationError(_("Cannot create a result more than one month in past."))
         return data
