@@ -159,8 +159,8 @@ except ImportError:
     from sal_kiti.settings.local_settings_example import *
 try:
     from sal_kiti.settings.logging import *
-except ImportError:
-    raise Exception("Logging configuration is missing")
+except ImportError as error:
+    raise Exception("Logging configuration is missing") from error
 
 # Optional apps are added after local settings, which may set KITI_OPTIONAL_APPS. The environment variable of the
 # same name overrides it, e.g. to run the test suite with and without optional apps.

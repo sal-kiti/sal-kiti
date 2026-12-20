@@ -208,7 +208,7 @@ class CalculateSeason(APIView):
             season = int(season)
             season = Season.objects.get(pk=season)
         except (KeyError, ValueError, Season.DoesNotExist):
-            raise ValidationError("Invalid season")
+            raise ValidationError("Invalid season") from None
         calculate_season_results(season)
         return JsonResponse({"season": season.pk, "calculated": "true"})
 

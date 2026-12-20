@@ -335,7 +335,7 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet):
                 queryset = queryset.filter(athlete__gender=gender)
 
         except ValueError:
-            raise exceptions.ParseError()
+            raise exceptions.ParseError() from None
 
         group_results = self.request.query_params.get("group_results", None)
         if group_results and group_results.isdigit() and int(group_results) > 0:

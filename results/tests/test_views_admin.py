@@ -53,7 +53,7 @@ class AdminViewTestCase(TestCase):
             response = self.client.get(f"{self.url}competition/")
         self.assertIn(obj.name, response.content.decode("utf-8"))
         self.assertIn(obj.organization.abbreviation, response.content.decode("utf-8"))
-        for n in range(1, 10):
+        for _ in range(1, 10):
             CompetitionFactory.create()
         with self.assertNumQueries(12):
             self.client.get(f"{self.url}competition/")
@@ -77,7 +77,7 @@ class AdminViewTestCase(TestCase):
             response = self.client.get(f"{self.url}resultpartial/")
         self.assertIn(str(obj.result.id), response.content.decode("utf-8"))
         self.assertIn(obj.result.competition.type.abbreviation, response.content.decode("utf-8"))
-        for n in range(1, 10):
+        for _ in range(1, 10):
             ResultPartialFactory.create()
         with self.assertNumQueries(11):
             self.client.get(f"{self.url}resultpartial/")
