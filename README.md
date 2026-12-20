@@ -39,6 +39,7 @@ Documentation in the Read the Docs: https://sal-kiti.readthedocs.io/
 ### Style guide
 Use Ruff for formatting, import sorting and linting:
 `uv run ruff format .` and `uv run ruff check --fix .`.
+Check types with `uv run mypy .`.
 
 ### Translations
 

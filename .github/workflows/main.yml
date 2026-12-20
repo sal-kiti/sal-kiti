@@ -57,6 +57,10 @@ jobs:
         run: |
           uv run ruff format --check .
 
+      - name: Check types with mypy
+        run: |
+          uv run mypy .
+
       - name: Check for missing migrations
         run: |
           KITI_OPTIONAL_APPS="" uv run manage.py makemigrations --check --dry-run
