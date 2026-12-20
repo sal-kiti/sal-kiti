@@ -304,6 +304,9 @@ def check_records(result):
     :rtype: list of records
     """
     Record.objects.filter(result=result, partial_result=None, approved=False).delete()
+    # A personal result without an athlete (possible in the admin) has no age or gender to check categories with.
+    if not result.team and not result.athlete:
+        return []
     if result.result and result.organization and not result.organization.external:
         allowed_categories = get_categories(result)
         if result.team:
@@ -323,6 +326,8 @@ def check_records_partial(partial):
     :rtype: list of records
     """
     Record.objects.filter(partial_result=partial, partial_result__type=partial.type, approved=False).delete()
+    if not partial.result.team and not partial.result.athlete:
+        return []
     created = []
     if (
         partial.type.records

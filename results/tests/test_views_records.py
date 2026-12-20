@@ -271,6 +271,13 @@ class RecordsTestCase(TestCase):
             team_records.values_list("level", flat=True), [self.record_level.pk, self.record_level_area.pk]
         )
 
+    def test_personal_result_without_athlete_sets_no_records(self):
+        """Admin users can save a personal result without an athlete; its age and gender are unknown."""
+        self.model.objects.all().update(approved=True)
+        result = ResultFactory.create(competition=self.competition, athlete=None, category=self.category_W, result=300)
+        ResultPartialFactory.create(result=result, type=self.competition_result_type, value=100)
+        self.assertFalse(Record.objects.filter(result=result).exists())
+
     def test_partial_record_check_returns_list_when_nothing_is_checked(self):
         partial = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=None)
         self.assertEqual(check_records_partial(partial), [])
