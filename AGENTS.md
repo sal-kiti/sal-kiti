@@ -19,7 +19,7 @@ Priorities, in order: **correctness, security and accessibility → clarity → 
 | `sal_kiti/urls.py` | Root URL configuration. |
 | `results/` | The core app: `models/`, `serializers/`, `views/`, `utils/`, `connectors/`, `management/commands/`, `tests/`. |
 | `results/tests/factories/` | factory-boy factories. Use them in tests rather than building objects by hand. |
-| `apps/` | Package for optional, config-activated apps (see `.plans/01-sjal-optional-apps.md`). |
+| `apps/` | Package for optional, config-activated apps (see `docs/modules/optional_apps.rst`). |
 | `locale/`, `results/locale/` | Finnish and English translations. |
 | `docs/` | Sphinx sources; `docs/_static/models.png` is the generated model graph. |
 
