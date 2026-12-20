@@ -11,10 +11,13 @@
 - Fixed divari teams not being copied to a new season.
 - Fixed divari admin search.
 - Fixed the "Missing requirement" result validation message not being translated.
+- Fixed team record checks: a team result was only checked against the first matching record level.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 - Added type checking with mypy to CI (development only).
 
 ### Updating notes
+Team records missed since 1.8.0 can be created with the `checkrecords` management command (unapproved, as usual).
+
 SAL deployments: add `"apps.pohjolan_malja"` to `KITI_OPTIONAL_APPS` in `local_settings.py` to keep the
 Pohjolan Malja statistics. The API path is unchanged and no migrations are needed.
 

@@ -14,6 +14,7 @@ from results.tests.factories.competitions import (
     CompetitionResultTypeFactory,
 )
 from results.tests.factories.results import ResultFactory, ResultPartialFactory
+from results.utils.records import check_records_partial
 from results.views.records import RecordViewSet
 
 
@@ -252,6 +253,27 @@ class RecordsTestCase(TestCase):
         )
         self.assertEqual(Record.objects.filter(category__team=True).count(), 1)
         self.assertEqual(Record.objects.filter(result__team=True).count(), 1)
+
+    def test_team_record_creation_on_every_record_level(self):
+        """A team result is checked against every matching record level, not only the first one."""
+        self.model.objects.all().update(approved=True)
+        self.athlete_old.organization.areas.add(self.area)
+        ResultFactory.create(
+            competition=self.competition,
+            athlete=self.athlete_old,
+            organization=self.athlete_old.organization,
+            category=self.category_team,
+            result=300,
+            team=True,
+        )
+        team_records = Record.objects.filter(category__team=True)
+        self.assertCountEqual(
+            team_records.values_list("level", flat=True), [self.record_level.pk, self.record_level_area.pk]
+        )
+
+    def test_partial_record_check_returns_list_when_nothing_is_checked(self):
+        partial = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=None)
+        self.assertEqual(check_records_partial(partial), [])
 
     def test_record_approval_ending(self):
         self.model.objects.all().update(approved=True)

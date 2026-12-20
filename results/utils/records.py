@@ -260,7 +260,7 @@ def check_team_records(result, categories):
                 record = _create_record(result, record_level, category)
                 if record:
                     created.append(record)
-        return created
+    return created
 
 
 def check_personal_records(result, categories):
@@ -344,4 +344,4 @@ def check_records_partial(partial):
                     record = _create_record_partial(partial, record_level, category)
                     if record:
                         created.append(record)
-        return created
+    return created
