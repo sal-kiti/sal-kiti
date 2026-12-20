@@ -10,6 +10,7 @@
   only staff may recalculate seasons.
 - Fixed divari teams not being copied to a new season.
 - Fixed divari admin search.
+- Fixed the "Missing requirement" result validation message not being translated.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 
 ### Updating notes

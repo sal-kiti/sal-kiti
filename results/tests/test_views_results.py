@@ -1,5 +1,6 @@
 from datetime import date, time
 from decimal import Decimal
+from unittest import mock
 
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth.models import Group, User
@@ -467,6 +468,18 @@ class ResultTestCase(TestCase):
         response = self._test_create(user=self.staff_user, data=self.data, locked=False)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(response.data["non_field_errors"][0], "Missing requirement: licence.")
+
+    @override_settings(CHECK_COMPETITION_REQUIREMENTS=True)
+    def test_result_create_missing_requirement_message_is_translatable(self):
+        """Look up the message template, not the formatted text, so it can be translated."""
+        self.data["athlete"] = self.athlete.pk
+        self.object.competition.type.requirements = "licence"
+        self.object.competition.type.save()
+        with mock.patch("results.serializers.results._", side_effect=lambda message: message) as gettext:
+            response = self._test_create(user=self.staff_user, data=self.data, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        gettext.assert_any_call("Missing requirement: %s.")
+        self.assertEqual(response.data["non_field_errors"][0], "Missing requirement: licence.")
 
     @override_settings(CHECK_COMPETITION_REQUIREMENTS=True)
     def test_result_create_with_type_requirement(self):

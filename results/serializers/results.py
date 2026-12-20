@@ -294,7 +294,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer, EagerLoadi
                             date_end__gte=competition.date_start,
                         ).count()
                     ):
-                        raise serializers.ValidationError(_("Missing requirement: %s." % requirement.strip()))
+                        raise serializers.ValidationError(_("Missing requirement: %s.") % requirement.strip())
 
     def _check_value_limits(self, result, category, competition_type):
         """
