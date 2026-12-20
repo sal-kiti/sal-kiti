@@ -39,3 +39,17 @@ class EagerLoadingMixin:
             else:
                 queryset = queryset.prefetch_related(*cls._PREFETCH_RELATED_FIELDS)
         return queryset
+
+
+def eager_load(
+    serializer_class: type[object], queryset: QuerySet[_ModelT], prefetch: Sequence[_PrefetchLookup] | None = None
+) -> QuerySet[_ModelT]:
+    """Set up eager loading on the queryset with the view's serializer class.
+
+    Views get their serializer class from ``get_serializer_class()``, which isn't typed as using the mixin.
+
+    :raises TypeError: if the serializer class doesn't use :class:`EagerLoadingMixin`.
+    """
+    if not issubclass(serializer_class, EagerLoadingMixin):
+        raise TypeError(f"{serializer_class.__name__} doesn't use EagerLoadingMixin.")
+    return serializer_class.setup_eager_loading(queryset, prefetch)

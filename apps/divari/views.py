@@ -34,7 +34,7 @@ class CompetitionFilter(filters.FilterSet):
         fields = ["date", "organization", "date_start", "date_end"]
 
 
-class CompetitionViewSet(viewsets.ModelViewSet):
+class CompetitionViewSet(viewsets.ModelViewSet[Competition]):
     """API endpoint for divari competitions.
 
     list:
@@ -64,7 +64,7 @@ class CompetitionViewSet(viewsets.ModelViewSet):
     filterset_class = CompetitionFilter
 
 
-class ResultViewSet(viewsets.ModelViewSet):
+class ResultViewSet(viewsets.ModelViewSet[Result]):
     """API endpoint for divari results.
 
     list:
@@ -94,7 +94,7 @@ class ResultViewSet(viewsets.ModelViewSet):
     filterset_fields = ["competition", "bow_type"]
 
 
-class SeasonViewSet(viewsets.ModelViewSet):
+class SeasonViewSet(viewsets.ModelViewSet[Season]):
     """API endpoint for divari seasons.
 
     list:
@@ -125,7 +125,7 @@ class SeasonViewSet(viewsets.ModelViewSet):
     ordering_fields = ["date_start"]
 
 
-class SeasonResultViewSet(viewsets.ModelViewSet):
+class SeasonResultViewSet(viewsets.ModelViewSet[SeasonResult]):
     """API endpoint for divari season results.
 
     list:
@@ -155,7 +155,7 @@ class SeasonResultViewSet(viewsets.ModelViewSet):
     filterset_fields = ["team__season", "team__bow_type"]
 
 
-class TeamViewSet(viewsets.ModelViewSet):
+class TeamViewSet(viewsets.ModelViewSet[Team]):
     """API endpoint for divari teams.
 
     list:
@@ -202,7 +202,7 @@ class CalculateSeason(APIView):
             "CalculateSeasonResponse", {"season": serializers.IntegerField(), "calculated": serializers.CharField()}
         ),
     )
-    def post(self, request):
+    def post(self, request: Request) -> JsonResponse:
         season_id = request.data.get("season", "") if isinstance(request.data, dict) else ""
         try:
             season = Season.objects.get(pk=int(season_id))

@@ -9,6 +9,7 @@ from drf_spectacular.utils import OpenApiParameter, extend_schema
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import exceptions, filters, mixins, viewsets
 
+from results.mixins.eager_loading import eager_load
 from results.models.athletes import AthleteInformation
 from results.models.results import Result, ResultPartial
 from results.serializers.results import (
@@ -21,7 +22,7 @@ from results.serializers.results_detail import ResultDetailSerializer
 from results.utils.pagination import CustomPagePagination
 
 
-class ResultViewSet(viewsets.ModelViewSet):
+class ResultViewSet(viewsets.ModelViewSet[Result]):
     """API endpoint for results.
 
     list:
@@ -63,11 +64,11 @@ class ResultViewSet(viewsets.ModelViewSet):
                 | Q(competition__organization__areas__manager__in=user.groups.all())
                 | Q(competition__type__sport__manager__in=user.groups.all())
             )
-        self.queryset = self.get_serializer_class().setup_eager_loading(self.queryset)
+        self.queryset = eager_load(self.get_serializer_class(), self.queryset)
         return self.queryset
 
 
-class ResultPartialViewSet(viewsets.ModelViewSet):
+class ResultPartialViewSet(viewsets.ModelViewSet[ResultPartial]):
     """API endpoint for partial results.
 
     list:
@@ -199,7 +200,7 @@ class ResultPartialViewSet(viewsets.ModelViewSet):
         ),
     ]
 )
-class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet):
+class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
     """API endpoint for retrieving result lists.
 
     group_results returns limited information, including only athlete and result.
@@ -350,11 +351,11 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet):
             user=self.request.user, queryset=AthleteInformation.objects.all()
         )
         prefetch = [Prefetch("athlete__info", queryset=athlete_information_queryset)]
-        queryset = self.get_serializer_class().setup_eager_loading(queryset, prefetch=prefetch)
+        queryset = eager_load(self.get_serializer_class(), queryset, prefetch=prefetch)
         return queryset
 
 
-class ResultDetailViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+class ResultDetailViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[Result]):
     """API endpoint for retrieving detailed result information.
 
     retrieve:

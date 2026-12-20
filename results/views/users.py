@@ -2,6 +2,7 @@ from django.http import JsonResponse
 from django.views.decorators.cache import never_cache
 from drf_spectacular.utils import extend_schema
 from rest_framework.decorators import api_view
+from rest_framework.request import Request
 
 from results.models.organizations import Organization
 from results.models.sports import Sport
@@ -37,7 +38,7 @@ from results.models.sports import Sport
 )
 @never_cache
 @api_view()
-def current_user(request):
+def current_user(request: Request) -> JsonResponse:
     """
     User info endpoint.
     """

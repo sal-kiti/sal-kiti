@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import viewsets
 
@@ -5,7 +6,7 @@ from results.models.statistics import StatisticsLink
 from results.serializers.statistics import StatisticsLinkSerializer
 
 
-class StatisticsLinkViewSet(viewsets.ModelViewSet):
+class StatisticsLinkViewSet(viewsets.ModelViewSet[StatisticsLink]):
     """API endpoint for statistics links.
 
     list:
@@ -31,12 +32,13 @@ class StatisticsLinkViewSet(viewsets.ModelViewSet):
     queryset = StatisticsLink.objects.all()
     serializer_class = StatisticsLinkSerializer
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[StatisticsLink]:
         """
         Restricts the returned information to public links, unless user is
         staff or superuser.
         """
+        queryset = super().get_queryset()
         user = self.request.user
         if not user.is_superuser and not user.is_staff:
-            self.queryset = self.queryset.filter(public=True)
-        return self.queryset
+            queryset = queryset.filter(public=True)
+        return queryset

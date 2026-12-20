@@ -94,6 +94,7 @@ django_settings_module = "sal_kiti.settings.type_checking"
 module = [
     "apps.*.apps",
     "apps.*.urls",
+    "apps.*.views",
     "apps.divari.management.*",
     "apps.divari.models",
     "apps.divari.serializers",
@@ -107,6 +108,7 @@ module = [
     "results.models.*",
     "results.serializers.*",
     "results.utils.*",
+    "results.views.*",
 ]
 disallow_any_generics = true
 disallow_subclassing_any = true
@@ -123,6 +125,9 @@ extra_checks = true
 # Baseline: modules with type errors when mypy was adopted. Remove a module from this list when you fix it;
 # never add one.
 module = [
+    "apps.divari.tests.test_divari",
+    "apps.pohjolan_malja.views",
+    "apps.sjal_ranking.tests.test_ranking",
     "results.models.competitions",
     "results.models.events",
     "results.models.results",
@@ -130,9 +135,6 @@ module = [
     "results.serializers.events",
     "results.serializers.records",
     "results.serializers.results",
-    "apps.divari.tests.test_divari",
-    "apps.pohjolan_malja.views",
-    "apps.sjal_ranking.tests.test_ranking",
     "results.tests.test_connectors_suomisport",
     "results.tests.test_optional_apps",
     "results.tests.test_views_athletes",
@@ -145,10 +147,6 @@ module = [
     "results.tests.test_views_statistics",
     "results.tests.test_views_userinfo",
     "results.tests.utils",
-    "results.views.competitions",
-    "results.views.events",
-    "results.views.organizations",
-    "results.views.records",
     "results.views.results",
 ]
 ignore_errors = true

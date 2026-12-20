@@ -1,5 +1,8 @@
+from typing import Any
+
 from django.conf import settings
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import Exists, OuterRef, Q, QuerySet
+from django.http import HttpRequest, HttpResponseBase
 from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_cookie
 from django_filters import rest_framework as filters
@@ -7,6 +10,7 @@ from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
 
+from results.mixins.eager_loading import eager_load
 from results.models.competitions import (
     Competition,
     CompetitionLayout,
@@ -46,7 +50,7 @@ class CompetitionFilter(filters.FilterSet):
         fields = ["end", "event", "level", "organization", "public", "sport", "start", "trial", "type", "approved"]
 
 
-class CompetitionViewSet(viewsets.ModelViewSet):
+class CompetitionViewSet(viewsets.ModelViewSet[Competition]):
     """
     API endpoint for competitions.
 
@@ -78,15 +82,16 @@ class CompetitionViewSet(viewsets.ModelViewSet):
     ordering_fields = ["date_start", "name"]
     search_fields = ("name", "organization__name", "organization__abbreviation")
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Competition]:
         """
         Restricts the returned information to public competitions, unless user is
         staff or superuser or user is representing the organizer of the competition.
         """
+        queryset = super().get_queryset()
         user = self.request.user
         if settings.LIMIT_NON_PUBLIC_EVENT_AND_COMPETITION == "staff":
             if not user.is_superuser and not user.is_staff:
-                self.queryset = self.queryset.filter(
+                queryset = queryset.filter(
                     Q(public=True)
                     | Q(organization__group__in=user.groups.all())
                     | Q(organization__areas__manager__in=user.groups.all())
@@ -94,19 +99,20 @@ class CompetitionViewSet(viewsets.ModelViewSet):
                 )
         elif settings.LIMIT_NON_PUBLIC_EVENT_AND_COMPETITION == "authenticated":
             if not user.is_authenticated:
-                self.queryset = self.queryset.filter(public=True)
-        self.queryset = self.get_serializer_class().setup_eager_loading(self.queryset)
-        self.queryset = self.queryset.annotate(
+                queryset = queryset.filter(public=True)
+        queryset = eager_load(self.get_serializer_class(), queryset)
+        queryset = queryset.annotate(
             has_results=Exists(Result.objects.filter(public=True, competition_id=OuterRef("pk")))
         )
-        return self.queryset
+        return queryset
 
+    # Any: the URL arguments, passed through to View.dispatch().
     @method_decorator(vary_on_cookie)
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         return super().dispatch(request, *args, **kwargs)
 
 
-class CompetitionLevelViewSet(viewsets.ModelViewSet):
+class CompetitionLevelViewSet(viewsets.ModelViewSet[CompetitionLevel]):
     """API endpoint for competition levels.
 
     list:
@@ -133,7 +139,7 @@ class CompetitionLevelViewSet(viewsets.ModelViewSet):
     serializer_class = CompetitionLevelSerializer
 
 
-class CompetitionTypeViewSet(viewsets.ModelViewSet):
+class CompetitionTypeViewSet(viewsets.ModelViewSet[CompetitionType]):
     """API endpoint for competition types.
 
     list:
@@ -162,7 +168,7 @@ class CompetitionTypeViewSet(viewsets.ModelViewSet):
     filterset_fields = ["sport"]
 
 
-class CompetitionLayoutViewSet(viewsets.ModelViewSet):
+class CompetitionLayoutViewSet(viewsets.ModelViewSet[CompetitionLayout]):
     """API endpoint for competition layouts.
 
     list:
@@ -191,7 +197,7 @@ class CompetitionLayoutViewSet(viewsets.ModelViewSet):
     filterset_fields = ["type"]
 
 
-class CompetitionResultTypeViewSet(viewsets.ModelViewSet):
+class CompetitionResultTypeViewSet(viewsets.ModelViewSet[CompetitionResultType]):
     """API endpoint for competition result types.
 
     list:

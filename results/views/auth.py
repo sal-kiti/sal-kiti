@@ -1,4 +1,7 @@
+from typing import Any
+
 from django.contrib.auth.views import LoginView, LogoutView
+from django.http import HttpRequest, HttpResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
@@ -21,7 +24,8 @@ class LocalLogoutView(LogoutView):
     http_method_names = ["get", "head", "post", "options"]
     template_name = "registration/logout.html"
 
-    def get(self, request, *args, **kwargs):
+    # Any: the URL arguments, passed through to LogoutView.post().
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         """
         Redirect get to post. Support to get logouts was removed in Django 5.0.
         """

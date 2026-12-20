@@ -1,16 +1,17 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, QuerySet
 from django_filters import rest_framework as filters
 from django_filters.widgets import BooleanWidget
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import mixins, viewsets
 
+from results.mixins.eager_loading import eager_load
 from results.models.athletes import AthleteInformation
 from results.models.records import Record, RecordLevel
 from results.serializers.records import RecordLevelSerializer, RecordSerializer
 from results.serializers.records_list import RecordListSerializer
 
 
-class RecordViewSet(viewsets.ModelViewSet):
+class RecordViewSet(viewsets.ModelViewSet[Record]):
     """API endpoint for records.
 
     list:
@@ -37,7 +38,7 @@ class RecordViewSet(viewsets.ModelViewSet):
     serializer_class = RecordSerializer
 
 
-class RecordLevelViewSet(viewsets.ModelViewSet):
+class RecordLevelViewSet(viewsets.ModelViewSet[RecordLevel]):
     """API endpoint for record levels.
 
     list:
@@ -63,12 +64,13 @@ class RecordLevelViewSet(viewsets.ModelViewSet):
     queryset = RecordLevel.objects.all()
     serializer_class = RecordLevelSerializer
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[RecordLevel]:
         """
         Setup eager loading of linked models
         """
-        self.queryset = self.get_serializer_class().setup_eager_loading(self.queryset)
-        return self.queryset
+        queryset = super().get_queryset()
+        queryset = eager_load(self.get_serializer_class(), queryset)
+        return queryset
 
 
 class NumberInFilter(filters.BaseInFilter, filters.NumberFilter):
@@ -100,7 +102,7 @@ class RecordListFilter(filters.FilterSet):
     )
 
 
-class RecordList(mixins.ListModelMixin, viewsets.GenericViewSet):
+class RecordList(mixins.ListModelMixin, viewsets.GenericViewSet[Record]):
     """API endpoint for retrieving record list.
 
     retrieve:
@@ -113,10 +115,11 @@ class RecordList(mixins.ListModelMixin, viewsets.GenericViewSet):
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = RecordListFilter
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Record]:
         """
         Setup eager loading of linked models
         """
+        queryset = super().get_queryset()
         athlete_information_queryset = AthleteInformation.get_visibility_queryset(
             user=self.request.user, queryset=AthleteInformation.objects.all()
         )
@@ -124,5 +127,5 @@ class RecordList(mixins.ListModelMixin, viewsets.GenericViewSet):
             Prefetch("result__athlete__info", queryset=athlete_information_queryset),
             Prefetch("result__team_members__info", queryset=athlete_information_queryset),
         ]
-        self.queryset = self.get_serializer_class().setup_eager_loading(self.queryset, prefetch=prefetch)
-        return self.queryset
+        queryset = eager_load(self.get_serializer_class(), queryset, prefetch=prefetch)
+        return queryset
