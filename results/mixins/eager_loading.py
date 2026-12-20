@@ -1,18 +1,35 @@
+"""Serializer mixin that adds select_related and prefetch_related to a queryset."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, ClassVar, TypeAlias, TypeVar
+
+from django.db.models import Model, Prefetch, QuerySet
+
+_ModelT = TypeVar("_ModelT", bound=Model)
+if TYPE_CHECKING:
+    # Any: a prefetch of any related model and queryset. Prefetch is generic only in the stubs.
+    _PrefetchLookup: TypeAlias = str | Prefetch[Any, Any, Any]
+
+
 class EagerLoadingMixin:
+    """Load the serializer's related objects with the queryset, to avoid N+1 queries.
+
+    Based on http://ses4j.github.io/2015/11/23/optimizing-slow-django-rest-framework-performance/
     """
-    Mixin to select_related and prefetch_related queries
-    From the comments of http://ses4j.github.io/2015/11/23/optimizing-slow-django-rest-framework-performance/
-    """
+
+    # Set in the serializer when needed.
+    _SELECT_RELATED_FIELDS: ClassVar[Sequence[str]]
+    _PREFETCH_RELATED_FIELDS: ClassVar[Sequence[_PrefetchLookup]]
 
     @classmethod
-    def setup_eager_loading(cls, queryset, prefetch=None):
-        """
-        Sets select_related and prefetch_related attributes to queryset if specified in serializer
+    def setup_eager_loading(
+        cls, queryset: QuerySet[_ModelT], prefetch: Sequence[_PrefetchLookup] | None = None
+    ) -> QuerySet[_ModelT]:
+        """Add the serializer's select_related and prefetch_related fields to the queryset.
 
-        :param queryset:
-        :param prefetch: list of Prefetch objects not included in _PREFETCH_RELATED_FIELDS
-        :return: queryset including select_related and prefetch_related attributes
-        :rtype: QuerySet
+        :param prefetch: lookups to prefetch in addition to ``_PREFETCH_RELATED_FIELDS``.
         """
         if hasattr(cls, "_SELECT_RELATED_FIELDS"):
             queryset = queryset.select_related(*cls._SELECT_RELATED_FIELDS)
