@@ -45,8 +45,8 @@ target-version = "py311"
 
 [tool.ruff.lint]
 # F = pyflakes, E/W = pycodestyle, I = isort: the same checks flake8 and isort ran before Ruff.
-# UP = pyupgrade, B = bugbear, DJ = Django.
-select = ["F", "E", "W", "I", "UP", "B", "DJ"]
+# UP = pyupgrade, B = bugbear, DJ = Django, S = bandit security.
+select = ["F", "E", "W", "I", "UP", "B", "DJ", "S"]
 ignore = [
     "E701",
     # Nullable CharFields: changing them needs data migrations that turn NULL into "", decided separately.
@@ -58,4 +58,9 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 # settings.py star-imports local_settings.
 "sal_kiti/settings/*" = ["F401", "F403", "F405"]
+# The example's SECRET_KEY is a placeholder that every deployment must replace.
+"sal_kiti/settings/local_settings_example.py" = ["F401", "F403", "F405", "S105"]
+# Random test and demo data, not used for security.
+"results/tests/**" = ["S311"]
+"results/management/commands/createevent.py" = ["S311"]
 
