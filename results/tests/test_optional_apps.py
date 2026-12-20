@@ -81,3 +81,12 @@ class OptionalAppUrlsTestCase(SimpleTestCase):
                 else:
                     with self.assertRaises(NoReverseMatch):
                         reverse(name, kwargs=kwargs)
+
+
+class TypeCheckingSettingsTestCase(SimpleTestCase):
+    def test_installs_every_optional_app_once(self):
+        from sal_kiti.settings import type_checking
+
+        self.assertEqual(type_checking.KITI_OPTIONAL_APPS, list(AVAILABLE_OPTIONAL_APPS))
+        for app in AVAILABLE_OPTIONAL_APPS:
+            self.assertEqual(type_checking.INSTALLED_APPS.count(app), 1)

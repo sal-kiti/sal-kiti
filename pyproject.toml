@@ -22,11 +22,19 @@ dependencies = [
 [dependency-groups]
 dev = [
     "coverage==7.16.2",
+    "django-stubs[compatible-mypy]==6.1.3",
+    "djangorestframework-stubs==3.18.2",
     "factory-boy==3.3.3",
+    "mypy==2.4.1",
     "pygraphviz==2.0.4",
     "ruff==0.17.7",
     "sphinx==9.0.4",
     "sphinxcontrib-django==2.5",
+    "types-django-filter==26.2.0.20261107",
+    "types-oauthlib==4.0.0.20261122",
+    "types-python-dateutil==2.9.0.20261122",
+    "types-requests==2.33.0.20261030",
+    "types-requests-oauthlib==2.0.0.20261006",
 ]
 
 [project.optional-dependencies]
@@ -64,3 +72,74 @@ ignore = [
 "results/tests/**" = ["S311"]
 "results/management/commands/createevent.py" = ["S311"]
 
+
+[tool.mypy]
+python_version = "3.11"
+plugins = ["mypy_django_plugin.main", "mypy_drf_plugin.main"]
+exclude = ["\\.venv/", "docs/", "/migrations/", "sal_kiti/settings/local_settings\\.py$"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+
+[tool.django-stubs]
+django_settings_module = "sal_kiti.settings.type_checking"
+
+[[tool.mypy.overrides]]
+# Untyped third-party package without stubs.
+module = ["drf_queryfields"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+# Baseline: modules with type errors when mypy was adopted. Remove a module from this list when you fix it;
+# never add one.
+module = [
+    "apps.divari.serializers",
+    "apps.divari.tests.test_divari",
+    "apps.pohjolan_malja.views",
+    "apps.sjal_ranking.services",
+    "apps.sjal_ranking.tests.test_ranking",
+    "results.connectors.suomisport",
+    "results.management.commands.athletebirthyearonly",
+    "results.management.commands.checkrecords",
+    "results.management.commands.createevent",
+    "results.mixins.change_log",
+    "results.models.competitions",
+    "results.models.events",
+    "results.models.results",
+    "results.serializers.athletes",
+    "results.serializers.competitions",
+    "results.serializers.events",
+    "results.serializers.records_list",
+    "results.serializers.records",
+    "results.serializers.results_detail",
+    "results.serializers.results",
+    "results.tests.test_connectors_suomisport",
+    "results.tests.test_optional_apps",
+    "results.tests.test_views_athletes",
+    "results.tests.test_views_categories",
+    "results.tests.test_views_competitions",
+    "results.tests.test_views_events",
+    "results.tests.test_views_organizations",
+    "results.tests.test_views_records",
+    "results.tests.test_views_results",
+    "results.tests.test_views_statistics",
+    "results.tests.test_views_userinfo",
+    "results.tests.utils",
+    "results.utils.custom_validation",
+    "results.utils.pagination",
+    "results.views.competitions",
+    "results.views.events",
+    "results.views.organizations",
+    "results.views.records",
+    "results.views.results",
+]
+ignore_errors = true
+
+[[tool.mypy.overrides]]
+# Type the settings from local_settings_example.py, so mypy gives the same result with or without a private
+# local_settings.py (CI has none).
+module = ["sal_kiti.settings.local_settings"]
+follow_imports = "skip"
+ignore_missing_imports = true
