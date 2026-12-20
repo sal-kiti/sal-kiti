@@ -19,6 +19,18 @@ requirements_dev.txt
 
 Copy sal_kiti/settings/local_settings_example.py to sal_kiti/settings/local_settings.py and edit as necessary.
 
+## Optional apps
+Deployment-specific features are optional Django apps under `apps/`. Enable them with `KITI_OPTIONAL_APPS` in
+`local_settings.py`, or with the environment variable of the same name (comma-separated):
+
+| App | Feature | API |
+|---|---|---|
+| `apps.divari` | SJAL divari, a team competition for archery clubs | `/api/divari/` |
+| `apps.sjal_ranking` | SJAL archer ranking | `/api/sjal/ranking/` |
+
+Run `python manage.py migrate` after enabling an app. Tests run for the core and the enabled apps only; CI tests both
+with all apps and with none.
+
 ## Documentation
 Documentation in the Read the Docs: https://sal-kiti.readthedocs.io/
 
@@ -37,3 +49,5 @@ python manage.py makemessages --all --ignore .venv --no-obsolete --add-location 
 Update model graph after changes.
 
 python manage.py graph_models -o docs/_static/models.png results
+
+KITI_OPTIONAL_APPS=apps.divari python manage.py graph_models -o docs/_static/divari.png divari
