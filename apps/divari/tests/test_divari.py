@@ -16,7 +16,6 @@ from apps.divari.models import (
     TeamResult,
 )
 from apps.divari.utils import calculate_season_results, calculate_team_results
-from results.middleware import current_user
 from results.tests.factories.organizations import OrganizationFactory
 
 TODAY = datetime.date.today()
@@ -42,9 +41,6 @@ def add_results(competition, bow_type, values):
 
 class DivariTestCase(TestCase):
     def setUp(self):
-        # The change log reads the user of the previous request from a thread local; don't leak it between tests.
-        current_user._local.user = None
-        self.addCleanup(setattr, current_user._local, "user", None)
         User.objects.create(id=1, username="log")
         self.organization = OrganizationFactory(name="Club", group=Group.objects.create(name="Club"))
         self.other_organization = OrganizationFactory(name="Other", group=Group.objects.create(name="Other"))

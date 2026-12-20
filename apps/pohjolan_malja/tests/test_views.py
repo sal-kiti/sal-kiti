@@ -7,7 +7,6 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
 
-from results.middleware import current_user
 from results.models.competitions import CompetitionLevel
 from results.tests.factories.competitions import CompetitionFactory
 from results.tests.factories.organizations import OrganizationFactory
@@ -16,9 +15,6 @@ from results.tests.factories.results import ResultFactory
 
 class PohjolanMaljaTestCase(TestCase):
     def setUp(self):
-        # The change log reads the user of the previous request from a thread local; don't leak it between tests.
-        current_user._local.user = None
-        self.addCleanup(setattr, current_user._local, "user", None)
         self.url = reverse("sal-pohjolan-malja", kwargs={"year": date.today().year})
         self.logger = logging.getLogger("django.request")
         self.previous_level = self.logger.getEffectiveLevel()
