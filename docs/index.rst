@@ -125,6 +125,7 @@ Structure
    modules/serializers
    modules/views
    modules/helpers
+   modules/optional_apps
 
 Index and search
 ==================
