@@ -9,7 +9,7 @@ from results.models.athletes import Athlete, AthleteInformation
 from results.serializers.athletes import AthleteSerializer
 from results.tests.factories.athletes import AthleteFactory, AthleteInformationFactory
 from results.tests.factories.categories import SportFactory
-from results.tests.utils import ResultsTestCase
+from results.tests.utils import ResultsTestCase, require
 from results.views.athletes import AthleteInformationViewSet, AthleteViewSet
 
 
@@ -25,8 +25,8 @@ class AthleteTestCase(ResultsTestCase[Athlete]):
             "first_name": self.object.first_name,
             "last_name": self.object.last_name,
             "sport_id": self.object.sport_id,
-            "organization": self.object.organization.pk,
-            "date_of_birth": self.object.date_of_birth.strftime("%Y-%m-%d"),
+            "organization": require(self.object.organization).pk,
+            "date_of_birth": require(self.object.date_of_birth).strftime("%Y-%m-%d"),
             "gender": self.object.gender,
         }
         self.limited_data = {
@@ -34,14 +34,14 @@ class AthleteTestCase(ResultsTestCase[Athlete]):
             "first_name": self.object.first_name,
             "last_name": self.object.last_name,
             "sport_id": self.object.sport_id,
-            "organization": self.object.organization.pk,
+            "organization": require(self.object.organization).pk,
         }
         self.update_data = {
             "id": 1,
             "first_name": "John",
             "last_name": "Doe",
             "sport_id": "1234567890",
-            "organization": self.object.organization.pk,
+            "organization": require(self.object.organization).pk,
             "date_of_birth": "1983-02-03",
             "gender": "M",
         }
@@ -49,7 +49,7 @@ class AthleteTestCase(ResultsTestCase[Athlete]):
             "first_name": "John",
             "last_name": "Doe",
             "sport_id": "222222222",
-            "organization": self.object.organization.pk,
+            "organization": require(self.object.organization).pk,
             "date_of_birth": "1983-02-03",
             "gender": "M",
         }
@@ -162,8 +162,8 @@ class AthleteTestCase(ResultsTestCase[Athlete]):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_athlete_create_external_with_normal_user(self) -> None:
-        self.object.organization.external = True
-        self.object.organization.save()
+        require(self.object.organization).external = True
+        require(self.object.organization).save()
         response = self._test_create(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
@@ -349,7 +349,7 @@ class AthleteSerializerPermissionTestCase(TestCase):
     def test_permission_error_has_permission_denied_code(self) -> None:
         request = APIRequestFactory().post("/api/athletes/")
         request.user = User.objects.create(username="tester")
-        organization = AthleteFactory.create().organization
+        organization = require(AthleteFactory.create().organization)
         serializer = AthleteSerializer(
             data={
                 "first_name": "John",

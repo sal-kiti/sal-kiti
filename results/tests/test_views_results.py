@@ -15,6 +15,7 @@ from results.models.results import Result, ResultPartial
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.competitions import CompetitionResultTypeFactory
 from results.tests.factories.results import ResultFactory, ResultPartialFactory
+from results.tests.utils import require
 from results.views.results import ResultList, ResultPartialViewSet, ResultViewSet
 
 
@@ -30,22 +31,22 @@ class ResultTestCase(TestCase):
         self.object = ResultFactory.create(
             athlete=AthleteFactory.create(gender="M", date_of_birth=date.today() - relativedelta(years=18))
         )
-        self.object.competition.organization.group = self.group
-        self.object.competition.organization.save()
+        require(self.object.competition.organization).group = self.group
+        require(self.object.competition.organization).save()
         self.object.competition.level.area_competition = True
         self.object.competition.level.save()
         self.area_group = Group.objects.create(name="AreaGroup")
         self.area = Area.objects.create(name="Area", abbreviation="A", manager=self.area_group)
-        self.object.competition.organization.areas.add(self.area)
+        require(self.object.competition.organization).areas.add(self.area)
         self.athlete = AthleteFactory.create(gender="M", date_of_birth=date.today() - relativedelta(years=18))
         self.data = {
             "competition": self.object.competition.id,
-            "athlete": self.object.athlete.id,
-            "first_name": self.object.athlete.first_name,
-            "last_name": self.object.athlete.last_name,
-            "organization": self.object.organization.id,
+            "athlete": require(self.object.athlete).id,
+            "first_name": require(self.object.athlete).first_name,
+            "last_name": require(self.object.athlete).last_name,
+            "organization": require(self.object.organization).id,
             "category": self.object.category.id,
-            "elimination_category": self.object.elimination_category.id,
+            "elimination_category": require(self.object.elimination_category).id,
             "result": self.object.result,
             "result_code": self.object.result_code,
             "decimals": self.object.decimals,
@@ -57,9 +58,9 @@ class ResultTestCase(TestCase):
             "athlete": self.athlete.id,
             "first_name": "John",
             "last_name": "Doe",
-            "organization": self.object.organization.id,
+            "organization": require(self.object.organization).id,
             "category": self.object.category.id,
-            "elimination_category": self.object.elimination_category.id,
+            "elimination_category": require(self.object.elimination_category).id,
             "result": None,
             "result_code": "DNF",
             "decimals": 0,
@@ -159,7 +160,7 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_result_access_not_public_sports_manager(self) -> None:
-        self.user.groups.add(self.object.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.competition.type.sport.manager))
         response = self._test_access_not_public(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -199,12 +200,12 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_update_with_sport_manager_locked(self) -> None:
-        self.user.groups.add(self.object.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.competition.type.sport.manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_update_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.competition.type.sport.manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -246,7 +247,7 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_no_permission_to_create_result_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.competition.type.sport.manager))
         response = self._test_create(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -312,7 +313,7 @@ class ResultTestCase(TestCase):
         self.object.save()
         if data is None:
             data = {"approved": True}
-        self.object.organization.areas.add(self.area)
+        require(self.object.organization).areas.add(self.area)
         request = self.factory.put(self.url + str(self.object.pk) + "/", data)
         force_authenticate(request, user=self.user)
         view = self.viewset.as_view(actions={"put": "partial_update"})
@@ -554,12 +555,12 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_delete_with_sport_manager_locked(self) -> None:
-        self.user.groups.add(self.object.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.competition.type.sport.manager))
         response = self._test_delete(user=self.user, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_delete_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.competition.type.sport.manager)
+        self.user.groups.add(require(self.object.competition.type.sport.manager))
         response = self._test_delete(user=self.user, locked=False)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
@@ -636,8 +637,8 @@ class PartialResultTestCase(TestCase):
         )
         self.incorrect_competition_result_type = CompetitionResultTypeFactory.create(abbreviation="part")
         self.object = ResultPartialFactory.create(result=self.result, type=self.competition_result_type)
-        self.result.competition.organization.group = self.group
-        self.result.competition.organization.save()
+        require(self.result.competition.organization).group = self.group
+        require(self.result.competition.organization).save()
         self.data = {
             "result": self.object.result.id,
             "type": self.object.type.id,

@@ -4,6 +4,7 @@ from django.contrib.auth.models import Group, User
 from django.core import mail
 from django.test import TestCase, override_settings
 from rest_framework import status
+from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from results.models.competitions import (
@@ -23,7 +24,7 @@ from results.tests.factories.competitions import (
 )
 from results.tests.factories.events import EventFactory
 from results.tests.factories.results import ResultFactory
-from results.tests.utils import ResultsTestCase
+from results.tests.utils import ResultsTestCase, require
 from results.views.competitions import (
     CompetitionLayoutViewSet,
     CompetitionLevelViewSet,
@@ -458,7 +459,7 @@ class CompetitionNotificationTestCase(TestCase):
     def test_competition_create_no_notification(self) -> None:
         competition = CompetitionFactory.create()
         self.assertEqual(
-            "New event created by " + competition.event.organization.abbreviation,
+            "New event created by " + require(competition.event).organization.abbreviation,
             mail.outbox[len(mail.outbox) - 1].subject,
         )
 
@@ -466,7 +467,7 @@ class CompetitionNotificationTestCase(TestCase):
         event = EventFactory.create(approved=True)
         competition = CompetitionFactory.create(event=event)
         self.assertEqual(
-            "New competition created by " + competition.organization.abbreviation,
+            "New competition created by " + require(competition.organization).abbreviation,
             mail.outbox[len(mail.outbox) - 1].subject,
         )
 
@@ -474,7 +475,7 @@ class CompetitionNotificationTestCase(TestCase):
     def test_competition_create_notification(self) -> None:
         competition = CompetitionFactory.create()
         self.assertEqual(
-            "New competition created by " + competition.organization.abbreviation,
+            "New competition created by " + require(competition.organization).abbreviation,
             mail.outbox[len(mail.outbox) - 1].subject,
         )
 
@@ -485,8 +486,8 @@ class CompetitionNotificationTestCase(TestCase):
         event = EventFactory.create(approved=True)
         competition_type = CompetitionTypeFactory.create()
         group = Group.objects.create(name="Test Managers")
-        competition_type.sport.manager = group
-        competition_type.sport.save()
+        require(competition_type.sport).manager = group
+        require(competition_type.sport).save()
         # Reload, so the notification reads the manager from the database like in production.
         competition_type = CompetitionType.objects.get(pk=competition_type.pk)
         manager = User.objects.create(username="manager", email="manager@example.org")
@@ -507,8 +508,8 @@ class CompetitionNotificationTestCase(TestCase):
         managed_competition_type = CompetitionTypeFactory.create(abbreviation="First")
         another_competition_type = CompetitionTypeFactory.create(abbreviation="Second")
         group = Group.objects.create(name="Test Managers")
-        managed_competition_type.sport.manager = group
-        managed_competition_type.sport.save()
+        require(managed_competition_type.sport).manager = group
+        require(managed_competition_type.sport).save()
         managed_competition_type = CompetitionType.objects.get(pk=managed_competition_type.pk)
         manager = User.objects.create(username="manager", email="manager@example.org")
         manager.groups.add(group)
@@ -535,10 +536,10 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.staff_user = User.objects.create(username="staffuser", is_staff=True)
         self.superuser = User.objects.create(username="superuser", is_superuser=True)
         self.object = CompetitionFactory.create()
-        self.object.organization.group = self.group
-        self.object.organization.save()
-        self.object.event.organization.group = self.group
-        self.object.event.organization.group.save()
+        require(self.object.organization).group = self.group
+        require(self.object.organization).save()
+        require(self.object.event).organization.group = self.group
+        require(self.object.event).organization.group.save()
         self.data = {
             "name": self.object.name,
             "date_start": self.object.date_start.strftime("%Y-%m-%d"),
@@ -546,8 +547,8 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
             "location": self.object.location,
             "type": self.object.type.pk,
             "level": self.object.level.pk,
-            "organization": self.object.organization.pk,
-            "event": self.object.event.pk,
+            "organization": require(self.object.organization).pk,
+            "event": require(self.object.event).pk,
             "locked": self.object.locked,
             "public": self.object.public,
         }
@@ -558,8 +559,8 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
             "location": "Village Field",
             "type": self.object.type.pk,
             "level": self.object.level.pk,
-            "organization": self.object.organization.pk,
-            "event": self.object.event.pk,
+            "organization": require(self.object.organization).pk,
+            "event": require(self.object.event).pk,
         }
         self.updatedata = {"name": "Change Competition"}
         self.url = "/api/competitions/"
@@ -572,7 +573,7 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         view = self.viewset.as_view(actions={"get": "retrieve"})
         return view(request, pk=self.object.pk)
 
-    def _test_access_not_public(self, user, limit="authenticated"):
+    def _test_access_not_public(self, user: User | None, limit: str = "authenticated") -> Response:
         self.object.public = False
         self.object.save()
         request = self.factory.get(self.url + "1/")
@@ -584,8 +585,8 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
 
     def _test_create(self, user, data, locked=True):
         if not locked:
-            self.object.event.locked = False
-            self.object.event.save()
+            require(self.object.event).locked = False
+            require(self.object.event).save()
         request = self.factory.post(self.url, data)
         if user:
             force_authenticate(request, user=user)
@@ -594,8 +595,8 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
 
     def _test_delete(self, user, locked=True):
         if not locked:
-            self.object.event.locked = False
-            self.object.event.save()
+            require(self.object.event).locked = False
+            require(self.object.event).save()
         request = self.factory.delete(self.url + "1/")
         if user:
             force_authenticate(request, user=user)
@@ -604,8 +605,8 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
 
     def _test_update(self, user, data, locked=True):
         if not locked:
-            self.object.event.locked = False
-            self.object.event.save()
+            require(self.object.event).locked = False
+            require(self.object.event).save()
         request = self.factory.put(self.url + "1/", data)
         if user:
             force_authenticate(request, user=user)
@@ -614,8 +615,8 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
 
     def _test_patch(self, user, data, locked=True):
         if not locked:
-            self.object.event.locked = False
-            self.object.event.save()
+            require(self.object.event).locked = False
+            require(self.object.event).save()
         request = self.factory.patch(self.url + "1/", data)
         if user:
             force_authenticate(request, user=user)
@@ -669,19 +670,19 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_access_not_public_sports_manager(self) -> None:
-        self.user.groups.add(self.object.type.sport.manager)
+        self.user.groups.add(require(self.object.type.sport.manager))
         response = self._test_access_not_public(user=self.user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_access_not_public_sports_manager_staff_limit(self) -> None:
-        self.user.groups.add(self.object.type.sport.manager)
+        self.user.groups.add(require(self.object.type.sport.manager))
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_access_not_public_area_manager(self) -> None:
         area_group = Group.objects.create(name="AreaGroup")
         area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
-        self.object.organization.areas.add(area)
+        require(self.object.organization).areas.add(area)
         self.user.groups.add(area_group)
         response = self._test_access_not_public(user=self.user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -689,7 +690,7 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
     def test_competition_access_not_public_area_manager_staff_limit(self) -> None:
         area_group = Group.objects.create(name="AreaGroup")
         area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
-        self.object.organization.areas.add(area)
+        require(self.object.organization).areas.add(area)
         self.user.groups.add(area_group)
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -741,18 +742,18 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         self.object.level.area_competition = True
         self.object.level.save()
         area = Area.objects.create(name="Area 1", abbreviation="area1")
-        self.user.groups.add(area.manager)
-        self.object.organization.areas.add(area)
+        self.user.groups.add(require(area.manager))
+        require(self.object.organization).areas.add(area)
         response = self._test_update(user=self.user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_competition_update_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.type.sport.manager)
+        self.user.groups.add(require(self.object.type.sport.manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_locked_competition_update_with_sport_manager(self) -> None:
-        self.user.groups.add(self.object.type.sport.manager)
+        self.user.groups.add(require(self.object.type.sport.manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 

@@ -2,6 +2,7 @@ from django.contrib.auth.models import Group, User
 from django.core import mail
 from django.test import override_settings
 from rest_framework import status
+from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from results.models.events import Event, EventContact
@@ -12,7 +13,7 @@ from results.tests.factories.categories import SportFactory
 from results.tests.factories.competitions import CompetitionFactory
 from results.tests.factories.events import EventContactFactory, EventFactory
 from results.tests.factories.results import ResultFactory
-from results.tests.utils import ResultsTestCase
+from results.tests.utils import ResultsTestCase, require
 from results.views.events import EventContactViewSet, EventViewSet
 
 
@@ -26,21 +27,21 @@ class EventTestCase(ResultsTestCase[Event]):
         self.staff_user = User.objects.create(username="staffuser", is_staff=True)
         self.superuser = User.objects.create(username="superuser", is_superuser=True)
         self.object = EventFactory.create()
-        self.object.organization.group = self.group
-        self.object.organization.save()
+        require(self.object.organization).group = self.group
+        require(self.object.organization).save()
         self.data = {
             "name": self.object.name,
             "date_start": self.object.date_start.strftime("%Y-%m-%d"),
             "date_end": self.object.date_end.strftime("%Y-%m-%d"),
             "location": self.object.location,
-            "organization": self.object.organization.pk,
+            "organization": require(self.object.organization).pk,
         }
         self.newdata = {
             "name": "New Year",
             "date_start": self.object.date_start.strftime("%Y-%m-%d"),
             "date_end": self.object.date_end.strftime("%Y-%m-%d"),
             "location": "City Field",
-            "organization": self.object.organization.pk,
+            "organization": require(self.object.organization).pk,
             "toc_agreement": True,
         }
         self.updatedata = {"name": "Change Event"}
@@ -48,7 +49,7 @@ class EventTestCase(ResultsTestCase[Event]):
         self.viewset = EventViewSet
         self.model = Event
 
-    def _test_access_not_public(self, user, limit="authenticated"):
+    def _test_access_not_public(self, user: User | None, limit: str = "authenticated") -> Response:
         self.object.public = False
         self.object.save()
         request = self.factory.get(self.url + "1/")
@@ -108,14 +109,14 @@ class EventTestCase(ResultsTestCase[Event]):
         competition = CompetitionFactory.create(event=self.object)
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
-        self.user.groups.add(competition.type.sport.manager)
+        self.user.groups.add(require(require(competition.type.sport).manager))
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_event_access_not_public_area_manager(self) -> None:
         area_group = Group.objects.create(name="AreaGroup")
         area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
-        self.object.organization.areas.add(area)
+        require(self.object.organization).areas.add(area)
         self.user.groups.add(area_group)
         response = self._test_access_not_public(user=self.user, limit="authenticated")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -123,7 +124,7 @@ class EventTestCase(ResultsTestCase[Event]):
     def test_event_access_not_public_area_manager_staff_limit(self) -> None:
         area_group = Group.objects.create(name="AreaGroup")
         area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
-        self.object.organization.areas.add(area)
+        require(self.object.organization).areas.add(area)
         self.user.groups.add(area_group)
         response = self._test_access_not_public(user=self.user, limit="staff")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -178,8 +179,8 @@ class EventTestCase(ResultsTestCase[Event]):
 
     def test_event_update_with_area_user_locked(self) -> None:
         area = Area.objects.create(name="Area 1", abbreviation="area1")
-        self.user.groups.add(area.manager)
-        self.object.organization.areas.add(area)
+        self.user.groups.add(require(area.manager))
+        require(self.object.organization).areas.add(area)
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -187,13 +188,13 @@ class EventTestCase(ResultsTestCase[Event]):
         sport = SportFactory.create()
         other_sport = SportFactory.create(abbreviation="other")
         CompetitionFactory.create(event=self.object, type__sport=other_sport)
-        self.user.groups.add(sport.manager)
+        self.user.groups.add(require(sport.manager))
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_event_update_with_sport_manager(self) -> None:
         competition = CompetitionFactory.create(event=self.object)
-        self.user.groups.add(competition.type.sport.manager)
+        self.user.groups.add(require(require(competition.type.sport).manager))
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -252,7 +253,9 @@ class EventTestCase(ResultsTestCase[Event]):
     def test_event_create_with_organization_user(self) -> None:
         response = self._test_create(user=self.organization_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(mail.outbox[0].subject, "New event created by " + self.object.organization.abbreviation)
+        self.assertEqual(
+            mail.outbox[0].subject, "New event created by " + require(self.object.organization).abbreviation
+        )
 
     def test_event_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata)
@@ -350,8 +353,8 @@ class EventContactTestCase(ResultsTestCase[EventContact]):
         self.staff_user = User.objects.create(username="staffuser", is_staff=True)
         self.athlete = AthleteFactory.create()
         self.object = EventContactFactory.create(athlete=self.athlete)
-        self.object.event.organization.group = self.group
-        self.object.event.organization.save()
+        require(self.object.event.organization).group = self.group
+        require(self.object.event.organization).save()
         self.data = {
             "event": self.object.event.pk,
             "first_name": self.object.first_name,
@@ -407,8 +410,8 @@ class EventContactTestCase(ResultsTestCase[EventContact]):
 
     def test_eventcontact_area_manager_can_manage_locked_event(self) -> None:
         area = Area.objects.create(name="Area 1", abbreviation="area1")
-        self.user.groups.add(area.manager)
-        self.object.event.organization.areas.add(area)
+        self.user.groups.add(require(area.manager))
+        require(self.object.event.organization).areas.add(area)
         response = self._test_access(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         response = self._test_create(user=self.user, data=self.newdata)

@@ -9,7 +9,7 @@ from results.tests.factories.categories import (
     DivisionFactory,
     SportFactory,
 )
-from results.tests.utils import ResultsTestCase
+from results.tests.utils import ResultsTestCase, require
 from results.views.categories import CategoryViewSet, DivisionViewSet
 from results.views.sports import SportViewSet
 
@@ -216,7 +216,7 @@ class CategoryTestCase(ResultsTestCase[Category]):
         self.data = {
             "name": self.object.name,
             "abbreviation": self.object.abbreviation,
-            "division": self.object.division.pk,
+            "division": require(self.object.division).pk,
             "min_age": self.object.min_age,
             "max_age": self.object.max_age,
             "gender": self.object.gender,
@@ -225,7 +225,7 @@ class CategoryTestCase(ResultsTestCase[Category]):
         self.newdata = {
             "name": "Core Seniors",
             "abbreviation": "CS",
-            "division": self.object.division.pk,
+            "division": require(self.object.division).pk,
             "historical": False,
         }
         self.url = "/api/categories/"
