@@ -13,6 +13,7 @@ from results.serializers.competitions import (
     CompetitionResultTypeLimitedSerializer,
 )
 from results.serializers.records import RecordLimitedSerializer
+from results.utils.requirements import get_missing_requirement
 
 
 class ResultPartialSerializer(serializers.ModelSerializer):
@@ -283,18 +284,9 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer, EagerLoadi
         Validates competition level and type requirements for the athletes.
         i.e. licence.
         """
-        for requirement in competition.type.requirements.split(",") + competition.level.requirements.split(","):
-            if requirement.strip():
-                for athlete in athletes:
-                    if (
-                        not athlete.organization.external
-                        and not athlete.info.filter(
-                            type=requirement.strip(),
-                            date_start__lte=competition.date_start,
-                            date_end__gte=competition.date_start,
-                        ).count()
-                    ):
-                        raise serializers.ValidationError(_("Missing requirement: %s.") % requirement.strip())
+        requirement = get_missing_requirement(competition, athletes)
+        if requirement:
+            raise serializers.ValidationError(_("Missing requirement: %s.") % requirement)
 
     def _check_value_limits(self, result, category, competition_type):
         """
