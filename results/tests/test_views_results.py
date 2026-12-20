@@ -6,6 +6,7 @@ from dateutil.relativedelta import relativedelta
 from django.contrib.auth.models import Group, User
 from django.test import TestCase, override_settings
 from rest_framework import status
+from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory, force_authenticate
 
 from results.models.athletes import AthleteInformation
@@ -13,13 +14,13 @@ from results.models.categories import CategoryForCompetitionType
 from results.models.organizations import Area
 from results.models.results import Result, ResultPartial
 from results.tests.factories.athletes import AthleteFactory
-from results.tests.factories.competitions import CompetitionResultTypeFactory
+from results.tests.factories.competitions import CompetitionResultTypeFactory, CompetitionTypeFactory
 from results.tests.factories.results import ResultFactory, ResultPartialFactory
-from results.tests.utils import require
+from results.tests.utils import RequestData, ResultsTestCase, require
 from results.views.results import ResultList, ResultPartialViewSet, ResultViewSet
 
 
-class ResultTestCase(TestCase):
+class ResultTestCase(ResultsTestCase[Result]):
     def setUp(self) -> None:
         self.factory = APIRequestFactory()
         self.user = User.objects.create(username="tester")
@@ -80,18 +81,12 @@ class ResultTestCase(TestCase):
         response = view(request)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def _test_access(self, user):
-        request = self.factory.get(self.url + "1/")
-        force_authenticate(request, user=user)
-        view = self.viewset.as_view(actions={"get": "retrieve"})
-        return view(request, pk=self.object.pk)
-
-    def _test_access_not_public(self, user):
+    def _test_access_not_public(self, user: User | None) -> Response:
         self.object.public = False
         self.object.save()
         return self._test_access(user)
 
-    def _test_create(self, user, data, locked=True):
+    def _test_create(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             self.object.competition.locked = False
             self.object.competition.save()
@@ -101,7 +96,7 @@ class ResultTestCase(TestCase):
         view = self.viewset.as_view(actions={"post": "create"})
         return view(request)
 
-    def _test_delete(self, user, locked=True):
+    def _test_delete(self, user: User | None, locked: bool = True) -> Response:
         if not locked:
             self.object.competition.locked = False
             self.object.competition.save()
@@ -111,7 +106,7 @@ class ResultTestCase(TestCase):
         view = self.viewset.as_view(actions={"delete": "destroy"})
         return view(request, pk=1)
 
-    def _test_update(self, user, data, locked=True):
+    def _test_update(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             self.object.competition.locked = False
             self.object.competition.save()
@@ -121,12 +116,12 @@ class ResultTestCase(TestCase):
         view = self.viewset.as_view(actions={"put": "update"})
         return view(request, pk=1)
 
-    def _create_category_limit(self):
+    def _create_category_limit(self) -> None:
         CategoryForCompetitionType.objects.create(
             category=self.object.category,
             type=self.object.competition.type,
-            max_result=self.object.competition.type.max_result - 1,
-            min_result=self.object.competition.type.min_result + 1,
+            max_result=int(require(self.object.competition.type.max_result) - 1),
+            min_result=int(require(self.object.competition.type.min_result) + 1),
         )
 
     def test_result_access_object_without_user(self) -> None:
@@ -160,7 +155,7 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
     def test_result_access_not_public_sports_manager(self) -> None:
-        self.user.groups.add(require(self.object.competition.type.sport.manager))
+        self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_access_not_public(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -200,12 +195,12 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_update_with_sport_manager_locked(self) -> None:
-        self.user.groups.add(require(self.object.competition.type.sport.manager))
+        self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_update_with_sport_manager(self) -> None:
-        self.user.groups.add(require(self.object.competition.type.sport.manager))
+        self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_update(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
@@ -247,7 +242,7 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_no_permission_to_create_result_with_sport_manager(self) -> None:
-        self.user.groups.add(require(self.object.competition.type.sport.manager))
+        self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_create(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -306,7 +301,7 @@ class ResultTestCase(TestCase):
         self.assertIn("Cannot approve non-published result", response.data["non_field_errors"][0])
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def _test_area_approve(self, data=None):
+    def _test_area_approve(self, data: RequestData | None = None) -> Response:
         self.object.competition.locked = False
         self.object.competition.save()
         self.object.approved = False
@@ -342,53 +337,53 @@ class ResultTestCase(TestCase):
 
     def test_result_create_too_high(self) -> None:
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.max_result + 1)
+        self.data["result"] = Decimal(require(self.object.competition.type.max_result) + 1)
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_result_create_max_result(self) -> None:
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.max_result)
+        self.data["result"] = Decimal(require(self.object.competition.type.max_result))
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_result_create_too_low(self) -> None:
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.min_result - 1)
+        self.data["result"] = Decimal(require(self.object.competition.type.min_result) - 1)
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_result_create_min_result(self) -> None:
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.min_result)
+        self.data["result"] = Decimal(require(self.object.competition.type.min_result))
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_result_create_too_high_with_category_limit(self) -> None:
         self._create_category_limit()
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.max_result)
+        self.data["result"] = Decimal(require(self.object.competition.type.max_result))
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_result_create_max_result_with_category_limit(self) -> None:
         self._create_category_limit()
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.max_result - 1)
+        self.data["result"] = Decimal(require(self.object.competition.type.max_result) - 1)
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_result_create_too_low_with_category_limit(self) -> None:
         self._create_category_limit()
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.min_result)
+        self.data["result"] = Decimal(require(self.object.competition.type.min_result))
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_result_create_min_result_with_category_limit(self) -> None:
         self._create_category_limit()
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.min_result + 1)
+        self.data["result"] = Decimal(require(self.object.competition.type.min_result) + 1)
         response = self._test_create(user=self.superuser, data=self.data, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
@@ -456,7 +451,7 @@ class ResultTestCase(TestCase):
             category=self.object.category, type=self.object.competition.type, disallow=True
         )
         self.data["athlete"] = self.athlete.pk
-        self.data["result"] = Decimal(self.object.competition.type.max_result)
+        self.data["result"] = Decimal(require(self.object.competition.type.max_result))
         response = self._test_create(user=self.staff_user, data=self.data, locked=False)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn(response.data["non_field_errors"][0], "Category is not allowed for this competition type.")
@@ -555,12 +550,12 @@ class ResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_delete_with_sport_manager_locked(self) -> None:
-        self.user.groups.add(require(self.object.competition.type.sport.manager))
+        self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_delete(user=self.user, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_delete_with_sport_manager(self) -> None:
-        self.user.groups.add(require(self.object.competition.type.sport.manager))
+        self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_delete(user=self.user, locked=False)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
@@ -622,7 +617,7 @@ class ResultTestCase(TestCase):
         self.assertEqual(len(response.data["team_members"]), 3)
 
 
-class PartialResultTestCase(TestCase):
+class PartialResultTestCase(ResultsTestCase[ResultPartial]):
     def setUp(self) -> None:
         self.factory = APIRequestFactory()
         self.user = User.objects.create(username="tester")
@@ -635,7 +630,11 @@ class PartialResultTestCase(TestCase):
         self.competition_result_type = CompetitionResultTypeFactory.create(
             competition_type=self.result.competition.type
         )
-        self.incorrect_competition_result_type = CompetitionResultTypeFactory.create(abbreviation="part")
+        # An explicit abbreviation keeps this type distinct: the factory default is a random currency code
+        # with get_or_create, which can return the competition's own type.
+        self.incorrect_competition_result_type = CompetitionResultTypeFactory.create(
+            abbreviation="part", competition_type=CompetitionTypeFactory.create(abbreviation="incorrect")
+        )
         self.object = ResultPartialFactory.create(result=self.result, type=self.competition_result_type)
         require(self.result.competition.organization).group = self.group
         require(self.result.competition.organization).save()
@@ -661,13 +660,7 @@ class PartialResultTestCase(TestCase):
         response = view(request)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def _test_access(self, user):
-        request = self.factory.get(self.url + "1/")
-        force_authenticate(request, user=user)
-        view = self.viewset.as_view(actions={"get": "retrieve"})
-        return view(request, pk=self.object.pk)
-
-    def _test_create(self, user, data, locked=True):
+    def _test_create(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             self.object.result.competition.locked = False
             self.object.result.competition.save()
@@ -677,7 +670,7 @@ class PartialResultTestCase(TestCase):
         view = self.viewset.as_view(actions={"post": "create"})
         return view(request)
 
-    def _test_delete(self, user, locked=True):
+    def _test_delete(self, user: User | None, locked: bool = True) -> Response:
         if not locked:
             self.object.result.competition.locked = False
             self.object.result.competition.save()
@@ -687,7 +680,7 @@ class PartialResultTestCase(TestCase):
         view = self.viewset.as_view(actions={"delete": "destroy"})
         return view(request, pk=1)
 
-    def _test_update(self, user, data, locked=True):
+    def _test_update(self, user: User | None, data: RequestData, locked: bool = True) -> Response:
         if not locked:
             self.object.result.competition.locked = False
             self.object.result.competition.save()
@@ -853,12 +846,12 @@ class PartialResultTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_partial_result_create_too_high(self) -> None:
-        self.newdata["value"] = Decimal(self.competition_result_type.max_result + 1)
+        self.newdata["value"] = Decimal(require(self.competition_result_type.max_result) + 1)
         response = self._test_create(user=self.superuser, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_partial_result_create_max_result(self) -> None:
-        self.newdata["value"] = Decimal(self.competition_result_type.max_result)
+        self.newdata["value"] = Decimal(require(self.competition_result_type.max_result))
         response = self._test_create(user=self.superuser, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
@@ -866,7 +859,7 @@ class PartialResultTestCase(TestCase):
         self.object.result.category.team = True
         self.object.result.category.team_size = 3
         self.object.result.category.save()
-        self.newdata["value"] = Decimal(self.competition_result_type.max_result * 3 + 1)
+        self.newdata["value"] = Decimal(require(self.competition_result_type.max_result) * 3 + 1)
         response = self._test_create(user=self.superuser, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -874,17 +867,17 @@ class PartialResultTestCase(TestCase):
         self.object.result.category.team = True
         self.object.result.category.team_size = 3
         self.object.result.category.save()
-        self.newdata["value"] = Decimal(self.competition_result_type.max_result * 3)
+        self.newdata["value"] = Decimal(require(self.competition_result_type.max_result) * 3)
         response = self._test_create(user=self.superuser, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
     def test_partial_result_create_too_low(self) -> None:
-        self.newdata["value"] = Decimal(self.competition_result_type.min_result - 1)
+        self.newdata["value"] = Decimal(require(self.competition_result_type.min_result) - 1)
         response = self._test_create(user=self.superuser, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_partial_result_create_min_result(self) -> None:
-        self.newdata["value"] = Decimal(self.competition_result_type.min_result)
+        self.newdata["value"] = Decimal(require(self.competition_result_type.min_result))
         response = self._test_create(user=self.superuser, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
@@ -920,7 +913,7 @@ class ResultListTestCase(TestCase):
 
     @override_settings(GENDER_IN_RESULT_LIST_FILTERING=[])
     def test_result_gender_filtering_disabled(self) -> None:
-        params = {
+        params: dict[str, str | int] = {
             "sport": 1,
             "gender": "W",
         }
@@ -932,7 +925,7 @@ class ResultListTestCase(TestCase):
 
     @override_settings(GENDER_IN_RESULT_LIST_FILTERING=["M", "W"])
     def test_result_grouping(self) -> None:
-        params = {
+        params: dict[str, str | int] = {
             "sport": 1,
             "group_results": 2,
             "gender": "M",
@@ -943,4 +936,6 @@ class ResultListTestCase(TestCase):
         response = view(request)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 1)
-        self.assertEqual(response.data["results"][0]["result"], str(self.result.result + self.result2.result))
+        self.assertEqual(
+            response.data["results"][0]["result"], str(require(self.result.result) + require(self.result2.result))
+        )
