@@ -1,11 +1,11 @@
 from django.contrib.auth.models import Group, User
+from django.test import TestCase
 
 from results.models.organizations import Area, Organization
 from results.models.sports import Sport
-from results.tests.utils import ResultsTestCase
 
 
-class OrganizationManagerTestCase(ResultsTestCase):
+class OrganizationManagerTestCase(TestCase):
     def setUp(self) -> None:
         self.user = User.objects.create(username="tester")
         self.area1 = Area.objects.create(name="Area 1", abbreviation="area1")
@@ -35,7 +35,7 @@ class OrganizationManagerTestCase(ResultsTestCase):
         self.assertFalse(self.organization3.is_area_manager(self.user))
 
 
-class SportManagerTestCase(ResultsTestCase):
+class SportManagerTestCase(TestCase):
     def setUp(self) -> None:
         self.user = User.objects.create(username="tester")
         self.sport = Sport.objects.create(name="Sport", abbreviation="sport")

@@ -106,12 +106,9 @@ module = [
     "results.tests.test_views_categories",
     "results.tests.test_views_competitions",
     "results.tests.test_views_events",
-    "results.tests.test_views_organizations",
     "results.tests.test_views_records",
     "results.tests.test_views_results",
-    "results.tests.test_views_statistics",
     "results.tests.test_views_userinfo",
-    "results.tests.utils",
     "results.views.results",
 ]
 ignore_errors = true

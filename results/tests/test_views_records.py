@@ -19,7 +19,7 @@ from results.views.records import RecordViewSet
 
 
 class RecordsTestCase(TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self.factory = APIRequestFactory()
         self.user = User.objects.create(username="tester")
         self.staff_user = User.objects.create(username="staffuser", is_staff=True)
@@ -147,11 +147,11 @@ class RecordsTestCase(TestCase):
         view = self.viewset.as_view(actions={"put": "update"})
         return view(request, pk=1)
 
-    def test_record_creation(self):
+    def test_record_creation(self) -> None:
         self.assertEqual(Record.objects.all().count(), 2)
         self.assertEqual(Record.objects.filter(approved=False).count(), 2)
 
-    def test_record_creation_higher(self):
+    def test_record_creation_higher(self) -> None:
         self.model.objects.all().update(approved=True)
         ResultFactory.create(
             competition=self.competition, athlete=self.athlete_old, category=self.category_W, result=300
@@ -160,7 +160,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.filter(approved=False).count(), 2)
 
     @override_settings(CREATE_RECORD_FOR_SAME_RESULT_VALUE=True)
-    def test_record_creation_same_value_setting_true(self):
+    def test_record_creation_same_value_setting_true(self) -> None:
         self.model.objects.all().update(approved=True)
         ResultFactory.create(
             competition=self.competition_later, athlete=self.athlete2, category=self.category_W, result=200
@@ -169,7 +169,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.filter(approved=False).count(), 2)
 
     @override_settings(CREATE_RECORD_FOR_SAME_RESULT_VALUE=False)
-    def test_record_creation_same_value_setting_false(self):
+    def test_record_creation_same_value_setting_false(self) -> None:
         self.model.objects.all().update(approved=True)
         ResultFactory.create(
             competition=self.competition_later, athlete=self.athlete2, category=self.category_W, result=200
@@ -177,7 +177,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.all().count(), 2)
         self.assertEqual(Record.objects.filter(approved=False).count(), 0)
 
-    def test_record_creation_no_record_check(self):
+    def test_record_creation_no_record_check(self) -> None:
         self.category_check.check_record = False
         self.category_check.save()
         ResultFactory.create(
@@ -186,7 +186,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.all().count(), 2)
         self.assertEqual(Record.objects.filter(approved=False).count(), 2)
 
-    def test_record_creation_higher_area(self):
+    def test_record_creation_higher_area(self) -> None:
         self.model.objects.all().update(approved=True)
         self.athlete_old.organization.areas.add(self.area)
         ResultFactory.create(
@@ -199,7 +199,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.all().count(), 6)
         self.assertEqual(Record.objects.filter(approved=False).count(), 4)
 
-    def test_record_creation_lower(self):
+    def test_record_creation_lower(self) -> None:
         self.model.objects.all().update(approved=True)
         ResultFactory.create(
             competition=self.competition, athlete=self.athlete_old, category=self.category_W, result=150
@@ -207,23 +207,23 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.all().count(), 3)
         self.assertEqual(Record.objects.filter(approved=False).count(), 1)
 
-    def test_partial_record_creation(self):
+    def test_partial_record_creation(self) -> None:
         self.object = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=50)
         self.assertEqual(Record.objects.exclude(partial_result=None).count(), 2)
 
-    def test_partial_record_creation_no_partial_records_for_category(self):
+    def test_partial_record_creation_no_partial_records_for_category(self) -> None:
         self.category_check_W20.check_record_partial = False
         self.category_check_W20.save()
         self.object = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=50)
         self.assertEqual(Record.objects.exclude(partial_result=None).count(), 0)
 
-    def test_partial_record_creation_limit_partial(self):
+    def test_partial_record_creation_limit_partial(self) -> None:
         self.category_check_W20.limit_partial.add(self.competition_result_type)
         self.object = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=50)
         self.assertEqual(Record.objects.exclude(partial_result=None).count(), 0)
 
     @override_settings(CREATE_RECORD_FOR_SAME_RESULT_VALUE=False)
-    def test_partial_record_creation_same_value_setting_false(self):
+    def test_partial_record_creation_same_value_setting_false(self) -> None:
         self.object = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=50)
         result = ResultFactory.create(
             competition=self.competition_later, athlete=self.athlete2, category=self.category_W20, result=200
@@ -235,7 +235,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.exclude(partial_result=None).count(), 2)
 
     @override_settings(CREATE_RECORD_FOR_SAME_RESULT_VALUE=True)
-    def test_partial_record_creation_same_value_setting_true(self):
+    def test_partial_record_creation_same_value_setting_true(self) -> None:
         result = ResultFactory.create(
             competition=self.competition_later, athlete=self.athlete2, category=self.category_W20, result=150
         )
@@ -246,7 +246,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.filter(approved=False).count(), 2)
         self.assertEqual(Record.objects.exclude(partial_result=None).count(), 4)
 
-    def test_team_record_creation(self):
+    def test_team_record_creation(self) -> None:
         self.model.objects.all().update(approved=True)
         ResultFactory.create(
             competition=self.competition, athlete=self.athlete_old, category=self.category_team, result=300, team=True
@@ -254,7 +254,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.filter(category__team=True).count(), 1)
         self.assertEqual(Record.objects.filter(result__team=True).count(), 1)
 
-    def test_team_record_creation_on_every_record_level(self):
+    def test_team_record_creation_on_every_record_level(self) -> None:
         """A team result is checked against every matching record level, not only the first one."""
         self.model.objects.all().update(approved=True)
         self.athlete_old.organization.areas.add(self.area)
@@ -271,18 +271,18 @@ class RecordsTestCase(TestCase):
             team_records.values_list("level", flat=True), [self.record_level.pk, self.record_level_area.pk]
         )
 
-    def test_personal_result_without_athlete_sets_no_records(self):
+    def test_personal_result_without_athlete_sets_no_records(self) -> None:
         """Admin users can save a personal result without an athlete; its age and gender are unknown."""
         self.model.objects.all().update(approved=True)
         result = ResultFactory.create(competition=self.competition, athlete=None, category=self.category_W, result=300)
         ResultPartialFactory.create(result=result, type=self.competition_result_type, value=100)
         self.assertFalse(Record.objects.filter(result=result).exists())
 
-    def test_partial_record_check_returns_list_when_nothing_is_checked(self):
+    def test_partial_record_check_returns_list_when_nothing_is_checked(self) -> None:
         partial = ResultPartialFactory.create(result=self.result, type=self.competition_result_type, value=None)
         self.assertEqual(check_records_partial(partial), [])
 
-    def test_record_approval_ending(self):
+    def test_record_approval_ending(self) -> None:
         self.model.objects.all().update(approved=True)
         ResultFactory.create(
             competition=self.competition, athlete=self.athlete_old, category=self.category_W, result=300
@@ -296,7 +296,7 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.all().count(), 4)
         self.assertEqual(Record.objects.filter(date_end=None).count(), 3)
 
-    def test_record_approval_removal(self):
+    def test_record_approval_removal(self) -> None:
         result = ResultFactory.create(
             competition=self.competition, athlete=self.athlete_old, category=self.category_W, result=300
         )
@@ -307,37 +307,37 @@ class RecordsTestCase(TestCase):
         self.assertEqual(Record.objects.all().count(), 3)
         self.assertEqual(Record.objects.filter(date_end=None).count(), 3)
 
-    def test_record_access_list(self):
+    def test_record_access_list(self) -> None:
         request = self.factory.get(self.url)
         view = self.viewset.as_view(actions={"get": "list"})
         response = view(request)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_record_access_object_without_user(self):
+    def test_record_access_object_without_user(self) -> None:
         response = self._test_access(user=None)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for key in self.data:
             self.assertEqual(response.data[key], self.data[key])
 
-    def test_record_access_object_with_normal_user(self):
+    def test_record_access_object_with_normal_user(self) -> None:
         response = self._test_access(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         for key in self.data:
             self.assertEqual(response.data[key], self.data[key])
 
-    def test_record_update_without_user(self):
+    def test_record_update_without_user(self) -> None:
         response = self._test_update(user=None, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_record_update_with_superuser(self):
+    def test_record_update_with_superuser(self) -> None:
         response = self._test_update(user=self.superuser, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_record_update_with_staffruser(self):
+    def test_record_update_with_staffruser(self) -> None:
         response = self._test_update(user=self.staff_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-    def test_record_update_with_normal_user(self):
+    def test_record_update_with_normal_user(self) -> None:
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -360,77 +360,77 @@ class RecordsTestCase(TestCase):
         return view(request, pk=record.pk)
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
-    def test_record_approve_area_record_with_normal_user(self):
+    def test_record_approve_area_record_with_normal_user(self) -> None:
         response = self._test_area_approve()
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         self.assertFalse(Record.objects.filter(level__area__isnull=False).first().approved)
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
-    def test_record_approve_area_record_with_area_manager(self):
+    def test_record_approve_area_record_with_area_manager(self) -> None:
         self.user.groups.add(self.area_group)
         response = self._test_area_approve()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(Record.objects.filter(level__area__isnull=False).first().approved)
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
-    def test_record_update_area_record_with_area_manager(self):
+    def test_record_update_area_record_with_area_manager(self) -> None:
         self.user.groups.add(self.area_group)
         response = self._test_area_approve(data={"approved": True, "category": self.object.category.id})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["non_field_errors"][0], "No permission to alter or create a record.")
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
-    def test_record_approve_area_record_with_sport_manager(self):
+    def test_record_approve_area_record_with_sport_manager(self) -> None:
         self.user.groups.add(self.object.result.competition.type.sport.manager)
         response = self._test_area_approve()
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertTrue(Record.objects.filter(level__area__isnull=False).first().approved)
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
-    def test_record_update_area_record_with_sport_manager(self):
+    def test_record_update_area_record_with_sport_manager(self) -> None:
         self.user.groups.add(self.object.result.competition.type.sport.manager)
         response = self._test_area_approve(data={"approved": True, "category": self.object.category.id})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(response.data["non_field_errors"][0], "No permission to alter or create a record.")
 
-    def test_record_create_without_user(self):
+    def test_record_create_without_user(self) -> None:
         response = self._test_create(user=None, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_record_create_with_superuser(self):
+    def test_record_create_with_superuser(self) -> None:
         response = self._test_create(user=self.superuser, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(self.model.objects.all().count(), 3)
         for key in self.newdata:
             self.assertEqual(response.data[key], self.newdata[key])
 
-    def test_record_create_existing_with_superuser(self):
+    def test_record_create_existing_with_superuser(self) -> None:
         response = self._test_create(user=self.superuser, data=self.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_record_create_with_staffuser(self):
+    def test_record_create_with_staffuser(self) -> None:
         response = self._test_create(user=self.staff_user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(self.model.objects.all().count(), 3)
         for key in self.newdata:
             self.assertEqual(response.data[key], self.newdata[key])
 
-    def test_record_create_existing_with_staffuser(self):
+    def test_record_create_existing_with_staffuser(self) -> None:
         response = self._test_create(user=self.staff_user, data=self.data)
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
 
-    def test_record_create_with_normal_user(self):
+    def test_record_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_record_delete_with_user(self):
+    def test_record_delete_with_user(self) -> None:
         response = self._test_delete(user=self.user)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-    def test_record_delete_with_superuser(self):
+    def test_record_delete_with_superuser(self) -> None:
         response = self._test_delete(user=self.superuser)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-    def test_record_delete_with_staffuser(self):
+    def test_record_delete_with_staffuser(self) -> None:
         response = self._test_delete(user=self.staff_user)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
