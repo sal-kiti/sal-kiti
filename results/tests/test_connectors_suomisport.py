@@ -1,21 +1,25 @@
 import datetime
-from unittest.mock import patch
+from unittest.mock import MagicMock, create_autospec, patch
 
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
+from requests_oauthlib import OAuth2Session
 
 from results.connectors.suomisport import Suomisport
 from results.models.athletes import Athlete
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.categories import SportFactory
 from results.tests.factories.organizations import OrganizationFactory
+from results.tests.utils import require
 
 
-class OAuth:
-    def __init__(self, url):
+class FakeResponse:
+    """Suomisport API response for the requested URL."""
+
+    def __init__(self, url: str) -> None:
         self.url = url
 
-    def json(self):
+    def json(self) -> dict[str, object]:
         today = datetime.date.today().isoformat()
         if self.url.startswith("sport"):
             return {
@@ -140,13 +144,16 @@ class OAuth:
 
 
 class TestSuomiSport(Suomisport):
-    def __init__(self):
+    """Suomisport connector with a fake API session, without settings or a token."""
+
+    def __init__(self) -> None:
         self.base_url = ""
         self.organization_id = "1"
         self.licence_types = ["Competition"]
         self.fetch_size = 1
-        self.oauth = OAuth
-        self.oauth.get = OAuth
+        session = create_autospec(OAuth2Session, instance=True)
+        session.get.side_effect = FakeResponse
+        self.oauth = session
 
 
 class SuomisportCase(TestCase):
@@ -166,7 +173,7 @@ class SuomisportCase(TestCase):
         self.assertEqual(len(result), 2)
 
     @patch("results.connectors.suomisport.logger")
-    def test_update_licences(self, mock_logger):
+    def test_update_licences(self, mock_logger: MagicMock) -> None:
         User.objects.create_user("log")
         OrganizationFactory.create(sport_id=1)
         AthleteFactory.create(sport_id="123456789")
@@ -190,7 +197,7 @@ class SuomisportCase(TestCase):
         self.assertEqual(Athlete.objects.get(id=1).last_name, name)
 
     @patch("results.connectors.suomisport.logger")
-    def test_update_merits(self, mock_logger):
+    def test_update_merits(self, mock_logger: MagicMock) -> None:
         User.objects.create_user("log")
         OrganizationFactory.create(sport_id=1)
         sport = SportFactory.create(suomisport_id=2)
@@ -201,5 +208,6 @@ class SuomisportCase(TestCase):
         self.assertEqual(Athlete.objects.get(id=1).first_name, "Merry")
         self.assertEqual(Athlete.objects.get(id=1).last_name, "Merit")
         self.assertEqual(Athlete.objects.get(id=1).gender, "U")
-        self.assertEqual(Athlete.objects.get(id=1).info.first().value, "A Judge")
-        self.assertEqual(Athlete.objects.get(id=1).info.first().sport, sport)
+        info = require(Athlete.objects.get(id=1).info.first())
+        self.assertEqual(info.value, "A Judge")
+        self.assertEqual(info.sport, sport)
