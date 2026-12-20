@@ -1,3 +1,5 @@
+import json
+
 from django.conf import settings
 from django.contrib.admin.models import ADDITION, CHANGE, DELETION, LogEntry
 from django.contrib.contenttypes.models import ContentType
@@ -60,13 +62,21 @@ class LogChangesMixing:
         user = get_current_user()
         user_id = user.id if user and user.id else settings.DEFAULT_LOG_USER_ID
         super().delete(*args, **kwargs)
-        LogEntry.objects.log_action(
+        self._log(user_id, object_id, DELETION, "Deleted")
+
+    def _log(self, user_id, object_id, action_flag, change_message):
+        """Write an admin log entry for this object.
+
+        Same as the LogEntryManager.log_action() that Django 6.0 removes. Its replacement, log_actions(), can't log
+        a deleted object, whose pk is None by then.
+        """
+        LogEntry.objects.create(
             user_id=user_id,
-            content_type_id=ContentType.objects.get_for_model(self).pk,
-            object_id=object_id,
-            object_repr=str(self),
-            action_flag=DELETION,
-            change_message="Deleted",
+            content_type=ContentType.objects.get_for_model(self),
+            object_id=str(object_id),
+            object_repr=str(self)[:200],
+            action_flag=action_flag,
+            change_message=change_message,
         )
 
     def _add_message(self):
@@ -117,11 +127,4 @@ class LogChangesMixing:
             if self.changed_fields:
                 change_message.append({"changed": {"fields": self._change_message()}})
         if change_message:
-            LogEntry.objects.log_action(
-                user_id=user_id,
-                content_type_id=ContentType.objects.get_for_model(self).pk,
-                object_id=self.pk,
-                object_repr=str(self),
-                action_flag=action_flag,
-                change_message=change_message,
-            )
+            self._log(user_id, self.pk, action_flag, json.dumps(change_message))

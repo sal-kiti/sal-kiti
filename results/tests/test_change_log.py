@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.contrib.admin.models import ADDITION, LogEntry
+from django.contrib.admin.models import ADDITION, DELETION, LogEntry
 from django.contrib.auth.models import User
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -42,3 +42,18 @@ class ChangeLogUserTestCase(APITestCase):
     def test_changes_outside_a_request_are_logged_for_the_default_user(self):
         sport = Sport.objects.create(name="Shell", abbreviation="SH")
         self.assertEqual(self._addition_log_user(sport), self.default_log_user)
+
+
+class ChangeLogEntryTestCase(APITestCase):
+    def setUp(self):
+        User.objects.create(id=settings.DEFAULT_LOG_USER_ID, username="default")
+
+    def test_addition_and_deletion_entries(self):
+        sport = Sport.objects.create(name="N" * 250, abbreviation="A")
+        sport_id = sport.pk
+        sport.delete()
+        entries = LogEntry.objects.filter(object_id=str(sport_id), content_type__model="sport")
+        addition = entries.get(action_flag=ADDITION)
+        self.assertEqual(addition.change_message, '[{"added": {}}, {"changed": {"fields": []}}]')
+        self.assertEqual(len(addition.object_repr), 200)
+        self.assertEqual(entries.get(action_flag=DELETION).change_message, "Deleted")
