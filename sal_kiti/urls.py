@@ -8,7 +8,6 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from results.routers import router
 from results.views.auth import LocalLoginView, LocalLogoutView
-from results.views.statistics import statistics_pohjolan_malja
 from results.views.users import current_user
 
 admin.site.site_title = _("Kiti admin")
@@ -16,7 +15,6 @@ admin.site.site_header = _("Kiti administration")
 admin.site.index_title = _("Kiti administration")
 
 urlpatterns = [
-    path("api/sal/pohjolanmalja/<int:year>/", statistics_pohjolan_malja, name="sal-pohjolan-malja"),
     path("api/users/current/", current_user, name="current-user"),
     path("api/", include(router.urls)),
     path("admin/", admin.site.urls),
@@ -31,6 +29,8 @@ urlpatterns = [
 
 # Optional apps (KITI_OPTIONAL_APPS) are mounted before the catch-all "api/" router.
 optional_urlpatterns = []
+if django_apps.is_installed("apps.pohjolan_malja"):
+    optional_urlpatterns.append(path("api/sal/", include("apps.pohjolan_malja.urls")))
 if django_apps.is_installed("apps.sjal_ranking"):
     optional_urlpatterns.append(path("api/sjal/", include("apps.sjal_ranking.urls")))
 if django_apps.is_installed("apps.divari"):

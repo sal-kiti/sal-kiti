@@ -26,6 +26,7 @@ Deployment-specific features are optional Django apps under `apps/`. Enable them
 | App | Feature | API |
 |---|---|---|
 | `apps.divari` | SJAL divari, a team competition for archery clubs | `/api/divari/` |
+| `apps.pohjolan_malja` | SAL Pohjolan Malja, club points from SM competitions | `/api/sal/pohjolanmalja/` |
 | `apps.sjal_ranking` | SJAL archer ranking | `/api/sjal/ranking/` |
 
 Run `python manage.py migrate` after enabling an app. Tests run for the core and the enabled apps only; CI tests both

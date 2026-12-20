@@ -4,7 +4,7 @@ on: [push, pull_request]
 
 env:
   # Every app in sal_kiti/settings/optional_apps.py, so their tests and migrations are checked.
-  ALL_OPTIONAL_APPS: apps.divari,apps.sjal_ranking
+  ALL_OPTIONAL_APPS: apps.divari,apps.pohjolan_malja,apps.sjal_ranking
 
 jobs:
   test:
