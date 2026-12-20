@@ -5,7 +5,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ("results", "0015_alter_athlete_options_athleteinformation_sport_and_more"),
     ]
