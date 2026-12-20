@@ -97,6 +97,12 @@ ignore_missing_imports = true
 # Modules that pass strict mode. The list only grows, until strict mode is turned on globally.
 # mypy doesn't apply `strict` per module, so its flags are listed one by one.
 module = [
+    "apps.*.apps",
+    "apps.*.urls",
+    "apps.divari.management.*",
+    "apps.divari.signals",
+    "apps.divari.utils",
+    "apps.sjal_ranking.services",
     "results.connectors.*",
     "results.management.*",
     "results.middleware.*",
@@ -121,7 +127,6 @@ module = [
     "apps.divari.serializers",
     "apps.divari.tests.test_divari",
     "apps.pohjolan_malja.views",
-    "apps.sjal_ranking.services",
     "apps.sjal_ranking.tests.test_ranking",
     "results.models.competitions",
     "results.models.events",

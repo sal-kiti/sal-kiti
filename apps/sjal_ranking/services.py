@@ -134,17 +134,20 @@ def _tally(results: Iterable[Result], rules: RankingRules) -> _Tally:
     """Add up one athlete's results, which must be ordered best first."""
     tally = _Tally()
     for result in results:
+        value = result.result
+        if value is None:
+            continue
         competition_type = result.competition.type.abbreviation
         category = result.category.abbreviation
         if competition_type in INDOOR_TYPES and tally.indoor_results < MAX_INDOOR_RESULTS:
             tally.indoor_results += 1
             tally.competitions += 1
-            tally.total += result.result
+            tally.total += value
         elif competition_type == ROUND_1440_TYPE and tally.rounds_1440 < 1:
             if _accepts(rules.categories_1440, category):
                 tally.rounds_1440 += 1
                 tally.competitions += 1
-                tally.result_1440 = result.result // 2
+                tally.result_1440 = value // 2
         elif (
             competition_type == OUTDOOR_TYPE
             and tally.outdoor_results < rules.max_70m_results
@@ -157,9 +160,9 @@ def _tally(results: Iterable[Result], rules: RankingRules) -> _Tally:
                 # the two, and count the competitions only once.
                 if tally.result_1440:
                     tally.competitions -= 1
-                tally.total += max(tally.result_1440, result.result)
+                tally.total += max(tally.result_1440, value)
             else:
-                tally.total += result.result
+                tally.total += value
         tally.competitions = min(tally.competitions, MAX_COMPETITIONS)
     return tally
 
@@ -172,11 +175,14 @@ def _points(tally: _Tally, rules: RankingRules) -> int:
 
 def _entries(results: Iterable[Result], rules: RankingRules) -> Iterator[RankingEntry]:
     counted = (result for result in results if result.result)
-    for _athlete_id, athlete_results in groupby(counted, key=lambda result: result.athlete_id):
-        athlete_results = list(athlete_results)
+    for _athlete_id, grouped_results in groupby(counted, key=lambda result: result.athlete_id):
+        athlete_results = list(grouped_results)
         tally = _tally(athlete_results, rules)
+        athlete = athlete_results[0].athlete
+        # ranking_results() only returns results of athletes in a (non-external) organization.
+        if athlete is None or athlete.organization is None:
+            continue
         if tally.total > 0 or tally.result_1440 > 0:
-            athlete = athlete_results[0].athlete
             yield {
                 "athlete": {
                     "id": athlete.pk,
