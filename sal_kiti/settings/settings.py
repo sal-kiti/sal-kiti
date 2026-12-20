@@ -9,6 +9,8 @@ import os
 
 from django.utils.translation import gettext_lazy as _
 
+from sal_kiti.settings.optional_apps import resolve_optional_apps
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -159,3 +161,11 @@ try:
     from sal_kiti.settings.logging import *
 except ImportError:
     raise Exception("Logging configuration is missing")
+
+# Optional apps are added after local settings, which may set KITI_OPTIONAL_APPS. The environment variable of the
+# same name overrides it, e.g. to run the test suite with and without optional apps.
+KITI_OPTIONAL_APPS = resolve_optional_apps(
+    globals().get("KITI_OPTIONAL_APPS", []), os.environ.get("KITI_OPTIONAL_APPS")
+)
+INSTALLED_APPS = [*INSTALLED_APPS, *KITI_OPTIONAL_APPS]
+TEST_RUNNER = "sal_kiti.test_runner.KitiTestRunner"
