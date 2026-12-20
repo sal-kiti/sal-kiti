@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.test import APIRequestFactory
 
 from results.models.athletes import Athlete, AthleteInformation
+from results.serializers.athletes import AthleteSerializer
 from results.tests.factories.athletes import AthleteFactory, AthleteInformationFactory
 from results.tests.factories.categories import SportFactory
 from results.tests.utils import ResultsTestCase
@@ -342,3 +343,23 @@ class AthleteInformationTestCase(ResultsTestCase):
     def test_athlete_information_delete_with_staffuser(self):
         response = self._test_delete(user=self.staff_user)
         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+
+
+class AthleteSerializerPermissionTestCase(ResultsTestCase):
+    def test_permission_error_has_permission_denied_code(self):
+        request = APIRequestFactory().post("/api/athletes/")
+        request.user = User.objects.create(username="tester")
+        organization = AthleteFactory.create().organization
+        serializer = AthleteSerializer(
+            data={
+                "first_name": "John",
+                "last_name": "Doe",
+                "sport_id": "1",
+                "organization": organization.pk,
+                "date_of_birth": "2000-01-01",
+                "gender": "M",
+            },
+            context={"request": request},
+        )
+        self.assertFalse(serializer.is_valid())
+        self.assertEqual(serializer.errors["non_field_errors"][0].code, "permission_denied")
