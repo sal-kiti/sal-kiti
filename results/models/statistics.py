@@ -15,7 +15,7 @@ class StatisticsLink(models.Model):
     order = models.SmallIntegerField(default=0, verbose_name=_("Order"))
 
     def __str__(self):
-        return "%s" % self.name
+        return f"{self.name}"
 
     class Meta:
         ordering = ["order", "name"]

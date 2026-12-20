@@ -20,7 +20,7 @@ class Sport(LogChangesMixing, models.Model):
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
     def __str__(self):
-        return "%s" % self.name
+        return f"{self.name}"
 
     class Meta:
         ordering = ["order"]

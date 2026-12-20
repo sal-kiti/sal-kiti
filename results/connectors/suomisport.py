@@ -205,9 +205,7 @@ class Suomisport:
             except Organization.DoesNotExist:
                 logger.warning("Could not find organization with ID: %s", str(licence["licenceOrganizationSportId"]))
                 if print_to_stdout:
-                    stdout.write(
-                        "Could not find organization with ID: %s\n" % str(licence["licenceOrganizationSportId"])
-                    )
+                    stdout.write(f"Could not find organization with ID: {licence['licenceOrganizationSportId']}\n")
                 continue
             licence_start_date = datetime.datetime.strptime(licence["usagePeriodStart"], "%Y-%m-%d").date()
             licence_end_date = datetime.datetime.strptime(licence["usagePeriodEnd"], "%Y-%m-%d").date()
@@ -249,10 +247,10 @@ class Suomisport:
                         athlete.save()
                         logger.info("Updated athlete information from Suomisport: %s", sport_id)
                         if print_to_stdout:
-                            stdout.write("Modified athlete: %s\n" % sport_id)
+                            stdout.write(f"Modified athlete: {sport_id}\n")
                     else:
                         if print_to_stdout:
-                            stdout.write("Athlete update prevented by no_auto_update: %s\n" % sport_id)
+                            stdout.write(f"Athlete update prevented by no_auto_update: {sport_id}\n")
             except Athlete.DoesNotExist:
                 athlete = Athlete.objects.create(
                     sport_id=sport_id,
@@ -264,7 +262,7 @@ class Suomisport:
                 )
                 logger.info("Created new athlete from Suomisport: %s", sport_id)
                 if print_to_stdout:
-                    stdout.write("Created athlete: %s\n" % sport_id)
+                    stdout.write(f"Created athlete: {sport_id}\n")
             AthleteInformation.objects.update_or_create(
                 athlete=athlete,
                 type="licence",
@@ -311,7 +309,7 @@ class Suomisport:
                     self._update_athletes(licences=licences, print_to_stdout=print_to_stdout, only_year=only_year)
             else:
                 if print_to_stdout:
-                    stdout.write("%s: %s\n" % ("WARNING: Licence type does not include type attribute", licence_type))
+                    stdout.write(f"WARNING: Licence type does not include type attribute: {licence_type}\n")
 
     def get_organizations(self, print_to_stdout=False):
         """
@@ -336,9 +334,9 @@ class Suomisport:
                 organization = Organization.objects.filter(name__iexact=name)
             if print_to_stdout:
                 if organization.count() == 1:
-                    stdout.write("%s;%s;%s;%s\n" % ("FOUND", organization[0].abbreviation, sport_id, name))
+                    stdout.write(f"FOUND;{organization[0].abbreviation};{sport_id};{name}\n")
                 else:
-                    stdout.write("%s;%s;%s;%s\n" % ("NOT FOUND", sport_id, name, abbreviation))
+                    stdout.write(f"NOT FOUND;{sport_id};{name};{abbreviation}\n")
 
     def update_merit_user(self, sport_id, granted_merit, sport=None, print_to_stdout=True):
         merit_info = granted_merit.get("grantedMerit")
@@ -358,7 +356,7 @@ class Suomisport:
             athlete = Athlete.objects.create(sport_id=sport_id, first_name=first_name, last_name=last_name, gender="U")
             logger.info("Created new athlete from Suomisport: %s", sport_id)
             if print_to_stdout:
-                stdout.write("Created athlete: %s\n" % sport_id)
+                stdout.write(f"Created athlete: {sport_id}\n")
         AthleteInformation.objects.update_or_create(
             athlete=athlete,
             sport=sport,
@@ -400,7 +398,7 @@ class Suomisport:
                         sport = Sport.objects.get(suomisport_id=group.get("sportId"))
                     except Sport.DoesNotExist:
                         if print_to_stdout:
-                            stdout.write("Sport not found with Suomisport ID: %s\n" % group.get("sportId"))
+                            stdout.write(f"Sport not found with Suomisport ID: {group.get('sportId')}\n")
                         continue
                 merits = self.get_merits(group.get("id"))
                 for merit in merits:

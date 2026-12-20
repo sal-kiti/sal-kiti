@@ -27,7 +27,7 @@ class CompetitionLayout(LogChangesMixing, models.Model):
     show = models.CharField(max_length=3, choices=SIZE_CHOICES, blank=True, verbose_name=_("Show on larger screen"))
 
     def __str__(self):
-        return "%s %s %s" % (self.type, self.label, self.name)
+        return f"{self.type} {self.label} {self.name}"
 
     class Meta:
         ordering = ["type", "block", "row", "col", "order"]
@@ -75,7 +75,7 @@ class CompetitionLevel(LogChangesMixing, models.Model):
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
     def __str__(self):
-        return "%s %s" % (self.abbreviation, self.name)
+        return f"{self.abbreviation} {self.name}"
 
     class Meta:
         ordering = ["order", "name"]
@@ -133,7 +133,7 @@ class CompetitionType(LogChangesMixing, models.Model):
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
     def __str__(self):
-        return "%s : %s %s" % (self.sport, self.abbreviation, self.name)
+        return f"{self.sport} : {self.abbreviation} {self.name}"
 
     class Meta:
         ordering = ["sport", "order", "name"]
@@ -192,7 +192,7 @@ class CompetitionResultType(LogChangesMixing, models.Model):
     records = models.BooleanField(default=True, verbose_name=_("Check records"))
 
     def __str__(self):
-        return "%s %s" % (self.competition_type, self.abbreviation)
+        return f"{self.competition_type} {self.abbreviation}"
 
     class Meta:
         ordering = ["competition_type", "name"]
@@ -253,13 +253,13 @@ class Competition(LogChangesMixing, models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     def __str__(self):
-        return "%s %s" % (self.date_start, self.name)
+        return f"{self.date_start} {self.name}"
 
     def date(self):
         if self.date_start != self.date_end:
-            return "%s - %s" % (self.date_start, self.date_end)
+            return f"{self.date_start} - {self.date_end}"
         else:
-            return "%s" % self.date_start
+            return f"{self.date_start}"
 
     class Meta:
         ordering = ["-date_start", "name"]

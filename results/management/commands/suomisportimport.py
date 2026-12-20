@@ -43,4 +43,4 @@ class Command(BaseCommand):
             )
         except Exception as e:
             stderr.write("Cloud not update licences. Most likely API credentials are incorrect.\n")
-            stderr.write("Error: %s\n" % e)
+            stderr.write(f"Error: {e}\n")

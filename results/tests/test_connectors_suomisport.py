@@ -11,7 +11,7 @@ from results.tests.factories.categories import SportFactory
 from results.tests.factories.organizations import OrganizationFactory
 
 
-class OAuth(object):
+class OAuth:
     def __init__(self, url):
         self.url = url
 

@@ -42,7 +42,7 @@ class Athlete(LogChangesMixing, models.Model):
         verbose_name_plural = _("Athletes")
 
     def __str__(self):
-        return "%s %s, %s" % (self.first_name, self.last_name, self.organization)
+        return f"{self.first_name} {self.last_name}, {self.organization}"
 
     @staticmethod
     @allow_staff_or_superuser
@@ -97,7 +97,7 @@ class AthleteInformation(LogChangesMixing, models.Model):
     modification_time = models.DateTimeField(null=True, blank=True, verbose_name=_("Suomisport update timestamp"))
 
     def __str__(self):
-        return "%s, %s" % (self.athlete, self.type)
+        return f"{self.athlete}, {self.type}"
 
     @staticmethod
     def get_visibility(user):

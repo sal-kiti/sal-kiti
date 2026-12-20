@@ -47,7 +47,7 @@ class Result(LogChangesMixing, models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     def __str__(self):
-        return "%s %s %s" % (self.competition, self.last_name, self.first_name)
+        return f"{self.competition} {self.last_name} {self.first_name}"
 
     def save(self, *args, **kwargs):
         """
@@ -118,7 +118,7 @@ class ResultPartial(LogChangesMixing, models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     def __str__(self):
-        return "%s : %s %s" % (self.result, self.type, self.order)
+        return f"{self.result} : {self.type} {self.order}"
 
     class Meta:
         ordering = ["result", "type", "order"]
