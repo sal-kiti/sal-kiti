@@ -2,7 +2,7 @@
 
 from django.core.exceptions import ImproperlyConfigured
 
-AVAILABLE_OPTIONAL_APPS: tuple[str, ...] = ()
+AVAILABLE_OPTIONAL_APPS: tuple[str, ...] = ("apps.sjal_ranking",)
 
 
 def resolve_optional_apps(configured: list[str] | tuple[str, ...], env_value: str | None = None) -> list[str]:
