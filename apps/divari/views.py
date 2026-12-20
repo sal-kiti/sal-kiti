@@ -203,11 +203,10 @@ class CalculateSeason(APIView):
         ),
     )
     def post(self, request):
+        season_id = request.data.get("season", "") if isinstance(request.data, dict) else ""
         try:
-            season = request.data["season"]
-            season = int(season)
-            season = Season.objects.get(pk=season)
-        except (KeyError, ValueError, Season.DoesNotExist):
+            season = Season.objects.get(pk=int(season_id))
+        except (TypeError, ValueError, Season.DoesNotExist):
             raise ValidationError("Invalid season") from None
         calculate_season_results(season)
         return JsonResponse({"season": season.pk, "calculated": "true"})
