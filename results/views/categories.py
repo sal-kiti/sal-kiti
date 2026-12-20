@@ -6,7 +6,7 @@ from results.models.categories import Category, Division
 from results.serializers.categories import CategorySerializer, DivisionSerializer
 
 
-class CategoryViewSet(viewsets.ModelViewSet):
+class CategoryViewSet(viewsets.ModelViewSet[Category]):
     """API endpoint for categories.
 
     list:
@@ -35,7 +35,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
     filterset_fields = ["sport"]
 
 
-class DivisionViewSet(viewsets.ModelViewSet):
+class DivisionViewSet(viewsets.ModelViewSet[Division]):
     """API endpoint for divisions.
 
     list:

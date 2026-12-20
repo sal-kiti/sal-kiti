@@ -6,6 +6,7 @@ from rest_framework.test import APIRequestFactory, force_authenticate
 
 from results.models.events import Event, EventContact
 from results.models.organizations import Area
+from results.serializers.events import EventSerializer
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.categories import SportFactory
 from results.tests.factories.competitions import CompetitionFactory
@@ -324,6 +325,11 @@ class EventTestCase(ResultsTestCase):
         force_authenticate(request, user=self.staff_user)
         response = self.viewset.as_view(actions={"patch": "partial_update"})(request, pk=1)
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_event_perform_update_without_instance(self):
+        serializer = EventSerializer(data={})
+        with self.assertRaises(RuntimeError):
+            EventViewSet().perform_update(serializer)
 
     def test_event_delete_with_superuser(self):
         response = self._test_delete(user=self.superuser)

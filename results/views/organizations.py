@@ -1,15 +1,19 @@
-from django.db.models import Q
+from typing import Any
+
+from django.db.models import Q, QuerySet
+from django.http import HttpRequest, HttpResponseBase
 from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_cookie
 from django_filters import rest_framework as filters
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import viewsets
 
+from results.mixins.eager_loading import eager_load
 from results.models.organizations import Area, Organization
 from results.serializers.organizations import AreaSerializer, OrganizationSerializer
 
 
-class AreaViewSet(viewsets.ModelViewSet):
+class AreaViewSet(viewsets.ModelViewSet[Area]):
     """API endpoint for organizational areas.
 
     list:
@@ -49,7 +53,7 @@ class OrganizationFilter(filters.FilterSet):
         fields = ["abbreviation", "external", "historical"]
 
 
-class OrganizationViewSet(viewsets.ModelViewSet):
+class OrganizationViewSet(viewsets.ModelViewSet[Organization]):
     """API endpoint for organizations.
 
     list:
@@ -77,20 +81,20 @@ class OrganizationViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.DjangoFilterBackend]
     filterset_class = OrganizationFilter
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Organization]:
         """
         Optionally restricts returned results to user's managed organizations.
         """
+        queryset = super().get_queryset()
         own = self.request.query_params.get("own", None)
         if own:
             user = self.request.user
             if not user.is_superuser and not user.is_staff:
-                self.queryset = self.queryset.filter(
-                    Q(group__in=user.groups.all()) | Q(areas__manager__in=user.groups.all())
-                )
-        self.queryset = self.get_serializer_class().setup_eager_loading(self.queryset)
-        return self.queryset
+                queryset = queryset.filter(Q(group__in=user.groups.all()) | Q(areas__manager__in=user.groups.all()))
+        queryset = eager_load(self.get_serializer_class(), queryset)
+        return queryset
 
+    # Any: the URL arguments, passed through to View.dispatch().
     @method_decorator(vary_on_cookie)
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         return super().dispatch(request, *args, **kwargs)

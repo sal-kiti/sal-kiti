@@ -1,8 +1,13 @@
 from django.contrib.auth.models import User
 from django.core import mail
+from django.db.models import QuerySet
 from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework import status
 
+from results.mixins.eager_loading import eager_load
+from results.models.sports import Sport
+from results.serializers.athletes import AthleteSerializer
+from results.serializers.sports import SportSerializer
 from results.tests.factories.competitions import CompetitionFactory
 from results.tests.factories.events import EventFactory
 from results.utils.custom_validation import CustomValidation
@@ -53,3 +58,13 @@ class NotificationWithoutOrganizationTestCase(TestCase):
         mail.outbox = []
         competition_creation_notification(competition)
         self.assertEqual(mail.outbox[0].subject, "New competition created by ")
+
+
+class EagerLoadTestCase(TestCase):
+    def test_serializer_with_mixin(self):
+        queryset = eager_load(AthleteSerializer, Sport.objects.all())
+        self.assertIsInstance(queryset, QuerySet)
+
+    def test_serializer_without_mixin(self):
+        with self.assertRaises(TypeError):
+            eager_load(SportSerializer, Sport.objects.all())

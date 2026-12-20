@@ -5,7 +5,7 @@ from results.models.sports import Sport
 from results.serializers.sports import SportSerializer
 
 
-class SportViewSet(viewsets.ModelViewSet):
+class SportViewSet(viewsets.ModelViewSet[Sport]):
     """API endpoint for sports.
 
     list:

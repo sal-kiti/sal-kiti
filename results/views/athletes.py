@@ -1,12 +1,15 @@
 from datetime import date
+from typing import Any
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, QuerySet
+from django.http import HttpRequest, HttpResponseBase
 from django.utils.decorators import method_decorator
 from django.views.decorators.vary import vary_on_cookie
 from django_filters.rest_framework import DjangoFilterBackend
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import filters, viewsets
 
+from results.mixins.eager_loading import eager_load
 from results.models.athletes import Athlete, AthleteInformation
 from results.serializers.athletes import (
     AthleteInformationSerializer,
@@ -16,7 +19,7 @@ from results.serializers.athletes import (
 from results.utils.pagination import CustomPagePagination
 
 
-class AthleteViewSet(viewsets.ModelViewSet):
+class AthleteViewSet(viewsets.ModelViewSet[Athlete]):
     """API endpoint for athletes.
 
     Model: :class:`..models.athletes.Athlete`
@@ -53,7 +56,7 @@ class AthleteViewSet(viewsets.ModelViewSet):
     search_fields = ("first_name", "last_name", "sport_id")
     filterset_fields = ["sport_id", "first_name", "last_name", "organization__id", "organization__abbreviation"]
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Athlete]:
         """
         Custom filtering with query parameters.
         """
@@ -81,10 +84,10 @@ class AthleteViewSet(viewsets.ModelViewSet):
             user=self.request.user, queryset=AthleteInformation.objects.all()
         )
         prefetch = [Prefetch("info", queryset=athlete_information_queryset)]
-        queryset = self.get_serializer_class().setup_eager_loading(queryset, prefetch=prefetch).distinct()
+        queryset = eager_load(self.get_serializer_class(), queryset, prefetch=prefetch).distinct()
         return queryset
 
-    def get_serializer_class(self):
+    def get_serializer_class(self) -> type[AthleteSerializer]:
         """
         Returns limited information unless user is staff or superuser.
         """
@@ -92,12 +95,13 @@ class AthleteViewSet(viewsets.ModelViewSet):
             return AthleteSerializer
         return AthleteLimitedSerializer
 
+    # Any: the URL arguments, passed through to View.dispatch().
     @method_decorator(vary_on_cookie)
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         return super().dispatch(request, *args, **kwargs)
 
 
-class AthleteInformationViewSet(viewsets.ModelViewSet):
+class AthleteInformationViewSet(viewsets.ModelViewSet[AthleteInformation]):
     """API endpoint for athlete information.
 
     Only public information is available for users without staff or superuser status.
@@ -127,7 +131,7 @@ class AthleteInformationViewSet(viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["athlete"]
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[AthleteInformation]:
         """
         Restricts the returned information to public values, unless user is
         staff or superuser.
@@ -135,6 +139,7 @@ class AthleteInformationViewSet(viewsets.ModelViewSet):
         queryset = super().get_queryset()
         return AthleteInformation.get_visibility_queryset(self.request.user, queryset)
 
+    # Any: the URL arguments, passed through to View.dispatch().
     @method_decorator(vary_on_cookie)
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         return super().dispatch(request, *args, **kwargs)
