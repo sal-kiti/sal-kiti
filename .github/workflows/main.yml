@@ -2,6 +2,10 @@ name: CI
 
 on: [push, pull_request]
 
+env:
+  # Every app in sal_kiti/settings/optional_apps.py, so their tests and migrations are checked.
+  ALL_OPTIONAL_APPS: apps.divari,apps.sjal_ranking
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -23,15 +27,26 @@ jobs:
         run: |
           uv sync --locked --all-extras --dev
 
-      - name: Run unit tests with coverage
+      - name: Run unit tests with all optional apps, with coverage
         if: matrix.python-version == '3.11'
+        env:
+          KITI_OPTIONAL_APPS: ${{ env.ALL_OPTIONAL_APPS }}
         run: |
           uv run coverage run manage.py test
           uv run coverage xml
 
-      - name: Run unit tests without coverage
+      - name: Run unit tests with all optional apps, without coverage
         if: matrix.python-version != '3.11'
+        env:
+          KITI_OPTIONAL_APPS: ${{ env.ALL_OPTIONAL_APPS }}
         run: |
+          uv run manage.py test
+
+      - name: Run core unit tests without optional apps
+        env:
+          KITI_OPTIONAL_APPS: ""
+        run: |
+          uv run manage.py check
           uv run manage.py test
 
       - name: Check code style with flake8
@@ -48,7 +63,8 @@ jobs:
 
       - name: Check for missing migrations
         run: |
-          uv run manage.py makemigrations --check --dry-run
+          KITI_OPTIONAL_APPS="" uv run manage.py makemigrations --check --dry-run
+          KITI_OPTIONAL_APPS="$ALL_OPTIONAL_APPS" uv run manage.py makemigrations --check --dry-run
 
       - name: Upload coverage xml
         if: matrix.python-version == '3.11'
