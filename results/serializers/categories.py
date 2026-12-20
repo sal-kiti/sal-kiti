@@ -4,7 +4,7 @@ from rest_framework import serializers
 from results.models.categories import Category, Division
 
 
-class DivisionSerializer(serializers.ModelSerializer):
+class DivisionSerializer(serializers.ModelSerializer[Division]):
     """
     Serializer for divisions
     """
@@ -16,7 +16,7 @@ class DivisionSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "abbreviation", "sport", "order", "historical", "permissions")
 
 
-class CategorySerializer(serializers.ModelSerializer):
+class CategorySerializer(serializers.ModelSerializer[Category]):
     """
     Serializer for categories
     """

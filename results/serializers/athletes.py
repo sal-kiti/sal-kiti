@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
@@ -10,7 +12,7 @@ from results.models.sports import Sport
 from results.serializers.organizations import OrganizationSerializer
 
 
-class AthleteInformationSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class AthleteInformationSerializer(serializers.ModelSerializer[AthleteInformation], EagerLoadingMixin):
     """
     Serializer for athletes additional information.
     """
@@ -24,7 +26,7 @@ class AthleteInformationSerializer(serializers.ModelSerializer, EagerLoadingMixi
         fields = ("id", "athlete", "sport", "type", "value", "date_start", "date_end", "visibility", "permissions")
 
 
-class AthleteSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class AthleteSerializer(serializers.ModelSerializer[Athlete], EagerLoadingMixin):
     """
     Serializer for athletes.
     """
@@ -58,7 +60,7 @@ class AthleteSerializer(serializers.ModelSerializer, EagerLoadingMixin):
             "permissions",
         )
 
-    def to_representation(self, instance):
+    def to_representation(self, instance: Athlete) -> dict[str, Any]:
         """
         Hide gender and date_of_birth unless POST or user is in UNMASKED_ATHLETE_USERS settings list.
         """
@@ -72,7 +74,8 @@ class AthleteSerializer(serializers.ModelSerializer, EagerLoadingMixin):
                 data.pop(field, None)
         return data
 
-    def validate(self, data):
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         """
         Check permissions to create an athlete.
 

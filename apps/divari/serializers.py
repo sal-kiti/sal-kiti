@@ -1,5 +1,6 @@
 import calendar
 import datetime
+from typing import Any
 
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
@@ -17,7 +18,7 @@ from apps.divari.models import (
 from results.models.organizations import Organization
 
 
-class CompetitionSerializer(serializers.ModelSerializer):
+class CompetitionSerializer(serializers.ModelSerializer[Competition]):
     """
     Serializer for divari competitions
     """
@@ -31,7 +32,8 @@ class CompetitionSerializer(serializers.ModelSerializer):
         fields = ("id", "organization", "date", "permissions")
         ref_name = "DivariCompetitionSerializer"
 
-    def validate(self, data):
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         """
         Checks permissions to create or modify competitions.
 
@@ -64,7 +66,7 @@ class CompetitionSerializer(serializers.ModelSerializer):
         return data
 
 
-class ResultSerializer(serializers.ModelSerializer):
+class ResultSerializer(serializers.ModelSerializer[Result]):
     """
     Serializer for divari results
     """
@@ -81,12 +83,13 @@ class ResultSerializer(serializers.ModelSerializer):
         ]
         ref_name = "DivariResultSerializer"
 
-    def validate_result(self, value):
+    def validate_result(self, value: int) -> int:
         if value < 0 or value > 720:
             raise serializers.ValidationError(_("Invalid result value"))
         return value
 
-    def validate(self, data):
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         """
         Checks permissions to create or modify competitions.
 
@@ -105,7 +108,7 @@ class ResultSerializer(serializers.ModelSerializer):
         return data
 
 
-class SeasonSerializer(serializers.ModelSerializer):
+class SeasonSerializer(serializers.ModelSerializer[Season]):
     """
     Serializer for divari seasons
     """
@@ -128,12 +131,12 @@ class SeasonSerializer(serializers.ModelSerializer):
         ref_name = "DivariSeasonSerializer"
 
 
-class TeamSerializer(serializers.ModelSerializer):
+class TeamSerializer(serializers.ModelSerializer[Team]):
     """
     Serializer for divari teams
     """
 
-    organization = serializers.SlugRelatedField(read_only=True, slug_field="name")
+    organization = serializers.SlugRelatedField[Organization](read_only=True, slug_field="name")
 
     class Meta:
         model = Team
@@ -141,7 +144,7 @@ class TeamSerializer(serializers.ModelSerializer):
         ref_name = "DivariTeamSerializer"
 
 
-class SeasonResultSerializer(serializers.ModelSerializer):
+class SeasonResultSerializer(serializers.ModelSerializer[SeasonResult]):
     """
     Serializer for divari seasons
     """

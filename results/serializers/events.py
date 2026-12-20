@@ -5,29 +5,30 @@ from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
-from results.models.competitions import Competition
+from results.models.competitions import Competition, CompetitionLevel, CompetitionType
 from results.models.events import Event, EventContact
 from results.models.organizations import Organization
+from results.models.sports import Sport
 from results.serializers.athletes import AthleteLimitedSerializer
 from results.serializers.organizations import OrganizationSerializer
 from results.utils.custom_validation import CustomValidation
 
 
-class CompetitionInfoSerializer(serializers.ModelSerializer):
+class CompetitionInfoSerializer(serializers.ModelSerializer[Competition]):
     """
     Serializer for competition info in events
     """
 
-    type = serializers.SlugRelatedField(read_only=True, slug_field="name")
-    level = serializers.SlugRelatedField(read_only=True, slug_field="name")
-    sport = serializers.PrimaryKeyRelatedField(read_only=True, source="type.sport")
+    type = serializers.SlugRelatedField[CompetitionType](read_only=True, slug_field="name")
+    level = serializers.SlugRelatedField[CompetitionLevel](read_only=True, slug_field="name")
+    sport = serializers.PrimaryKeyRelatedField[Sport](read_only=True, source="type.sport")
 
     class Meta:
         model = Competition
         fields = ("id", "date_start", "date_end", "type", "sport", "level", "approved", "public")
 
 
-class EventSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
     """
     Serializer for events
     """
@@ -163,7 +164,7 @@ class EventLimitedSerializer(EventSerializer):
         fields = ("id", "name", "description", "date_start", "date_end")
 
 
-class EventContactSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class EventContactSerializer(serializers.ModelSerializer[EventContact], EagerLoadingMixin):
     """
     Serializer for event contacts
     """

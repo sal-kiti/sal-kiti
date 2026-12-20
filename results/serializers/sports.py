@@ -4,7 +4,7 @@ from rest_framework import serializers
 from results.models.sports import Sport
 
 
-class SportSerializer(serializers.ModelSerializer):
+class SportSerializer(serializers.ModelSerializer[Sport]):
     """
     Serializer for sports
     """

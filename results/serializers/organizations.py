@@ -5,7 +5,7 @@ from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.organizations import Area, Organization
 
 
-class AreaSerializer(serializers.ModelSerializer):
+class AreaSerializer(serializers.ModelSerializer[Area]):
     """
     Serializer for organizational area
     """
@@ -17,7 +17,7 @@ class AreaSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "abbreviation", "manager", "permissions")
 
 
-class OrganizationSerializer(serializers.ModelSerializer, EagerLoadingMixin):
+class OrganizationSerializer(serializers.ModelSerializer[Organization], EagerLoadingMixin):
     """
     Serializer for organizations
     """
