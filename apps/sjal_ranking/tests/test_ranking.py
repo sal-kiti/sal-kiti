@@ -9,7 +9,6 @@ from django.urls import reverse
 from rest_framework import status
 
 from apps.sjal_ranking.services import rank_entries
-from results.middleware import current_user
 from results.models.athletes import Athlete
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.categories import CategoryFactory
@@ -23,9 +22,6 @@ from results.tests.factories.results import ResultFactory
 
 class RankingTestCase(TestCase):
     def setUp(self):
-        # The change log reads the user of the previous request from a thread local; don't leak it between tests.
-        current_user._local.user = None
-        self.addCleanup(setattr, current_user._local, "user", None)
         cache.clear()
         User.objects.create(id=1, username="log")
         self.types = {

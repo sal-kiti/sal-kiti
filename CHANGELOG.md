@@ -14,6 +14,8 @@
 - Fixed team record checks: a team result was only checked against the first matching record level.
 - Fixed saving a personal result without an athlete (possible in the admin) failing in the record check.
 - Fixed new competition notifications never being sent to sport managers.
+- Fixed the change log recording the previous request's user (or the default log user) instead of the user who
+  made the change.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 - Added type checking with mypy to CI (development only).
 
