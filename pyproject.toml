@@ -103,14 +103,19 @@ module = [
     "apps.divari.utils",
     "apps.sjal_ranking.services",
     "results.admin",
+    "results.apps",
     "results.connectors.*",
+    "results.extensions",
     "results.management.*",
     "results.middleware.*",
     "results.mixins.*",
     "results.models.*",
+    "results.routers",
     "results.serializers.*",
+    "results.signals",
     "results.utils.*",
     "results.views.*",
+    "sal_kiti.*",
 ]
 disallow_any_generics = true
 disallow_subclassing_any = true
