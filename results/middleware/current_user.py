@@ -7,7 +7,7 @@ def get_current_user():
     return getattr(_local, "user", None)
 
 
-class CurrentUserMiddleware(object):
+class CurrentUserMiddleware:
     """Middleware for getting a request user value.
 
     Used in writing change log.

@@ -36,7 +36,7 @@ class Event(LogChangesMixing, models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     def __str__(self):
-        return "%s %s" % (self.date_start, self.name)
+        return f"{self.date_start} {self.name}"
 
     class Meta:
         ordering = ["-date_start", "name"]
@@ -104,7 +104,7 @@ class EventContact(LogChangesMixing, models.Model):
     phone = models.CharField(max_length=17, validators=[phone_regex], blank=True, verbose_name=_("Phone number"))
 
     def __str__(self):
-        return "%s: %s %s" % (self.type, self.first_name, self.last_name)
+        return f"{self.type}: {self.first_name} {self.last_name}"
 
     @staticmethod
     def has_read_permission(request):

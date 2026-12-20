@@ -91,17 +91,17 @@ class Command(BaseCommand):
         for result in Result.objects.filter(updated_at__lt=date_limit, approved=False, public=True):
             if _check_requirements(result):
                 result.approved = True
-                self.output("Result approved: %s" % result)
+                self.output(f"Result approved: {result}")
                 if not self.list_only:
                     result.save()
             else:
-                self.output("Requirements not met: %s" % result)
+                self.output(f"Requirements not met: {result}")
 
     def approve_records(self, date_limit):
         """Approve records which have not been modified during date limits"""
         for record in Record.objects.filter(updated_at__lt=date_limit, approved=False):
             record.approved = True
-            self.output("Record approved: %s" % record)
+            self.output(f"Record approved: {record}")
             if not self.list_only:
                 record.save()
 
@@ -117,7 +117,7 @@ class Command(BaseCommand):
                 == 0
             ):
                 competition.locked = True
-                self.output("Competition locked: %s" % competition)
+                self.output(f"Competition locked: {competition}")
                 if not self.list_only:
                     competition.save()
 
@@ -126,7 +126,7 @@ class Command(BaseCommand):
         for event in Event.objects.filter(date_end__lte=date_limit, updated_at__lt=date_limit, locked=False):
             if Competition.objects.filter(event=event, updated_at__lt=date_limit).exclude(locked=True).count() == 0:
                 event.locked = True
-                self.output("Event locked: %s" % event)
+                self.output(f"Event locked: {event}")
                 if not self.list_only:
                     event.save()
 

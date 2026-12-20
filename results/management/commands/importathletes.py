@@ -37,37 +37,28 @@ class Command(BaseCommand):
             organization=organization,
         )
         if self.verbosity > 0:
-            print("Created athlete: %s, %s %s" % (athlete.sport_id, athlete.first_name, athlete.last_name))
+            print(f"Created athlete: {athlete.sport_id}, {athlete.first_name} {athlete.last_name}")
         self.athletes.add(row[0])
 
     def _update_athlete(self, row, athlete, date_of_birth, organization):
         if athlete.first_name != row[2]:
             athlete.first_name = row[2]
             if self.verbosity > 1:
-                print(
-                    "Update first name for athlete: %s, %s %s"
-                    % (athlete.sport_id, athlete.first_name, athlete.last_name)
-                )
+                print(f"Update first name for athlete: {athlete.sport_id}, {athlete.first_name} {athlete.last_name}")
         if athlete.last_name != row[1]:
             athlete.last_name = row[1]
             if self.verbosity > 1:
-                print(
-                    "Update last name for athlete: %s, %s %s"
-                    % (athlete.sport_id, athlete.first_name, athlete.last_name)
-                )
+                print(f"Update last name for athlete: {athlete.sport_id}, {athlete.first_name} {athlete.last_name}")
         if athlete.date_of_birth != date_of_birth:
             athlete.date_of_birth = date_of_birth
             if self.verbosity > 1:
                 print(
-                    "Update date of birth for athlete: %s, %s %s"
-                    % (athlete.sport_id, athlete.first_name, athlete.last_name)
+                    f"Update date of birth for athlete: {athlete.sport_id}, {athlete.first_name} {athlete.last_name}"
                 )
         if athlete.gender != row[4]:
             athlete.gender = row[4]
             if self.verbosity > 1:
-                print(
-                    "Update gender for athlete: %s, %s %s" % (athlete.sport_id, athlete.first_name, athlete.last_name)
-                )
+                print(f"Update gender for athlete: {athlete.sport_id}, {athlete.first_name} {athlete.last_name}")
         athlete.date_of_birth = date_of_birth
         athlete.gender = row[4]
         if row[0] not in self.athletes:
@@ -76,16 +67,16 @@ class Command(BaseCommand):
                 athlete.organization = organization
                 if self.verbosity > 1:
                     print(
-                        "Update organization for athlete: %s, %s %s"
-                        % (athlete.sport_id, athlete.first_name, athlete.last_name)
+                        "Update organization for athlete: "
+                        f"{athlete.sport_id}, {athlete.first_name} {athlete.last_name}"
                     )
         else:
             if organization != athlete.organization and organization not in athlete.additional_organizations.all():
                 athlete.additional_organizations.add(organization)
                 if self.verbosity > 1:
                     print(
-                        "Added additional organization for athlete: %s, %s %s"
-                        % (athlete.sport_id, athlete.first_name, athlete.last_name)
+                        "Added additional organization for athlete: "
+                        f"{athlete.sport_id}, {athlete.first_name} {athlete.last_name}"
                     )
         athlete.save()
 
@@ -105,7 +96,7 @@ class Command(BaseCommand):
             self._update_athlete(row, athlete, date_of_birth, organization)
         else:
             if self.verbosity > 0:
-                print("Could not parse organization %s" % row[5])
+                print(f"Could not parse organization {row[5]}")
 
     def handle(self, *args, **options):
         input_file = options["input"]

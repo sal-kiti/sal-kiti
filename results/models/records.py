@@ -32,7 +32,7 @@ class RecordLevel(LogChangesMixing, models.Model):
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
     def __str__(self):
-        return "%s %s" % (self.abbreviation, self.name)
+        return f"{self.abbreviation} {self.name}"
 
     class Meta:
         ordering = ["order", "name"]
@@ -91,7 +91,7 @@ class Record(LogChangesMixing, models.Model):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     def __str__(self):
-        return "%s : %s : %s" % (self.level, self.type, self.category)
+        return f"{self.level} : {self.type} : {self.category}"
 
     def save(self, *args, **kwargs):
         """

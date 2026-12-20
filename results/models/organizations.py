@@ -82,7 +82,7 @@ class Organization(LogChangesMixing, models.Model):
     objects = OrganizationManager()
 
     def __str__(self):
-        return "%s - %s" % (self.abbreviation, self.name)
+        return f"{self.abbreviation} - {self.name}"
 
     class Meta:
         ordering = ["name"]

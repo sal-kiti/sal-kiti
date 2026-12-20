@@ -17,7 +17,7 @@ class Division(LogChangesMixing, models.Model):
     order = models.SmallIntegerField(default=0, verbose_name=_("Order"))
 
     def __str__(self):
-        return "%s - %s" % (self.abbreviation, self.name)
+        return f"{self.abbreviation} - {self.name}"
 
     class Meta:
         ordering = ["sport", "order", "name"]
@@ -79,7 +79,7 @@ class Category(LogChangesMixing, models.Model):
     historical = models.BooleanField(default=False, verbose_name=_("Historical"))
 
     def __str__(self):
-        return "%s: %s - %s" % (self.sport, self.abbreviation, self.name)
+        return f"{self.sport}: {self.abbreviation} - {self.name}"
 
     class Meta:
         ordering = ["sport", "order", "team", "name"]
@@ -133,7 +133,7 @@ class CategoryForCompetitionType(LogChangesMixing, models.Model):
     )
 
     def __str__(self):
-        return "%s %s" % (self.type, self.category)
+        return f"{self.type} {self.category}"
 
     class Meta:
         ordering = ["type", "category"]

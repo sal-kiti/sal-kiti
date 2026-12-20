@@ -23,4 +23,4 @@ class Command(BaseCommand):
             suomisport.update_judge_merits(print_to_stdout=True)
         except Exception as e:
             stderr.write("Cloud not get merit groups. Most likely API credentials are incorrect.\n")
-            stderr.write("Error: %s\n" % e)
+            stderr.write(f"Error: {e}\n")

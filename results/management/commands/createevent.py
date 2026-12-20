@@ -225,7 +225,7 @@ def _create_athletes(number, verbosity=1):
         )
         gender = "M" if gender == "W" else "W"
         if verbosity > 1:
-            print("%s: %s" % (x, athlete))
+            print(f"{x}: {athlete}")
 
 
 def _get_category(athlete, competition):
@@ -266,7 +266,7 @@ def _create_competition(event, competition_type, verbosity=1):
         layout=competition_type.layout,
     )
     if verbosity:
-        print("Creating competition: %s" % competition)
+        print(f"Creating competition: {competition}")
     return competition
 
 
@@ -348,7 +348,7 @@ def _create_results(competition, index, number, verbosity=1):
         result.result = result_sum
         result.save()
         if verbosity > 1:
-            print("Result %d: %s" % (i, result))
+            print(f"Result {i}: {result}")
 
 
 def _create_finals_partial_results(position, category_result, layouts, partial_result_types, competition_type):
@@ -375,8 +375,8 @@ def _create_finals_partial_results(position, category_result, layouts, partial_r
                 result = (
                     decimal.Decimal(
                         random.randint(
-                            (max_result * 10) - round((max_result / 5 * position)),
-                            (max_result * 10) - round((max_result / 10 * position)),
+                            (max_result * 10) - round(max_result / 5 * position),
+                            (max_result * 10) - round(max_result / 10 * position),
                         )
                     )
                     / 10

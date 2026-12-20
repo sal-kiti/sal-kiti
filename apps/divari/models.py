@@ -34,7 +34,7 @@ class Competition(models.Model):
     date = models.DateField(_("Date"))
 
     def __str__(self):
-        return "%s, %s" % (self.organization, self.date)
+        return f"{self.organization}, {self.date}"
 
     class Meta:
         verbose_name = _("Competition")
@@ -82,7 +82,7 @@ class Season(models.Model):
     start_level_junbarebow = models.SmallIntegerField(_("Junior Barebow start level"), default=1)
 
     def __str__(self):
-        return "%s, %s - %s" % (self.name, self.date_start, self.date_end)
+        return f"{self.name}, {self.date_start} - {self.date_end}"
 
     class Meta:
         verbose_name = _("Season")
@@ -124,7 +124,7 @@ class Team(models.Model):
     season = models.ForeignKey(Season, on_delete=models.CASCADE)
 
     def __str__(self):
-        return "%s: %s %s %s" % (self.season, self.organization, self.bow_type, self.number)
+        return f"{self.season}: {self.organization} {self.bow_type} {self.number}"
 
     class Meta:
         verbose_name = _("Team")
@@ -164,7 +164,7 @@ class TeamResult(models.Model):
     result = models.SmallIntegerField(_("Result"))
 
     def __str__(self):
-        return "%s, %s" % (self.competition, self.team)
+        return f"{self.competition}, {self.team}"
 
     class Meta:
         verbose_name = _("Team result")
@@ -178,7 +178,7 @@ class SeasonResult(models.Model):
     result = models.SmallIntegerField(_("result"))
 
     def __str__(self):
-        return "%s" % (self.team)
+        return f"{self.team}"
 
     class Meta:
         verbose_name = _("Season result")
@@ -222,7 +222,7 @@ class Result(models.Model):
     result = models.SmallIntegerField(_("result"))
 
     def __str__(self):
-        return "%s, %s" % (self.competition, self.athlete)
+        return f"{self.competition}, {self.athlete}"
 
     class Meta:
         verbose_name = _("Result")

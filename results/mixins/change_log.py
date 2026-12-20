@@ -6,7 +6,7 @@ from django.forms.models import model_to_dict
 from results.middleware.current_user import get_current_user
 
 
-class LogChangesMixing(object):
+class LogChangesMixing:
     """Logging mixing which writes changes to Django's admin log.
 
     Logs add, delete and modified fields for all models using a mixin
@@ -14,7 +14,7 @@ class LogChangesMixing(object):
     """
 
     def __init__(self, *args, **kwargs):
-        super(LogChangesMixing, self).__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
         fields = [field.name for field in self._meta.fields]
         initial = {}
         for key in self.__dict__:
@@ -59,7 +59,7 @@ class LogChangesMixing(object):
         object_id = self.pk
         user = get_current_user()
         user_id = user.id if user and user.id else settings.DEFAULT_LOG_USER_ID
-        super(LogChangesMixing, self).delete(*args, **kwargs)
+        super().delete(*args, **kwargs)
         LogEntry.objects.log_action(
             user_id=user_id,
             content_type_id=ContentType.objects.get_for_model(self).pk,
@@ -108,7 +108,7 @@ class LogChangesMixing(object):
         action_flag = CHANGE if self.pk else ADDITION
         user = get_current_user()
         user_id = user.id if user and user.id else settings.DEFAULT_LOG_USER_ID
-        super(LogChangesMixing, self).save(*args, **kwargs)
+        super().save(*args, **kwargs)
         change_message = []
         if action_flag == ADDITION:
             change_message.append({"added": {}})
