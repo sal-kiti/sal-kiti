@@ -1,6 +1,9 @@
+"""Import athletes, licences and merits from the Suomisport API."""
+
 import datetime
 import logging
 from sys import stdout
+from typing import Any, NotRequired, TypedDict
 
 from dateutil.parser import isoparse
 from django.conf import settings
@@ -15,40 +18,108 @@ from results.models.sports import Sport
 logger = logging.getLogger(__name__)
 
 
+# The Suomisport API payloads, as far as this connector reads them. Ids are integers.
+
+
+class SuomisportSport(TypedDict):
+    id: int
+    name: str
+
+
+class LicenceType(TypedDict):
+    id: int
+    type: NotRequired[str]
+    usageStartTime: str
+    usageEndTime: str
+    licencePeriodId: int
+
+
+class LicenceUser(TypedDict):
+    sportId: int
+    nickname: NotRequired[str]
+    firstName: str
+    lastName: str
+    gender: str
+    birthDate: str
+
+
+class Licence(TypedDict):
+    id: int
+    name: str
+    licenceOrganizationSportId: int
+    usagePeriodStart: str
+    usagePeriodEnd: str
+    modificationTime: str
+    user: LicenceUser
+
+
+class SuomisportOrganization(TypedDict):
+    sportId: int
+    name: str
+    shortName: NotRequired[str | None]
+
+
+class MeritGroup(TypedDict):
+    id: int
+    name: str
+    isSportBound: NotRequired[bool]
+    sportId: NotRequired[int]
+
+
+class Merit(TypedDict):
+    id: int
+
+
+class GrantedMeritInfo(TypedDict):
+    id: int
+    meritName: str
+    grantingDate: str
+    validUntilDate: str
+
+
+class GrantedMerit(TypedDict):
+    id: int
+    grantedMerit: GrantedMeritInfo
+    nickname: NotRequired[str]
+    firstName: str
+    lastName: str
+
+
+class UserInfo(TypedDict):
+    sportId: NotRequired[int]
+
+
 class Suomisport:
     """
     Connector for updating athlete and licence information from Suomisport
     API description: https://info.suomisport.fi/wp-content/uploads/2020/01/suomisport-API.html
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
+        """Connect to the API with the ``SUOMISPORT`` settings.
+
+        :raises KeyError: if a required setting is missing.
         """
-        Initialize connection and set setting values.
-        """
-        client_id = settings.SUOMISPORT.get("CLIENT_ID", None)
-        client_secret = settings.SUOMISPORT.get("CLIENT_SECRET", None)
-        self.token_url = settings.SUOMISPORT.get("TOKEN_URL", None)
-        self.base_url = settings.SUOMISPORT.get("BASE_URL", None)
-        self.organization_id = settings.SUOMISPORT.get("ORGANIZATION_ID", None)
-        self.licence_types = settings.SUOMISPORT.get("LICENCE_TYPES", None)
-        self.fetch_size = settings.SUOMISPORT.get("FETCH_SIZE", 1000)
+        client_id: str = settings.SUOMISPORT["CLIENT_ID"]
+        client_secret: str = settings.SUOMISPORT["CLIENT_SECRET"]
+        self.token_url: str = settings.SUOMISPORT["TOKEN_URL"]
+        self.base_url: str = settings.SUOMISPORT["BASE_URL"]
+        self.organization_id: str = settings.SUOMISPORT["ORGANIZATION_ID"]
+        self.licence_types: list[str] = settings.SUOMISPORT["LICENCE_TYPES"]
+        self.fetch_size: int = settings.SUOMISPORT.get("FETCH_SIZE", 1000)
         auth = HTTPBasicAuth(client_id, client_secret)
         client = BackendApplicationClient(client_id=client_id)
         self.oauth = OAuth2Session(client=client)
         self.token = self.oauth.fetch_token(token_url=self.token_url, auth=auth)
 
-    def _fetch_from_api(self, path, ts=None):
-        """
-        Fetch information from API. Creates multiple requests if all results do not fit in FETCH_SIZE parameter.
+    # Returns list[Any]: the JSON content, which each caller types with one of the TypedDicts above.
+    def _fetch_from_api(self, path: str, ts: datetime.datetime | None = None) -> list[Any]:
+        """Fetch a list from the API, in several requests if it doesn't fit in ``FETCH_SIZE``.
 
-        :param path: path to resource, i.e. 'licence/'
-        :param ts: fetch only results updates since ts
-        :type path: str
-        :type ts: datetime
-        :return: content list
-        :rtype: list
+        :param path: path to the resource, e.g. ``"licence/"``.
+        :param ts: fetch only items updated since this time.
         """
-        content = []
+        content: list[Any] = []
         page = 0
         while True:
             url = self.base_url + path + "?page=" + str(page) + "&size=" + str(self.fetch_size)
@@ -67,17 +138,10 @@ class Suomisport:
             page += 1
         return content
 
-    def get_licence_types(self, date=None):
-        """
-        Get licence types.
-
-        :param date: Include only licence types active during this date
-        :type date: date
-        :return: licence types
-        :rtype: list
-        """
+    def get_licence_types(self, date: datetime.date | None = None) -> list[LicenceType]:
+        """Return the licence types, only those in use on ``date`` if it is given."""
         url = "licence/" + self.organization_id
-        licence_types = self._fetch_from_api(url)
+        licence_types: list[LicenceType] = self._fetch_from_api(url)
         result = []
         for licence_type in licence_types:
             start = datetime.datetime.strptime(licence_type["usageStartTime"], "%Y-%m-%d").date()
@@ -86,94 +150,50 @@ class Suomisport:
                 result.append(licence_type)
         return result
 
-    def get_sports(self):
-        """
-        Get sports for organization.
-
-        :return: sports
-        :rtype: list
-        """
+    def get_sports(self) -> list[SuomisportSport]:
+        """Return the organization's sports."""
         url = "sport/" + self.organization_id
-        sports = self._fetch_from_api(url)
+        sports: list[SuomisportSport] = self._fetch_from_api(url)
         return sports
 
-    def get_merit_groups(self):
-        """
-        Get merit groups for organization.
-
-        :return: merit groups types
-        :rtype: list
-        """
+    def get_merit_groups(self) -> list[MeritGroup]:
+        """Return the organization's merit groups."""
         url = "merit-group/" + self.organization_id
-        merit_groups = self._fetch_from_api(url)
+        merit_groups: list[MeritGroup] = self._fetch_from_api(url)
         return merit_groups
 
-    def get_merits(self, merit_group_id):
-        """
-        Get merits of a merit group.
-
-        :param merit_group_id: merit group id
-        :type merit_group_id: int
-        :return: merits
-        :rtype: list
-        """
+    def get_merits(self, merit_group_id: int) -> list[Merit]:
+        """Return the merits of a merit group."""
         url = "merit/" + str(merit_group_id)
-        merits = self._fetch_from_api(url)
+        merits: list[Merit] = self._fetch_from_api(url)
         return merits
 
-    def get_granted_merits(self, merit_id):
-        """
-        Get merits granted to the users.
-
-        :param merit_id: merit id
-        :type merit_id: int
-        :return: merits
-        :rtype: list
-        """
+    def get_granted_merits(self, merit_id: int) -> list[GrantedMerit]:
+        """Return the users' grants of a merit."""
         url = "granted-merit/" + str(merit_id)
-        merits = self._fetch_from_api(url)
+        merits: list[GrantedMerit] = self._fetch_from_api(url)
         return merits
 
-    def get_user_info(self, user_id):
-        """
-        Get user information.
-
-        :param user_id: user id
-        :type user_id: int
-        :return: user information
-        :rtype: dict
-        """
+    def get_user_info(self, user_id: int) -> UserInfo:
+        """Return the user's information."""
         url = "user-info/" + str(user_id)
-        user = self.oauth.get(self.base_url + url).json()
+        user: UserInfo = self.oauth.get(self.base_url + url).json()
         return user
 
-    def get_licences(self, licence_period_id, licence_type_id, ts=None):
-        """
-        Get licences
+    def get_licences(
+        self, licence_period_id: int, licence_type_id: int, ts: datetime.datetime | None = None
+    ) -> list[Licence]:
+        """Return the licences of a licence type and period.
 
-        :param licence_period_id: licence period id
-        :param licence_type_id: licence type id
-        :param ts: fetch only results updates since ts
-        :type licence_period_id: int
-        :typelicence_type_id: int
-        :param ts: datetime
-        :return: licences
-        :rtype: list
+        :param ts: fetch only licences updated since this time.
         """
         url = "user-licence/" + self.organization_id + "/" + str(licence_period_id) + "/" + str(licence_type_id)
-        licences = self._fetch_from_api(url, ts)
+        licences: list[Licence] = self._fetch_from_api(url, ts)
         return licences
 
     @staticmethod
-    def _parse_gender(gender):
-        """
-        Parse Kiti gender from Suomisport gender
-
-        :param gender: Gender in Suomisport
-        :type gender: str
-        :return: gender in Kiti single character format
-        :rtype: str
-        """
+    def _parse_gender(gender: str) -> str:
+        """Return the Kiti gender code (``W``, ``M``, ``O`` or ``U``) for a Suomisport gender."""
         if gender == "Female":
             return "W"
         if gender == "Male":
@@ -184,20 +204,19 @@ class Suomisport:
             return "U"
 
     @staticmethod
-    def _capitalize_name(name):
+    def _capitalize_name(name: str) -> str:
+        """Capitalize each part of a hyphenated name."""
         parts = name.split("-")
         for index, part in enumerate(parts):
             parts[index] = part.strip().capitalize()
         return "-".join(parts)
 
-    def _update_athletes(self, licences, print_to_stdout=False, only_year=False):
-        """
-        Update athletes and licences based on Suomisport licence list
+    def _update_athletes(
+        self, licences: list[Licence], print_to_stdout: bool = False, only_year: bool = False
+    ) -> None:
+        """Create or update the athletes and their licences from Suomisport licences.
 
-        :param licences: Suomisport licence list
-        :param print_to_stdout: print messages to stdout
-        :type licences: list
-        :type print_to_stdout: bool
+        :param only_year: set the athlete's date of birth to 1 January of the birth year.
         """
         for licence in licences:
             try:
@@ -277,16 +296,13 @@ class Suomisport:
                 },
             )
 
-    def update_licences(self, update_only_latest=True, print_to_stdout=False, only_year=False):
-        """
-        Fetch licences and update athletes
+    def update_licences(
+        self, update_only_latest: bool = True, print_to_stdout: bool = False, only_year: bool = False
+    ) -> None:
+        """Fetch the licences and update the athletes.
 
-        :param update_only_latest: update only licences added since last modification time
-        :param print_to_stdout: print messages to stdout
-        :param only_year: set athlete's birth date to YYYY-01-01
-        :type update_only_latest: bool
-        :type print_to_stdout: bool
-        :type only_year: bool
+        :param update_only_latest: fetch only licences changed since the latest stored modification time.
+        :param only_year: set the athlete's date of birth to 1 January of the birth year.
         """
         if update_only_latest:
             try:
@@ -311,15 +327,13 @@ class Suomisport:
                 if print_to_stdout:
                     stdout.write(f"WARNING: Licence type does not include type attribute: {licence_type}\n")
 
-    def get_organizations(self, print_to_stdout=False):
-        """
-        Fetch licences and update athletes
+    def get_organizations(self, print_to_stdout: bool = False) -> None:
+        """Fetch the organizations and report which ones match a Kiti organization.
 
-        :param print_to_stdout: print messages to stdout
-        :type print_to_stdout: bool
+        :param print_to_stdout: print a ``FOUND`` or ``NOT FOUND`` line for each organization.
         """
         url = "organization/" + self.organization_id + "/list"
-        organizations = self._fetch_from_api(url)
+        organizations: list[SuomisportOrganization] = self._fetch_from_api(url)
         for item in organizations:
             sport_id = item["sportId"]
             name = item["name"]
@@ -338,7 +352,10 @@ class Suomisport:
                 else:
                     stdout.write(f"NOT FOUND;{sport_id};{name};{abbreviation}\n")
 
-    def update_merit_user(self, sport_id, granted_merit, sport=None, print_to_stdout=True):
+    def update_merit_user(
+        self, sport_id: int, granted_merit: GrantedMerit, sport: Sport | None = None, print_to_stdout: bool = True
+    ) -> None:
+        """Store a granted merit for the athlete, creating the athlete if needed. Skip expired merits."""
         merit_info = granted_merit.get("grantedMerit")
         merit_name = merit_info.get("meritName")
         merit_id = merit_info.get("id")
@@ -371,19 +388,22 @@ class Suomisport:
             },
         )
 
-    def update_merit(self, merit, sport=None, print_to_stdout=False):
+    def update_merit(self, merit: Merit, sport: Sport | None = None, print_to_stdout: bool = False) -> None:
+        """Store the merit for every user it has been granted to."""
         granted_merits = self.get_granted_merits(merit.get("id"))
         for granted_merit in granted_merits:
             user = self.get_user_info(granted_merit.get("id"))
-            if user.get("sportId"):
+            sport_id = user.get("sportId")
+            if sport_id:
                 self.update_merit_user(
-                    sport_id=user.get("sportId"),
+                    sport_id=sport_id,
                     granted_merit=granted_merit,
                     sport=sport,
                     print_to_stdout=print_to_stdout,
                 )
 
-    def update_judge_merits(self, print_to_stdout=False):
+    def update_judge_merits(self, print_to_stdout: bool = False) -> None:
+        """Update the merits in the merit groups named in ``SUOMISPORT_JUDGE_MERITS``."""
         merit_groups = self.get_merit_groups()
         judge_merit_names = settings.SUOMISPORT_JUDGE_MERITS
         for group in merit_groups:

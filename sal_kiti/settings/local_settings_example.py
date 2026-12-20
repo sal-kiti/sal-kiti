@@ -6,6 +6,7 @@ https://docs.djangoproject.com/en/2.2/ref/settings/
 """
 
 import sys
+from typing import Any
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = "change_me"
@@ -109,7 +110,7 @@ STATIC_ROOT = "/path/to/static/"
 
 LOCALE_PATHS = ["/path/to/sal-sal_kiti/locale", "/path/to/sal-sal_kiti/results/locale"]
 
-SUOMISPORT = {
+SUOMISPORT: dict[str, Any] = {
     "BASE_URL": "https://www.suomisport.fi/api/public/v2/",
     "CLIENT_ID": "",
     "CLIENT_SECRET": "",
