@@ -31,7 +31,6 @@ class Command(BaseCommand):
     """Approve results and records, and lock events and competitions, that haven't changed for a while."""
 
     list_only = False
-    check_requirements = False
     verbosity = 0
 
     def add_arguments(self, parser: CommandParser) -> None:
@@ -42,7 +41,7 @@ class Command(BaseCommand):
             "--result",
             action="store_true",
             dest="approve_results",
-            help="Approve results which have not been modified during date limit",
+            help="Approve results which meet the competition requirements and have not changed during date limit",
         )
         parser.add_argument(
             "--record",
@@ -61,12 +60,6 @@ class Command(BaseCommand):
             action="store_true",
             dest="lock_competitions",
             help="Lock past competitions which have not been modified during date limit",
-        )
-        parser.add_argument(
-            "-r",
-            action="store_true",
-            dest="check_requirements",
-            help="Check competition type and level requirements for result approval",
         )
         parser.add_argument("-l", action="store_true", dest="list_only", help="List only, do not approve")
 

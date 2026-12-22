@@ -4,7 +4,7 @@ from io import StringIO
 from pathlib import Path
 
 from django.contrib.auth.models import User
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import TestCase
 
 from results.models.athletes import Athlete
@@ -25,6 +25,10 @@ class CreateEvent(TestCase):
 
 
 class Approve(TestCase):
+    def test_approve_rejects_removed_requirements_option(self) -> None:
+        with self.assertRaises(CommandError):
+            call_command("approve", "-r", result=True, verbosity=0)
+
     def test_approve_no_objects_within_date_limit(self) -> None:
         self.user = User.objects.create(username="logger")
         ResultFactory.create(approved=False, competition__locked=False, competition__event__locked=False)
