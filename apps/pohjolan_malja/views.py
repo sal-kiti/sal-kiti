@@ -64,6 +64,9 @@ def pohjolan_malja(request: Request, year: int) -> JsonResponse:
     competition = None
     category = None
     for result in results:
+        position = result.position
+        if position is None:  # Never true (the queryset filters on position), but the field is nullable.
+            continue
         if competition != result.competition or category != result.category:
             max_position = 8
             competition = result.competition
@@ -73,12 +76,12 @@ def pohjolan_malja(request: Request, year: int) -> JsonResponse:
             if not Result.objects.filter(
                 competition=result.competition,
                 category=result.category,
-                position=result.position,
+                position=position,
                 organization__external=False,
             ).exists():
                 max_position += 1
-        elif result.position <= max_position:
-            points = max_position - result.position + 1
+        elif position <= max_position:
+            points = max_position - position + 1
             organization = result.organization
             if organization not in data_dict:
                 data_dict[organization] = points
