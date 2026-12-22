@@ -6,6 +6,7 @@ from rest_framework.exceptions import PermissionDenied
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.categories import Category
 from results.models.records import Record, RecordLevel
+from results.utils.permissions import is_sport_manager
 
 
 class RecordSerializer(serializers.ModelSerializer[Record]):
@@ -46,7 +47,7 @@ class RecordSerializer(serializers.ModelSerializer[Record]):
                 self.instance.level.area
                 and self.instance.level.area.manager
                 and self.instance.level.area.manager in user.groups.all()
-                or self.instance.type.sport.is_manager(user)
+                or is_sport_manager(self.instance.type.sport, user)
             )
         ):
             raise PermissionDenied(_("No permission to alter or create a record."))

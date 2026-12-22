@@ -7,6 +7,7 @@ from results.mixins.change_log import LogChangesMixing
 from results.models.events import Event
 from results.models.organizations import Organization
 from results.models.sports import Sport
+from results.utils.permissions import is_area_manager, is_organization_manager, is_sport_manager
 
 
 class CompetitionLayout(LogChangesMixing, models.Model):
@@ -282,36 +283,30 @@ class Competition(LogChangesMixing, models.Model):
     @authenticated_users
     @allow_staff_or_superuser
     def has_object_write_permission(self, request: Request) -> bool:
-        if (
-            self.organization
-            and self.organization.is_area_manager(request.user)
-            and (not self.event or self.event.organization.is_area_manager(request.user))
+        # The user must also manage the event's organization, so only staff and sport managers can change a
+        # competition in an event without an organization.
+        if is_area_manager(self.organization, request.user) and (
+            not self.event or is_area_manager(self.event.organization, request.user)
         ):
             return True
         if (
-            self.organization
-            and self.organization.is_manager(request.user)
-            and (not self.event or self.event.organization.is_manager(request.user))
+            is_organization_manager(self.organization, request.user)
+            and (not self.event or is_organization_manager(self.event.organization, request.user))
             and not self.locked
             and (not self.event or not self.event.locked)
         ):
             return True
-        if self.type.sport.is_manager(request.user):
-            return True
-        return False
+        return is_sport_manager(self.type.sport, request.user)
 
     @authenticated_users
     @allow_staff_or_superuser
     def has_object_update_permission(self, request: Request) -> bool:
-        if self.organization and self.organization.is_area_manager(request.user):
+        if is_area_manager(self.organization, request.user):
             return True
         if (
-            self.organization
-            and self.organization.is_manager(request.user)
+            is_organization_manager(self.organization, request.user)
             and not self.locked
             and (not self.event or not self.event.locked)
         ):
             return True
-        if self.type.sport.is_manager(request.user):
-            return True
-        return False
+        return is_sport_manager(self.type.sport, request.user)

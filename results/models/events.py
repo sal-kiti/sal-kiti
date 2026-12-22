@@ -7,6 +7,7 @@ from rest_framework.request import Request
 from results.mixins.change_log import LogChangesMixing
 from results.models.athletes import Athlete
 from results.models.organizations import Organization
+from results.utils.permissions import is_area_manager, is_organization_manager, is_sport_manager
 
 
 class Event(LogChangesMixing, models.Model):
@@ -59,16 +60,12 @@ class Event(LogChangesMixing, models.Model):
     @authenticated_users
     @allow_staff_or_superuser
     def has_object_write_permission(self, request: Request) -> bool:
-        if (
-            self.organization
-            and self.organization.is_area_manager(request.user)
-            or self.organization
-            and self.organization.is_manager(request.user)
-            and not self.locked
+        if is_area_manager(self.organization, request.user) or (
+            is_organization_manager(self.organization, request.user) and not self.locked
         ):
             return True
         for competition in self.competitions.all():
-            if competition.type.sport.is_manager(request.user):
+            if is_sport_manager(competition.type.sport, request.user):
                 return True
         return False
 

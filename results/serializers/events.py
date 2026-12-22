@@ -12,6 +12,12 @@ from results.models.sports import Sport
 from results.serializers.athletes import AthleteLimitedSerializer
 from results.serializers.organizations import OrganizationSerializer
 from results.utils.custom_validation import CustomValidation
+from results.utils.permissions import (
+    is_area_manager,
+    is_organization_manager,
+    is_organization_member,
+    is_sport_manager,
+)
 
 
 class CompetitionInfoSerializer(serializers.ModelSerializer[Competition]):
@@ -78,14 +84,12 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
             "has_results",
         )
 
-    def is_sport_manager(self, user, event):
+    @staticmethod
+    def _is_event_sport_manager(user, event):
         """
         Check if the user is a sport manager for any of the competition sports in the event.
         """
-        for competition in event.competitions.all():
-            if competition.type.sport.is_manager(user):
-                return True
-        return False
+        return any(is_sport_manager(competition.type.sport, user) for competition in event.competitions.all())
 
     def to_representation(self, instance):
         """
@@ -96,9 +100,9 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
         if not user.is_authenticated or (
             not user.is_superuser
             and not user.is_staff
-            and not instance.organization.is_manager(user)
-            and not instance.organization.is_area_manager(user)
-            and not self.is_sport_manager(user, instance)
+            and not is_organization_manager(instance.organization, user)
+            and not is_area_manager(instance.organization, user)
+            and not self._is_event_sport_manager(user, instance)
         ):
             for field in ["locked", "optional_dates", "notes", "safety_plan", "international", "toc_agreement"]:
                 data.pop(field, None)
@@ -126,17 +130,17 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
             user.is_superuser
             or user.is_staff
             or (
-                (not self.instance or self.instance.organization.is_area_manager(user))
-                and ("organization" not in data or data["organization"].is_area_manager(user))
+                (not self.instance or is_area_manager(self.instance.organization, user))
+                and ("organization" not in data or is_area_manager(data["organization"], user))
             )
         ):
             return data
         if self.instance:
             for competition in self.instance.competitions.all():
-                if competition.type.sport.is_manager(user):
+                if is_sport_manager(competition.type.sport, user):
                     return data
-        if not (self.instance and self.instance.organization.group in user.groups.all()) and (
-            "organization" not in data or data["organization"].group not in user.groups.all()
+        if not (self.instance and is_organization_member(self.instance.organization, user)) and (
+            "organization" not in data or not is_organization_member(data["organization"], user)
         ):
             raise PermissionDenied(_("No permission to alter or create an event."))
         if (self.instance and self.instance.locked) or ("locked" in data and data["locked"]):

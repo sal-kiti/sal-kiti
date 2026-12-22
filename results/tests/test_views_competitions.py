@@ -760,6 +760,28 @@ class CompetitionTestCase(ResultsTestCase[Competition]):
         response = self._test_update(user=self.organization_user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_competition_update_without_sport_with_normal_user(self) -> None:
+        self.object.type.sport = None
+        self.object.type.save()
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_competition_delete_in_event_without_organization_with_organizational_user(self) -> None:
+        self.object.locked = False
+        self.object.save()
+        event = require(self.object.event)
+        event.organization = None
+        event.save()
+        response = self._test_delete(user=self.organization_user, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_competition_patch_without_event_with_organizational_user(self) -> None:
+        self.object.locked = False
+        self.object.event = None
+        self.object.save()
+        response = self._test_patch(user=self.organization_user, data=self.updatedata)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
     def test_competition_patch_future_time_with_staffuser(self) -> None:
         response = self._test_patch(
             user=self.staff_user,

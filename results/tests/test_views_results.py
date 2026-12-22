@@ -204,6 +204,24 @@ class ResultTestCase(ResultsTestCase[Result]):
         response = self._test_update(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
+    def test_result_update_without_sport_with_normal_user(self) -> None:
+        self.object.competition.type.sport = None
+        self.object.competition.type.save()
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_result_update_competition_without_organization_with_normal_user(self) -> None:
+        self.object.competition.organization = None
+        self.object.competition.save()
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_result_create_in_competition_without_organization_with_organization_user(self) -> None:
+        self.object.competition.organization = None
+        self.object.competition.save()
+        response = self._test_create(user=self.organization_user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
     def test_result_create_without_user(self) -> None:
         response = self._test_create(user=None, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
@@ -761,6 +779,12 @@ class PartialResultTestCase(ResultsTestCase[ResultPartial]):
 
     def test_partial_result_update_approved_non_area_result_with_area_user(self) -> None:
         self._make_area_manager(area_competition=False)
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_partial_result_update_without_sport_with_normal_user(self) -> None:
+        self.object.result.competition.type.sport = None
+        self.object.result.competition.type.save()
         response = self._test_update(user=self.user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 

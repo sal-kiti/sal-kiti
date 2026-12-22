@@ -78,6 +78,13 @@ class EventTestCase(ResultsTestCase[Event]):
         for key in self.data:
             self.assertEqual(response.data[key], self.data[key])
 
+    def test_event_access_object_without_organization_with_normal_user(self) -> None:
+        self.object.organization = None
+        self.object.save()
+        response = self._test_access(user=self.user)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertNotIn("notes", response.data)
+
     def test_event_access_not_public_without_user_no_limit(self) -> None:
         response = self._test_access_not_public(user=None, limit="none")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -198,6 +205,21 @@ class EventTestCase(ResultsTestCase[Event]):
         self.user.groups.add(require(require(competition.type.sport).manager))
         response = self._test_update(user=self.user, data=self.newdata)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_event_update_without_organization_with_sport_manager(self) -> None:
+        competition = CompetitionFactory.create(event=self.object)
+        self.object.organization = None
+        self.object.save()
+        self.user.groups.add(require(require(competition.type.sport).manager))
+        response = self._test_patch(user=self.user, data=self.updatedata)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_event_update_with_competition_without_sport_with_normal_user(self) -> None:
+        competition = CompetitionFactory.create(event=self.object)
+        competition.type.sport = None
+        competition.type.save()
+        response = self._test_update(user=self.user, data=self.newdata)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_event_update_with_normal_user(self) -> None:
         response = self._test_update(user=self.user, data=self.newdata)
