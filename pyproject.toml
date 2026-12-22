@@ -87,14 +87,6 @@ exclude = ["\\.venv/", "docs/", "/migrations/", "sal_kiti/settings/local_setting
 django_settings_module = "sal_kiti.settings.type_checking"
 
 [[tool.mypy.overrides]]
-# Baseline: modules with type errors under strict mode. Remove a module from this list when you fix it; never
-# add one.
-module = [
-    "results.views.results",
-]
-ignore_errors = true
-
-[[tool.mypy.overrides]]
 # Type the settings from local_settings_example.py, so mypy gives the same result with or without a private
 # local_settings.py (CI has none).
 module = ["sal_kiti.settings.local_settings"]
