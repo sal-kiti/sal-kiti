@@ -24,6 +24,8 @@
   competition has no organization, or a competition has no event. A missing sport or organization now gives nobody
   its manager rights, so only staff and sport managers can delete or patch a competition in an event without an
   organization.
+- Fixed a server error when a personal result without an athlete (possible in the admin) is changed through the API.
+  The API now asks for the athlete.
 - Fixed a server error when an area manager changes a partial result of an approved result.
 - Fixed a server error (500 instead of 400) when an event is patched with a JSON array body, or a divari season
   calculation gets a JSON array body or a missing or non-numeric season.

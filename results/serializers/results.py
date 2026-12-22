@@ -345,7 +345,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             team = False
             if "athlete" in data and data["athlete"]:
                 athletes = [data["athlete"]]
-            elif self.instance:
+            elif self.instance and self.instance.athlete:
                 athletes = [self.instance.athlete]
         if not athletes:
             raise serializers.ValidationError(_("Missing athletes."))
