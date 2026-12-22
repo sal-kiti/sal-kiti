@@ -15,6 +15,7 @@ from results.serializers.competitions import (
     CompetitionResultTypeLimitedSerializer,
 )
 from results.serializers.records import RecordLimitedSerializer
+from results.utils.permissions import is_area_manager, is_organization_manager, is_sport_manager
 from results.utils.requirements import get_missing_requirement
 
 
@@ -48,14 +49,14 @@ class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
         result_instance = self.instance.result if self.instance else None
         if (result_instance and result_instance.competition.locked) or result_data and result_data.competition.locked:
             return False
-        if result_instance and result_instance.competition.type.sport.is_manager(user):
+        if result_instance and is_sport_manager(result_instance.competition.type.sport, user):
             return True
         if (
             not result_instance
             or (
                 result_instance.approved
                 and (
-                    not result_instance.competition.organization.is_area_manager(user)
+                    not is_area_manager(result_instance.competition.organization, user)
                     or not result_instance.competition.level.area_competition
                 )
             )
@@ -64,14 +65,14 @@ class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
             or (
                 result_data.approved
                 and (
-                    not result_data.competition.organization.is_area_manager(user)
+                    not is_area_manager(result_data.competition.organization, user)
                     or not result_data.competition.level.area_competition
                 )
             )
         ):
             return False
-        if (not result_instance or not result_instance.competition.organization.is_manager(user)) and (
-            not result_data or not result_data.competition.organization.is_manager(user)
+        if (not result_instance or not is_organization_manager(result_instance.competition.organization, user)) and (
+            not result_data or not is_organization_manager(result_data.competition.organization, user)
         ):
             return False
         return True
@@ -459,7 +460,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         competition_instance = self.instance.competition if self.instance else None
         if (competition_data and competition_data.locked) or competition_instance and competition_instance.locked:
             return False
-        if self.instance and self.instance.competition.type.sport.is_manager(user):
+        if self.instance and is_sport_manager(self.instance.competition.type.sport, user):
             return True
         if (
             not competition_instance
@@ -467,7 +468,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                 not competition_instance.approved
                 and competition_instance.level.require_approval
                 and (
-                    not competition_instance.organization.is_area_manager(user)
+                    not is_area_manager(competition_instance.organization, user)
                     or not competition_instance.level.area_competition
                 )
             )
@@ -477,14 +478,14 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                 not competition_data.approved
                 and competition_data.level.require_approval
                 and (
-                    not competition_data.organization.is_area_manager(user)
+                    not is_area_manager(competition_data.organization, user)
                     or not competition_data.level.area_competition
                 )
             )
         ):
             return False
-        if (not competition_instance or not competition_instance.organization.is_manager(user)) and (
-            not competition_data or not competition_data.organization.is_manager(user)
+        if (not competition_instance or not is_organization_manager(competition_instance.organization, user)) and (
+            not competition_data or not is_organization_manager(competition_data.organization, user)
         ):
             return False
         return True
@@ -506,8 +507,8 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             and not (
                 user.is_superuser
                 or user.is_staff
-                or (competition.organization.is_area_manager(user) and competition.level.area_competition)
-                or competition.type.sport.is_manager(user)
+                or (is_area_manager(competition.organization, user) and competition.level.area_competition)
+                or is_sport_manager(competition.type.sport, user)
             )
         ):
             raise PermissionDenied(_("No permission to approve results."))
@@ -529,8 +530,8 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             and not (
                 user.is_superuser
                 or user.is_staff
-                or (competition.organization.is_area_manager(user) and competition.level.area_competition)
-                or competition.type.sport.is_manager(user)
+                or (is_area_manager(competition.organization, user) and competition.level.area_competition)
+                or is_sport_manager(competition.type.sport, user)
             )
         ):
             raise PermissionDenied(_("No permission to change approved results."))

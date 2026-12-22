@@ -10,6 +10,7 @@ from results.models.athletes import Athlete
 from results.models.categories import Category
 from results.models.competitions import Competition, CompetitionResultType
 from results.models.organizations import Organization
+from results.utils.permissions import is_area_manager, is_organization_member, is_sport_manager
 
 
 class Result(LogChangesMixing, models.Model):
@@ -89,13 +90,11 @@ class Result(LogChangesMixing, models.Model):
     @authenticated_users
     @allow_staff_or_superuser
     def has_object_update_permission(self, request: Request) -> bool:
-        if not self.competition.locked and (
-            self.competition.organization.is_area_manager(request.user)
-            or self.competition.type.sport.is_manager(request.user)
-            or (self.competition.organization.group in request.user.groups.all() and not self.approved)
-        ):
-            return True
-        return False
+        return not self.competition.locked and (
+            is_area_manager(self.competition.organization, request.user)
+            or is_sport_manager(self.competition.type.sport, request.user)
+            or (is_organization_member(self.competition.organization, request.user) and not self.approved)
+        )
 
     @authenticated_users
     def has_object_write_permission(self, request: Request) -> bool:
@@ -148,13 +147,12 @@ class ResultPartial(LogChangesMixing, models.Model):
     @authenticated_users
     @allow_staff_or_superuser
     def has_object_update_permission(self, request: Request) -> bool:
-        if not self.result.competition.locked and (
-            self.result.competition.organization.is_area_manager(request.user)
-            or self.result.competition.type.sport.is_manager(request.user)
-            or (self.result.competition.organization.group in request.user.groups.all() and not self.result.approved)
-        ):
-            return True
-        return False
+        competition = self.result.competition
+        return not competition.locked and (
+            is_area_manager(competition.organization, request.user)
+            or is_sport_manager(competition.type.sport, request.user)
+            or (is_organization_member(competition.organization, request.user) and not self.result.approved)
+        )
 
     @authenticated_users
     def has_object_write_permission(self, request: Request) -> bool:

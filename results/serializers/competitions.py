@@ -17,6 +17,7 @@ from results.models.organizations import Organization
 from results.serializers.events import EventLimitedSerializer
 from results.serializers.organizations import OrganizationSerializer
 from results.utils.custom_validation import CustomValidation
+from results.utils.permissions import is_area_manager, is_organization_member, is_sport_manager
 
 
 class CompetitionLevelSerializer(serializers.ModelSerializer[CompetitionLevel]):
@@ -187,30 +188,32 @@ class CompetitionSerializer(serializers.ModelSerializer[Competition], EagerLoadi
             user.is_superuser
             or user.is_staff
             or self.instance
-            and self.instance.type.sport.is_manager(user)
+            and is_sport_manager(self.instance.type.sport, user)
             or (
                 (
                     not self.instance
-                    or self.instance.organization.is_area_manager(user)
+                    or is_area_manager(self.instance.organization, user)
                     and self.instance.level.area_competition
                 )
                 and (
                     "organization" not in data
-                    or data["organization"].is_area_manager(user)
+                    or is_area_manager(data["organization"], user)
                     and data["level"].area_competition
                 )
             )
         ):
             return data
-        if not (self.instance and self.instance.organization.group in user.groups.all()) and (
-            "organization" not in data or data["organization"].group not in user.groups.all()
+        if not (self.instance and is_organization_member(self.instance.organization, user)) and (
+            "organization" not in data or not is_organization_member(data["organization"], user)
         ):
             raise PermissionDenied(_("No permission to alter or create an competition."))
+        # A competition without an event isn't locked by an event.
+        event = self.instance.event if self.instance else data.get("event")
         if (
             self.instance
-            and (self.instance.locked or self.instance.event.locked)
+            and self.instance.locked
+            or (event is not None and event.locked)
             or ("locked" in data and data["locked"])
-            or (not self.instance and data["event"].locked)
         ):
             raise PermissionDenied(_("No permission to alter or create a locked competition."))
         if settings.COMPETITION_PUBLISH_REQUIRES_STAFF and (

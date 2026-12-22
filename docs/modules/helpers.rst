@@ -73,3 +73,8 @@ Records
 ...................
 .. automodule:: results.utils.records
     :members:
+
+Permissions
+...................
+.. automodule:: results.utils.permissions
+    :members:
