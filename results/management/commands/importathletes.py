@@ -4,7 +4,7 @@ Import athletes from CSV
 usage: ./manage.py importathletes -i <file>
 
 <file> is a CSV file with following format:
-sport_id,first_name,last_name,date_of_birth[YYYY-MM-DD],gender[M/W/O/U],organization_id
+sport_id,last_name,first_name,date_of_birth[YYYY-MM-DD],gender[M/W/O/U],organization_id
 
 File may contain athlete multiple times, in different organizations
 """
@@ -23,7 +23,7 @@ class Command(BaseCommand):
     """Create and update athletes from a CSV file."""
 
     args = "None"
-    help = "Approve records"
+    help = "Import athletes from a CSV file"
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("-i", type=str, action="store", dest="input", help="Import file")
