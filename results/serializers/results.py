@@ -55,8 +55,8 @@ class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
             or (
                 result_instance.approved
                 and (
-                    not self.instance.competition.organization.is_area_manager(user)
-                    or not self.instance.competition.level.area_competition
+                    not result_instance.competition.organization.is_area_manager(user)
+                    or not result_instance.competition.level.area_competition
                 )
             )
         ) and (

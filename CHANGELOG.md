@@ -20,6 +20,7 @@
   made the change.
 - Fixed Pohjolan Malja statistics failing on a result without an organization. Such a result now counts like an
   external organization's result.
+- Fixed a server error when an area manager changes a partial result of an approved result.
 - Fixed a server error (500 instead of 400) when an event is patched with a JSON array body, or a divari season
   calculation gets a JSON array body or a missing or non-numeric season.
 - Removed the unused `-r` option of the `approve` management command. Competition requirements are always checked

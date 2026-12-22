@@ -746,6 +746,24 @@ class PartialResultTestCase(ResultsTestCase[ResultPartial]):
         response = self._test_update(user=self.organization_user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def _make_area_manager(self, area_competition: bool) -> None:
+        area_group = Group.objects.create(name="AreaGroup")
+        area = Area.objects.create(name="Area", abbreviation="A", manager=area_group)
+        require(self.object.result.competition.organization).areas.add(area)
+        self.object.result.competition.level.area_competition = area_competition
+        self.object.result.competition.level.save()
+        self.user.groups.add(area_group)
+
+    def test_partial_result_update_approved_area_result_with_area_user(self) -> None:
+        self._make_area_manager(area_competition=True)
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_partial_result_update_approved_non_area_result_with_area_user(self) -> None:
+        self._make_area_manager(area_competition=False)
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
     def test_partial_result_update_with_normal_user(self) -> None:
         response = self._test_update(user=self.user, data=self.newdata, locked=True)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
