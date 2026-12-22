@@ -24,11 +24,17 @@
   calculation gets a JSON array body or a missing or non-numeric season.
 - Removed the unused `-r` option of the `approve` management command. Competition requirements are always checked
   when results are approved, as before.
+- Changed the API to return 403 instead of 400 when a user may not create, change or approve an athlete, event,
+  competition, result, partial result, record or divari competition or result. The error is now in `detail`
+  instead of `non_field_errors`.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 - Added type checking with mypy to CI (development only).
 
 ### Updating notes
 Team records missed since 1.8.0 can be created with the `checkrecords` management command (unapproved, as usual).
+
+API clients: permission errors from creating or changing objects now come with status 403 and
+`{"detail": "…"}` instead of status 400 and `{"non_field_errors": ["…"]}`. The messages are unchanged.
 
 Remove the `-r` option from any scheduled `approve` commands: it no longer exists and the command now fails with
 it. Requirements are still always checked.

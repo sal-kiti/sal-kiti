@@ -4,6 +4,7 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.athletes import Athlete, AthleteInformation
@@ -83,13 +84,11 @@ class AthleteSerializer(serializers.ModelSerializer[Athlete], EagerLoadingMixin)
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
+            raise NotAuthenticated(_("User not authenticated"))
         if user.is_superuser or user.is_staff:
             return data
         if "organization" not in data or not data["organization"].external:
-            raise serializers.ValidationError(
-                _("No permission to create non external athlete"), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to create non external athlete"))
         return data
 
 

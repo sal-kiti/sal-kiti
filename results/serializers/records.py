@@ -1,6 +1,7 @@
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.categories import Category
@@ -48,9 +49,7 @@ class RecordSerializer(serializers.ModelSerializer[Record]):
                 or self.instance.type.sport.is_manager(user)
             )
         ):
-            raise serializers.ValidationError(
-                _("No permission to alter or create a record."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create a record."))
         return data
 
 
