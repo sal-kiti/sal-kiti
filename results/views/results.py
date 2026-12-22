@@ -1,4 +1,3 @@
-import re
 from datetime import datetime
 
 from django.conf import settings
@@ -20,6 +19,7 @@ from results.serializers.results import (
 )
 from results.serializers.results_detail import ResultDetailSerializer
 from results.utils.pagination import CustomPagePagination
+from results.utils.result_grouping import sum_best_results_by_athlete
 
 
 class ResultViewSet(viewsets.ModelViewSet[Result]):
@@ -217,34 +217,6 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
     ordering = "-result"
     serializer_class = ResultLimitedSerializer
 
-    @staticmethod
-    def _build_raw_query(queryset):
-        """
-        Build a raw query for grouping results with inner query.
-        """
-        raw_query = str(queryset.query)
-        if "WHERE" in raw_query:
-            where_query = " WHERE" + raw_query.split("WHERE")[1].split(" ORDER BY")[0]
-            for match in re.findall(r" \d{4}-\d{2}-\d{2}", raw_query):
-                where_query = where_query.replace(match, ' "' + match.strip() + '"')
-            for string in getattr(settings, "GENDER_IN_RESULT_LIST_FILTERING", []):
-                where_query = where_query.replace(f" {string} ", f' "{string}" ')
-            joins = re.split("FROM .results_result.", raw_query)[1].split("WHERE")[0]
-        else:
-            where_query = ""
-            joins = re.split("FROM .results_result.", raw_query)[1].split("ORDER BY")[0]
-        select_query = raw_query.split("FROM")[0]
-        first_select = re.sub(".results_result...result.,", "SUM(`results_result`.`result`) `result`,", select_query)
-        second_select = select_query + (
-            ", ROW_NUMBER() OVER(PARTITION BY `results_result`.`athlete_id` "
-            "ORDER BY `results_result`.`result` DESC) `rn` "
-        )
-        query_end = (
-            ") `results_result` WHERE `rn` <= %s GROUP BY `results_result`.`athlete_id` ORDER BY SUM(`result`) DESC"
-        )
-        raw_query = first_select + "FROM (" + second_select + "FROM `results_result`" + joins + where_query + query_end
-        return raw_query
-
     def get_queryset(self):
         """
         Custom filtering with query parameters.
@@ -346,7 +318,7 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
             self.ordering = None
             self.ordering_fields = None
             self.filter_backends = []
-            queryset = Result.objects.raw(self._build_raw_query(queryset), [int(group_results)])
+            queryset = sum_best_results_by_athlete(queryset, int(group_results))
         athlete_information_queryset = AthleteInformation.get_visibility_queryset(
             user=self.request.user, queryset=AthleteInformation.objects.all()
         )

@@ -47,3 +47,12 @@ class DatabaseQueryTestCase(TestCase):
         [ResultFactory.create(competition=self.competitions[0]) for _ in range(2)]
         with self.assertNumQueries(20):
             view(request)
+
+    def test_number_of_queries_in_grouped_result_list(self) -> None:
+        request = self.factory.get("/api/resultlist/", {"group_results": 2})
+        view = ResultList.as_view(actions={"get": "list"})
+        with self.assertNumQueries(7):
+            view(request)
+        [ResultFactory.create(athlete=AthleteFactory.create(sport_id=str(n))) for n in range(2, 5)]
+        with self.assertNumQueries(7):
+            view(request)

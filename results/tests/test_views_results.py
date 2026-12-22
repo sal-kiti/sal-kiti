@@ -9,7 +9,7 @@ from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory, force_authenticate
 
-from results.models.athletes import AthleteInformation
+from results.models.athletes import Athlete, AthleteInformation
 from results.models.categories import CategoryForCompetitionType
 from results.models.organizations import Area
 from results.models.results import Result, ResultPartial
@@ -1044,6 +1044,23 @@ class ResultListTestCase(TestCase):
         response = self._get_grouped(group_results=2)
         rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
         self.assertEqual(rows, [(athletes["A"], "100.000")])
+
+    def test_result_grouping_excludes_personal_results_without_athlete(self) -> None:
+        Result.objects.all().delete()
+        athletes = self._create_results({"A": ["100.000"]})
+        ResultFactory.create(athlete=None, result=Decimal("900.000"))
+        response = self._get_grouped(group_results=2)
+        rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
+        self.assertEqual(rows, [(athletes["A"], "100.000")])
+
+    def test_result_grouping_ignores_missing_result_values(self) -> None:
+        Result.objects.all().delete()
+        athletes = self._create_results({"A": ["100.000", "200.000"]})
+        ResultFactory.create(athlete=Athlete.objects.get(pk=athletes["A"]), result=None)
+        self.assertEqual(Result.objects.filter(athlete=athletes["A"], result=None).count(), 1)
+        response = self._get_grouped(group_results=2)
+        rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
+        self.assertEqual(rows, [(athletes["A"], "300.000")])
 
     def test_result_grouping_with_invalid_value_is_not_grouped(self) -> None:
         response = self._get_grouped(group_results="x")

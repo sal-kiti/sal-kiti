@@ -78,3 +78,8 @@ Permissions
 ...................
 .. automodule:: results.utils.permissions
     :members:
+
+Result grouping
+...................
+.. automodule:: results.utils.result_grouping
+    :members:
