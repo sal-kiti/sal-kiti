@@ -982,7 +982,7 @@ class ResultListTestCase(TestCase):
     @override_settings(GENDER_IN_RESULT_LIST_FILTERING=[])
     def test_result_gender_filtering_disabled(self) -> None:
         params: dict[str, str | int] = {
-            "sport": 1,
+            "sport": require(self.result.competition.type.sport).pk,
             "gender": "W",
         }
         request = self.factory.get(self.url, params)
@@ -1053,7 +1053,7 @@ class ResultListTestCase(TestCase):
     @override_settings(GENDER_IN_RESULT_LIST_FILTERING=["M", "W"])
     def test_result_grouping(self) -> None:
         params: dict[str, str | int] = {
-            "sport": 1,
+            "sport": require(self.result.competition.type.sport).pk,
             "group_results": 2,
             "gender": "M",
             "start": self.result.competition.date_start.isoformat(),
