@@ -353,8 +353,8 @@ class RecordsTestCase(ResultsTestCase[Record]):
     def test_record_update_area_record_with_area_manager(self) -> None:
         self.user.groups.add(self.area_group)
         response = self._test_area_approve(data={"approved": True, "category": self.object.category.id})
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["non_field_errors"][0], "No permission to alter or create a record.")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "No permission to alter or create a record.")
 
     @override_settings(CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}})
     def test_record_approve_area_record_with_sport_manager(self) -> None:
@@ -367,8 +367,8 @@ class RecordsTestCase(ResultsTestCase[Record]):
     def test_record_update_area_record_with_sport_manager(self) -> None:
         self.user.groups.add(require(require(self.object.result.competition.type.sport).manager))
         response = self._test_area_approve(data={"approved": True, "category": self.object.category.id})
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data["non_field_errors"][0], "No permission to alter or create a record.")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "No permission to alter or create a record.")
 
     def test_record_create_without_user(self) -> None:
         response = self._test_create(user=None, data=self.newdata)

@@ -1,7 +1,8 @@
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import AnonymousUser, Group, User
 from django.core import mail
 from django.test import override_settings
 from rest_framework import status
+from rest_framework.exceptions import NotAuthenticated
 from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory, force_authenticate
 
@@ -257,9 +258,21 @@ class EventTestCase(ResultsTestCase[Event]):
             mail.outbox[0].subject, "New event created by " + require(self.object.organization).abbreviation
         )
 
+    def test_event_create_locked_with_organization_user(self) -> None:
+        response = self._test_create(user=self.organization_user, data={**self.newdata, "locked": True})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "No permission to alter or create a locked event.")
+
+    def test_event_serializer_with_anonymous_user(self) -> None:
+        request = APIRequestFactory().post(self.url)
+        request.user = AnonymousUser()
+        serializer = EventSerializer(data=self.newdata, context={"request": request})
+        with self.assertRaises(NotAuthenticated):
+            serializer.is_valid()
+
     def test_event_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_event_delete_with_user(self) -> None:
         response = self._test_delete(user=self.user)

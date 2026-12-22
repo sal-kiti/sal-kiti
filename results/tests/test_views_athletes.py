@@ -1,8 +1,9 @@
 from datetime import date, timedelta
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import AnonymousUser, User
 from django.test import TestCase, override_settings
 from rest_framework import status
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied
 from rest_framework.test import APIRequestFactory
 
 from results.models.athletes import Athlete, AthleteInformation
@@ -159,7 +160,8 @@ class AthleteTestCase(ResultsTestCase[Athlete]):
 
     def test_athlete_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"].code, "permission_denied")
 
     def test_athlete_create_external_with_normal_user(self) -> None:
         require(self.object.organization).external = True
@@ -346,11 +348,15 @@ class AthleteInformationTestCase(ResultsTestCase[AthleteInformation]):
 
 
 class AthleteSerializerPermissionTestCase(TestCase):
-    def test_permission_error_has_permission_denied_code(self) -> None:
+    def setUp(self) -> None:
+        # The factories write change log entries, which need an existing user.
+        User.objects.create(username="logger")
+
+    def _serializer(self, user: User | AnonymousUser) -> AthleteSerializer:
         request = APIRequestFactory().post("/api/athletes/")
-        request.user = User.objects.create(username="tester")
+        request.user = user
         organization = require(AthleteFactory.create().organization)
-        serializer = AthleteSerializer(
+        return AthleteSerializer(
             data={
                 "first_name": "John",
                 "last_name": "Doe",
@@ -361,5 +367,11 @@ class AthleteSerializerPermissionTestCase(TestCase):
             },
             context={"request": request},
         )
-        self.assertFalse(serializer.is_valid())
-        self.assertEqual(serializer.errors["non_field_errors"][0].code, "permission_denied")
+
+    def test_anonymous_user_raises_not_authenticated(self) -> None:
+        with self.assertRaises(NotAuthenticated):
+            self._serializer(AnonymousUser()).is_valid()
+
+    def test_permission_error_raises_permission_denied(self) -> None:
+        with self.assertRaises(PermissionDenied):
+            self._serializer(User.objects.create(username="tester")).is_valid()

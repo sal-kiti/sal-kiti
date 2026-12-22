@@ -2,11 +2,13 @@ import datetime
 from collections.abc import Iterable
 from typing import Any
 
-from django.contrib.auth.models import Group, User
+from django.contrib.auth.models import AnonymousUser, Group, User
 from django.core.management import call_command
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.exceptions import NotAuthenticated
+from rest_framework.serializers import BaseSerializer
+from rest_framework.test import APIRequestFactory, APITestCase
 
 from apps.divari.models import (
     Competition,
@@ -16,6 +18,7 @@ from apps.divari.models import (
     Team,
     TeamResult,
 )
+from apps.divari.serializers import CompetitionSerializer, ResultSerializer
 from apps.divari.utils import calculate_season_results, calculate_team_results
 from results.tests.factories.organizations import OrganizationFactory
 
@@ -80,7 +83,7 @@ class CompetitionApiTestCase(DivariTestCase):
     def test_outsider_cannot_create(self) -> None:
         self.client.force_authenticate(self.outsider)
         response = self.client.post(self.url, {"organization": "Club", "date": TODAY})
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_competition_rules(self) -> None:
         self.client.force_authenticate(self.member)
@@ -146,7 +149,7 @@ class ResultApiTestCase(DivariTestCase):
 
     def test_outsider_cannot_create(self) -> None:
         self.client.force_authenticate(self.outsider)
-        self.assertEqual(self.client.post(self.url, self.data).status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.client.post(self.url, self.data).status_code, status.HTTP_403_FORBIDDEN)
 
     def test_outsider_cannot_update_or_delete(self) -> None:
         self.client.force_authenticate(self.outsider)
@@ -160,6 +163,29 @@ class ResultApiTestCase(DivariTestCase):
         self.client.force_authenticate(self.member)
         response = self.client.post(self.url, {**self.data, "result": 721})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class SerializerAuthenticationTestCase(DivariTestCase):
+    def _assert_not_authenticated(self, serializer_class: type[BaseSerializer[Any]], data: dict[str, Any]) -> None:
+        request = APIRequestFactory().post("/api/divari/")
+        request.user = AnonymousUser()
+        serializer = serializer_class(data=data, context={"request": request})
+        with self.assertRaises(NotAuthenticated):
+            serializer.is_valid()
+
+    def test_competition_serializer_with_anonymous_user(self) -> None:
+        self._assert_not_authenticated(CompetitionSerializer, {"organization": "Club", "date": TODAY})
+
+    def test_result_serializer_with_anonymous_user(self) -> None:
+        competition = Competition.objects.create(organization=self.organization, date=TODAY)
+        data = {
+            "competition": competition.pk,
+            "athlete": "Archer",
+            "bow_type": "recurve",
+            "target_type": "40",
+            "result": 500,
+        }
+        self._assert_not_authenticated(ResultSerializer, data)
 
 
 class StaffOnlyApiTestCase(DivariTestCase):

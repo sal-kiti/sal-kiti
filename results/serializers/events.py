@@ -2,7 +2,7 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers, status
-from rest_framework.exceptions import PermissionDenied
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.competitions import Competition, CompetitionLevel, CompetitionType
@@ -119,7 +119,7 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
+            raise NotAuthenticated(_("User not authenticated"))
         if "date_end" in data and "date_start" in data and data["date_end"] < data["date_start"]:
             raise serializers.ValidationError(_("Start date may not be later than End date."))
         if (
@@ -138,13 +138,9 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
         if not (self.instance and self.instance.organization.group in user.groups.all()) and (
             "organization" not in data or data["organization"].group not in user.groups.all()
         ):
-            raise serializers.ValidationError(
-                _("No permission to alter or create an event."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create an event."))
         if (self.instance and self.instance.locked) or ("locked" in data and data["locked"]):
-            raise serializers.ValidationError(
-                _("No permission to alter or create a locked event."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create a locked event."))
         if settings.EVENT_PUBLISH_REQUIRES_STAFF and (
             (not self.instance or not self.instance.public) and "public" in data and data["public"]
         ):

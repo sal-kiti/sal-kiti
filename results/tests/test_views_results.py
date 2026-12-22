@@ -244,7 +244,7 @@ class ResultTestCase(ResultsTestCase[Result]):
     def test_no_permission_to_create_result_with_sport_manager(self) -> None:
         self.user.groups.add(require(require(self.object.competition.type.sport).manager))
         response = self._test_create(user=self.user, data=self.newdata, locked=False)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_create_existing_with_staffuser(self) -> None:
         response = self._test_create(user=self.staff_user, data=self.data, locked=True)
@@ -252,7 +252,7 @@ class ResultTestCase(ResultsTestCase[Result]):
 
     def test_result_create_with_organization_user(self) -> None:
         response = self._test_create(user=self.organization_user, data=self.newdata, locked=True)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_create_with_organization_user_not_locked_competition(self) -> None:
         response = self._test_create(user=self.organization_user, data=self.newdata, locked=False)
@@ -269,7 +269,7 @@ class ResultTestCase(ResultsTestCase[Result]):
         self.object.competition.level.require_approval = True
         self.object.competition.level.save()
         response = self._test_create(user=self.organization_user, data=self.newdata, locked=False)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_create_with_organization_user_requiring_approval_and_approved(self) -> None:
         self.object.competition.level.require_approval = True
@@ -284,6 +284,22 @@ class ResultTestCase(ResultsTestCase[Result]):
         data["approved"] = False
         response = self._test_update(user=self.organization_user, data=data, locked=False)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_result_create_approved_with_organization_user(self) -> None:
+        data = self.newdata.copy()
+        data["approved"] = True
+        response = self._test_create(user=self.organization_user, data=data, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "No permission to approve results.")
+
+    def test_result_update_approved_non_area_result_with_area_user(self) -> None:
+        require(self.object.competition.organization).areas.add(self.area)
+        self.user.groups.add(self.area_group)
+        self.object.competition.level.area_competition = False
+        self.object.competition.level.save()
+        response = self._test_update(user=self.user, data=self.newdata, locked=False)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(response.data["detail"], "No permission to change approved results.")
 
     def test_result_unapprove_with_staff_user(self) -> None:
         data = self.data.copy()
@@ -329,11 +345,11 @@ class ResultTestCase(ResultsTestCase[Result]):
 
     def test_result_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata, locked=True)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_create_with_normal_user_not_locked_competition(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata, locked=False)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_result_create_too_high(self) -> None:
         self.data["athlete"] = self.athlete.pk
@@ -776,7 +792,7 @@ class PartialResultTestCase(ResultsTestCase[ResultPartial]):
 
     def test_partial_result_create_with_organization_user(self) -> None:
         response = self._test_create(user=self.organization_user, data=self.newdata, locked=True)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_partial_result_create_with_organization_user_not_locked_competition(self) -> None:
         self.object.result.approved = False
@@ -804,11 +820,11 @@ class PartialResultTestCase(ResultsTestCase[ResultPartial]):
 
     def test_partial_result_create_with_normal_user(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata, locked=True)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_partial_result_create_with_normal_user_not_locked_competition(self) -> None:
         response = self._test_create(user=self.user, data=self.newdata, locked=False)
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_partial_result_delete_with_user(self) -> None:
         response = self._test_delete(user=self.user, locked=False)

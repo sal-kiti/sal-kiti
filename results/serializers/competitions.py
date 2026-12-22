@@ -2,6 +2,7 @@ from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers, status
+from rest_framework.exceptions import NotAuthenticated, PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.competitions import (
@@ -180,7 +181,7 @@ class CompetitionSerializer(serializers.ModelSerializer[Competition], EagerLoadi
         """
         user = self.context["request"].user
         if not user.is_authenticated:
-            raise serializers.ValidationError(_("User not authenticated"), code="permission_denied")
+            raise NotAuthenticated(_("User not authenticated"))
         self._check_dates(data)
         if (
             user.is_superuser
@@ -204,18 +205,14 @@ class CompetitionSerializer(serializers.ModelSerializer[Competition], EagerLoadi
         if not (self.instance and self.instance.organization.group in user.groups.all()) and (
             "organization" not in data or data["organization"].group not in user.groups.all()
         ):
-            raise serializers.ValidationError(
-                _("No permission to alter or create an competition."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create an competition."))
         if (
             self.instance
             and (self.instance.locked or self.instance.event.locked)
             or ("locked" in data and data["locked"])
             or (not self.instance and data["event"].locked)
         ):
-            raise serializers.ValidationError(
-                _("No permission to alter or create a locked competition."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create a locked competition."))
         if settings.COMPETITION_PUBLISH_REQUIRES_STAFF and (
             (not self.instance or not self.instance.public) and "public" in data and data["public"]
         ):

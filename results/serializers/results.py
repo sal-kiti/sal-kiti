@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from drf_queryfields import QueryFieldsMixin
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
 from results.models.categories import Category, CategoryForCompetitionType
@@ -83,9 +84,7 @@ class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
         """
         user = self.context["request"].user
         if not self._check_permission(data, user):
-            raise serializers.ValidationError(
-                _("No permission to alter or create a result."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create a result."))
         if data["type"].competition_type != data["result"].competition.type:
             raise serializers.ValidationError(_("Partial result type does not match competition type."))
         if (
@@ -511,7 +510,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                 or competition.type.sport.is_manager(user)
             )
         ):
-            raise serializers.ValidationError(_("No permission to approve results."))
+            raise PermissionDenied(_("No permission to approve results."))
         if (
             "approved" in data
             and data["approved"]
@@ -534,7 +533,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                 or competition.type.sport.is_manager(user)
             )
         ):
-            raise serializers.ValidationError(_("No permission to change approved results."))
+            raise PermissionDenied(_("No permission to change approved results."))
 
     def validate(self, data):
         """
@@ -551,9 +550,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         """
         user = self.context["request"].user
         if not self._check_permission(data, user):
-            raise serializers.ValidationError(
-                _("No permission to alter or create a result."), code="permission_denied"
-            )
+            raise PermissionDenied(_("No permission to alter or create a result."))
         self._check_team_status(data)
         athletes, team = self._get_athletes(data)
         category = self._get_category(data)
