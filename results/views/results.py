@@ -1,12 +1,15 @@
+from collections.abc import Sequence
 from datetime import datetime
 
 from django.conf import settings
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, QuerySet
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from dry_rest_permissions.generics import DRYPermissions
 from rest_framework import exceptions, filters, mixins, viewsets
+from rest_framework.filters import BaseFilterBackend
+from rest_framework.pagination import BasePagination
 
 from results.mixins.eager_loading import eager_load
 from results.models.athletes import AthleteInformation
@@ -50,22 +53,22 @@ class ResultViewSet(viewsets.ModelViewSet[Result]):
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["competition"]
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Result]:
         """
-        Prefetch partial results
+        Limit to results the user may see and prefetch partial results
         """
+        queryset = super().get_queryset()
         user = self.request.user
         if not user.is_authenticated:
-            self.queryset = self.queryset.filter(public=True)
+            queryset = queryset.filter(public=True)
         elif not user.is_superuser and not user.is_staff:
-            self.queryset = self.queryset.filter(
+            queryset = queryset.filter(
                 Q(public=True)
                 | Q(competition__organization__group__in=user.groups.all())
                 | Q(competition__organization__areas__manager__in=user.groups.all())
                 | Q(competition__type__sport__manager__in=user.groups.all())
             )
-        self.queryset = eager_load(self.get_serializer_class(), self.queryset)
-        return self.queryset
+        return eager_load(self.get_serializer_class(), queryset)
 
 
 class ResultPartialViewSet(viewsets.ModelViewSet[ResultPartial]):
@@ -94,21 +97,22 @@ class ResultPartialViewSet(viewsets.ModelViewSet[ResultPartial]):
     queryset = ResultPartial.objects.all()
     serializer_class = ResultPartialSerializer
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[ResultPartial]:
         """
         Filter public results
         """
+        queryset = super().get_queryset()
         user = self.request.user
         if not user.is_authenticated:
-            self.queryset = self.queryset.filter(result__public=True)
+            queryset = queryset.filter(result__public=True)
         elif not user.is_superuser and not user.is_staff:
-            self.queryset = self.queryset.filter(
+            queryset = queryset.filter(
                 Q(result__public=True)
                 | Q(result__competition__organization__group__in=user.groups.all())
                 | Q(result__competition__organization__areas__manager__in=user.groups.all())
                 | Q(result__competition__type__sport__manager__in=user.groups.all())
             )
-        return self.queryset
+        return queryset
 
 
 @extend_schema(
@@ -209,19 +213,20 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
     Returns the result list
     """
 
-    pagination_class = CustomPagePagination
+    # Declared wider than the values: get_queryset turns pagination and ordering off for some queries.
+    pagination_class: type[BasePagination] | None = CustomPagePagination
     permission_classes = (DRYPermissions,)
     queryset = Result.objects.all()
-    filter_backends = (filters.OrderingFilter,)
+    filter_backends: Sequence[type[BaseFilterBackend]] = (filters.OrderingFilter,)
     ordering_fields = ("competition__date_start", "category", "position", "result")
     ordering = "-result"
     serializer_class = ResultLimitedSerializer
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Result]:
         """
         Custom filtering with query parameters.
         """
-        queryset = Result.objects.all()
+        queryset = super().get_queryset()
         user = self.request.user
         if not user.is_authenticated:
             queryset = queryset.filter(public=True)
@@ -235,7 +240,7 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
         try:
             competition = self.request.query_params.get("competition", None)
             if competition and int(competition) >= 0:
-                queryset = queryset.filter(competition=competition)
+                queryset = queryset.filter(competition=int(competition))
                 self.pagination_class = None
 
             athlete = self.request.query_params.get("athlete", None)
@@ -283,13 +288,11 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
 
             start_date = self.request.query_params.get("start", None)
             if start_date:
-                start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
-                queryset = queryset.filter(competition__date_end__gte=start_date)
+                queryset = queryset.filter(competition__date_end__gte=datetime.strptime(start_date, "%Y-%m-%d").date())
 
             end_date = self.request.query_params.get("end", None)
             if end_date:
-                end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
-                queryset = queryset.filter(competition__date_start__lte=end_date)
+                queryset = queryset.filter(competition__date_start__lte=datetime.strptime(end_date, "%Y-%m-%d").date())
 
             approved = self.request.query_params.get("approved", False)
             if approved:
@@ -313,11 +316,10 @@ class ResultList(mixins.ListModelMixin, viewsets.GenericViewSet[Result]):
         group_results = self.request.query_params.get("group_results", None)
         if group_results and group_results.isdigit() and int(group_results) > 0:
             # Remove team results as we group by athlete id
-            queryset = queryset.exclude(team=1)
+            queryset = queryset.exclude(team=True)
             self.serializer_class = ResultLimitedAggregateSerializer
-            self.ordering = None
-            self.ordering_fields = None
-            self.filter_backends = []
+            # The grouped query sets its own order.
+            self.filter_backends = ()
             queryset = sum_best_results_by_athlete(queryset, int(group_results))
         athlete_information_queryset = AthleteInformation.get_visibility_queryset(
             user=self.request.user, queryset=AthleteInformation.objects.all()
@@ -338,18 +340,19 @@ class ResultDetailViewSet(mixins.RetrieveModelMixin, viewsets.GenericViewSet[Res
     queryset = Result.objects.all()
     serializer_class = ResultDetailSerializer
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Result]:
         """
         Filter public results
         """
+        queryset = super().get_queryset()
         user = self.request.user
         if not user.is_authenticated:
-            self.queryset = self.queryset.filter(public=True)
+            queryset = queryset.filter(public=True)
         elif not user.is_superuser and not user.is_staff:
-            self.queryset = self.queryset.filter(
+            queryset = queryset.filter(
                 Q(public=True)
                 | Q(competition__organization__group__in=user.groups.all())
                 | Q(competition__organization__areas__manager__in=user.groups.all())
                 | Q(competition__type__sport__manager__in=user.groups.all())
             )
-        return self.queryset
+        return queryset
