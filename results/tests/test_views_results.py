@@ -222,6 +222,15 @@ class ResultTestCase(ResultsTestCase[Result]):
         response = self._test_create(user=self.organization_user, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_result_patch_personal_result_without_athlete_with_staff_user(self) -> None:
+        self.object.athlete = None
+        self.object.save()
+        request = self.factory.patch(self.url + str(self.object.pk) + "/", {"result": 100})
+        force_authenticate(request, user=self.staff_user)
+        response = self.viewset.as_view(actions={"patch": "partial_update"})(request, pk=self.object.pk)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["non_field_errors"][0], "Missing athletes.")
+
     def test_result_create_without_user(self) -> None:
         response = self._test_create(user=None, data=self.newdata, locked=False)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
