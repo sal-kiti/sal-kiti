@@ -15,6 +15,7 @@ from results.models.organizations import Area
 from results.models.results import Result, ResultPartial
 from results.tests.factories.athletes import AthleteFactory
 from results.tests.factories.competitions import CompetitionResultTypeFactory, CompetitionTypeFactory
+from results.tests.factories.organizations import OrganizationFactory
 from results.tests.factories.results import ResultFactory, ResultPartialFactory
 from results.tests.utils import RequestData, ResultsTestCase, require
 from results.views.results import ResultList, ResultPartialViewSet, ResultViewSet
@@ -987,6 +988,65 @@ class ResultListTestCase(TestCase):
         request = self.factory.get(self.url, params)
         view = self.viewset.as_view(actions={"get": "list"})
         response = view(request)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data["results"]), 3)
+
+    def _get_grouped(self, user: User | None = None, **params: str | int) -> Response:
+        request = self.factory.get(self.url, params)
+        force_authenticate(request, user=user)
+        return self.viewset.as_view(actions={"get": "list"})(request)
+
+    def _create_results(self, athlete_values: dict[str, list[str]]) -> dict[str, int]:
+        """Create results for new athletes, each in its own competition, and return the athlete ids by name."""
+        athletes = {}
+        for name, values in athlete_values.items():
+            athlete = AthleteFactory.create(last_name=name)
+            athletes[name] = athlete.pk
+            for value in values:
+                ResultFactory.create(athlete=athlete, result=Decimal(value))
+        return athletes
+
+    def test_result_grouping_sums_best_results_by_athlete(self) -> None:
+        Result.objects.all().delete()
+        athletes = self._create_results(
+            {"A": ["100.000", "300.000", "200.000"], "B": ["400.000", "50.000"], "C": ["150.000"]}
+        )
+        response = self._get_grouped(group_results=2)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
+        self.assertEqual(rows, [(athletes["A"], "500.000"), (athletes["B"], "450.000"), (athletes["C"], "150.000")])
+
+    def test_result_grouping_with_one_result(self) -> None:
+        Result.objects.all().delete()
+        athletes = self._create_results({"A": ["100.000", "300.000"], "B": ["200.000"]})
+        response = self._get_grouped(group_results=1)
+        rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
+        self.assertEqual(rows, [(athletes["A"], "300.000"), (athletes["B"], "200.000")])
+
+    def test_result_grouping_applies_filters(self) -> None:
+        Result.objects.all().delete()
+        athletes = self._create_results({"A": ["100.000", "300.000"], "B": ["200.000"]})
+        Result.objects.filter(athlete=athletes["A"], result=Decimal("300.000")).update(public=False)
+        ResultFactory.create(
+            athlete=AthleteFactory.create(),
+            competition=self.result.competition,
+            organization=OrganizationFactory.create(abbreviation="ext", external=True),
+            result=Decimal("999.000"),
+        )
+        response = self._get_grouped(group_results=2)
+        rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
+        self.assertEqual(rows, [(athletes["B"], "200.000"), (athletes["A"], "100.000")])
+
+    def test_result_grouping_excludes_team_results(self) -> None:
+        Result.objects.all().delete()
+        athletes = self._create_results({"A": ["100.000"]})
+        ResultFactory.create(athlete=None, team=True, competition=self.result.competition, result=Decimal("900.000"))
+        response = self._get_grouped(group_results=2)
+        rows = [(row["athlete"]["id"], row["result"]) for row in response.data["results"]]
+        self.assertEqual(rows, [(athletes["A"], "100.000")])
+
+    def test_result_grouping_with_invalid_value_is_not_grouped(self) -> None:
+        response = self._get_grouped(group_results="x")
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 3)
 
