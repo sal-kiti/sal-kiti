@@ -22,11 +22,16 @@
   external organization's result.
 - Fixed a server error (500 instead of 400) when an event is patched with a JSON array body, or a divari season
   calculation gets a JSON array body or a missing or non-numeric season.
+- Removed the unused `-r` option of the `approve` management command. Competition requirements are always checked
+  when results are approved, as before.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 - Added type checking with mypy to CI (development only).
 
 ### Updating notes
 Team records missed since 1.8.0 can be created with the `checkrecords` management command (unapproved, as usual).
+
+Remove the `-r` option from any scheduled `approve` commands: it no longer exists and the command now fails with
+it. Requirements are still always checked.
 
 SAL deployments: add `"apps.pohjolan_malja"` to `KITI_OPTIONAL_APPS` in `local_settings.py` to keep the
 Pohjolan Malja statistics. The API path is unchanged and no migrations are needed.
