@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers
@@ -33,10 +35,9 @@ class RecordSerializer(serializers.ModelSerializer[Record]):
             "permissions",
         )
 
-    def validate(self, data):
-        """
-        Validates:
-        """
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Allow staff to change records, and area and sport managers to change only approval and historical status."""
         user = self.context["request"].user
         if user.is_superuser or user.is_staff:
             return data

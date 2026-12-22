@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.conf import settings
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
@@ -156,15 +158,14 @@ class CompetitionSerializer(serializers.ModelSerializer[Competition], EagerLoadi
             "has_results",
         )
 
-    def _check_dates(self, data):
-        """
-        Raises ValidationError if competition dates are incorrect
-        """
+    # Any: validated data maps each field name to a value of that field's type.
+    def _check_dates(self, data: dict[str, Any]) -> None:
+        """Raise ValidationError if the competition dates are in the wrong order or outside the event's dates."""
         if "date_end" in data and "date_start" in data and data["date_end"] < data["date_start"]:
             raise serializers.ValidationError(_("Start date may not be later than End date."))
         if "event" in data:
             event = data["event"]
-        elif self.instance.event:
+        elif self.instance:
             event = self.instance.event
         else:
             event = None
@@ -173,7 +174,8 @@ class CompetitionSerializer(serializers.ModelSerializer[Competition], EagerLoadi
         if event and "date_end" in data and data["date_end"] > event.date_end:
             raise serializers.ValidationError(_("End date cannot be later than event end date."))
 
-    def validate(self, data):
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         """
         Checks permissions to create or modify competitions.
 
