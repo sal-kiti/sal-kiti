@@ -34,6 +34,9 @@
 - Changed the API to return 403 instead of 400 when a user may not create, change or approve an athlete, event,
   competition, result, partial result, record or divari competition or result. The error is now in `detail`
   instead of `non_field_errors`.
+- Changed the grouped result list (`group_results`) to an ORM query instead of raw SQL built from the query text.
+  The `id` of each row is now the athlete's best result, and personal results without an athlete are left out
+  instead of being summed into one row without an athlete.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).
 - Added type checking with mypy to CI (development only).
 

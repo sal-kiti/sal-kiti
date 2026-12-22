@@ -660,6 +660,9 @@ class ResultLimitedAggregateSerializer(ResultLimitedSerializer):
         "athlete__additional_organizations",
     ]
 
+    # The sum of the athlete's best results, from sum_best_results_by_athlete.
+    result = serializers.DecimalField(max_digits=None, decimal_places=3, source="group_result", read_only=True)
+
     class Meta:
         model = Result
         fields = ("id", "athlete", "result")
