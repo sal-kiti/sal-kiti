@@ -18,6 +18,8 @@
   competition requirements are checked.
 - Fixed the change log recording the previous request's user (or the default log user) instead of the user who
   made the change.
+- Fixed Pohjolan Malja statistics failing on a result without an organization. Such a result now counts like an
+  external organization's result.
 - Fixed a server error (500 instead of 400) when an event is patched with a JSON array body, or a divari season
   calculation gets a JSON array body or a missing or non-numeric season.
 - Changed code formatting and linting from black, isort and flake8 to Ruff (development only).

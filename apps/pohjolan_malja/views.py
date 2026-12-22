@@ -46,7 +46,9 @@ def pohjolan_malja(request: Request, year: int) -> JsonResponse:
     First athlete or team per category gets 8 points for the organization
     they represent, second gets 7 and so on until 8th get 1 point.
 
-    All SM competitions during a calendar year are counted.
+    All SM competitions during a calendar year are counted. Results of external organizations and results
+    without an organization score no points, and each such result moves the cut-off one position down, unless
+    another organization's result shares the position.
     """
     if not request.user.is_staff:
         return JsonResponse({"message": "Forbidden"}, status=403)
@@ -66,7 +68,8 @@ def pohjolan_malja(request: Request, year: int) -> JsonResponse:
             max_position = 8
             competition = result.competition
             category = result.category
-        if result.organization.external:
+        # A result without an organization can't score, so it moves the cut-off like an external organization's.
+        if result.organization is None or result.organization.external:
             if not Result.objects.filter(
                 competition=result.competition,
                 category=result.category,
