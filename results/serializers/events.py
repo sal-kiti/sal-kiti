@@ -1,4 +1,7 @@
+from typing import Any
+
 from django.conf import settings
+from django.contrib.auth.models import AnonymousUser, User
 from django.utils.translation import gettext_lazy as _
 from dry_rest_permissions.generics import DRYPermissionsField
 from rest_framework import serializers, status
@@ -59,7 +62,8 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
 
     class Meta:
         model = Event
-        fields = (
+        # Variable length: EventPatchSchemaSerializer adds a field.
+        fields: tuple[str, ...] = (
             "id",
             "name",
             "description",
@@ -85,16 +89,12 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
         )
 
     @staticmethod
-    def _is_event_sport_manager(user, event):
-        """
-        Check if the user is a sport manager for any of the competition sports in the event.
-        """
+    def _is_event_sport_manager(user: User | AnonymousUser, event: Event) -> bool:
+        """Return whether the user manages the sport of any competition in the event."""
         return any(is_sport_manager(competition.type.sport, user) for competition in event.competitions.all())
 
-    def to_representation(self, instance):
-        """
-        Hide some fields if user is not organizers representative, staff or superuser
-        """
+    def to_representation(self, instance: Event) -> dict[str, Any]:
+        """Hide internal fields unless the user is staff or a manager of the event's organization or sport."""
         data = super().to_representation(instance)
         user = self.context["request"].user
         if not user.is_authenticated or (
@@ -109,12 +109,14 @@ class EventSerializer(serializers.ModelSerializer[Event], EagerLoadingMixin):
         return data
 
     @staticmethod
-    def validate_toc_agreement(value):
+    def validate_toc_agreement(value: bool) -> bool:
+        """Require agreeing to the terms and conditions."""
         if not value:
             raise serializers.ValidationError(_("Must agree to the terms and conditions."))
         return value
 
-    def validate(self, data):
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
         """
         Checks permissions to create or modify events.
 
@@ -197,7 +199,9 @@ class EventContactSerializer(serializers.ModelSerializer[EventContact], EagerLoa
         )
         extra_kwargs = {"email": {"required": False}, "phone": {"required": False}}
 
-    def validate(self, data):
+    # Any: validated data maps each field name to a value of that field's type.
+    def validate(self, data: dict[str, Any]) -> dict[str, Any]:
+        """Check that the user may change contacts of the event."""
         event = data.get("event", self.instance.event if self.instance else None)
         if event and not EventContact(event=event).has_object_write_permission(self.context["request"]):
             raise PermissionDenied(_("No permission to alter or create an event contact."))

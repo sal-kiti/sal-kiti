@@ -1,4 +1,10 @@
+from collections.abc import Iterable
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
 from django.conf import settings
+from django.contrib.auth.models import AnonymousUser, User
 from django.utils.translation import gettext_lazy as _
 from drf_queryfields import QueryFieldsMixin
 from dry_rest_permissions.generics import DRYPermissionsField
@@ -6,7 +12,9 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from results.mixins.eager_loading import EagerLoadingMixin
+from results.models.athletes import Athlete
 from results.models.categories import Category, CategoryForCompetitionType
+from results.models.competitions import Competition, CompetitionType
 from results.models.organizations import Organization
 from results.models.results import Result, ResultPartial
 from results.serializers.athletes import AthleteLimitedSerializer, AthleteNameSerializer
@@ -17,6 +25,9 @@ from results.serializers.competitions import (
 from results.serializers.records import RecordLimitedSerializer
 from results.utils.permissions import is_area_manager, is_organization_manager, is_sport_manager
 from results.utils.requirements import get_missing_requirement
+
+# Any: validated data maps each field name to a value of that field's type.
+ValidatedData = dict[str, Any]
 
 
 class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
@@ -31,17 +42,13 @@ class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
         fields = ("id", "result", "type", "order", "value", "decimals", "code", "time", "text", "permissions")
         extra_kwargs = {"code": {"required": False}}
 
-    def _check_permission(self, data, user):
+    def _check_permission(self, data: ValidatedData, user: User | AnonymousUser) -> bool:
         """
-        Check permissions to add or modify a result.
+        Check permissions to add or modify a partial result.
 
         Superuser, staff always have access.
-        Area manager has access if competition is area competition and competition nis not locked.
+        Area manager has access if competition is area competition and competition is not locked.
         Organization managers have access if competition is not locked or a result approved.
-
-        :param data:
-        :param user:
-        :return:
         """
         if user.is_superuser or user.is_staff:
             return True
@@ -77,7 +84,7 @@ class ResultPartialSerializer(serializers.ModelSerializer[ResultPartial]):
             return False
         return True
 
-    def validate(self, data):
+    def validate(self, data: ValidatedData) -> ValidatedData:
         """
         Validates:
          - permissions to create or edit the partial result
@@ -115,7 +122,8 @@ class ResultPartialNestedSerializer(ResultPartialSerializer):
         fields = ("id", "type", "order", "value", "decimals", "code", "time", "text", "permissions")
         extra_kwargs = {"code": {"required": False}}
 
-    def validate(self, data):
+    def validate(self, data: ValidatedData) -> ValidatedData:
+        """Skip validation: the result serializer validates nested partial results."""
         return data
 
 
@@ -160,7 +168,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             "dry_run",
         )
 
-    def create(self, validated_data):
+    def create(self, validated_data: ValidatedData) -> Result:
         """
         Nested partial results support in create
         """
@@ -181,7 +189,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             result.team_members.set(team_members)
         return result
 
-    def update(self, instance, validated_data):
+    def update(self, instance: Result, validated_data: ValidatedData) -> Result:
         """
         Nested partial results support in update
         """
@@ -213,46 +221,42 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         return instance
 
     @staticmethod
-    def _age_difference(competition, athlete, exact):
+    def _age_difference(competition: Competition, date_of_birth: date, exact: bool) -> int:
         """
         Returns athlete's age at the time of competition.
         """
         if exact:
             return (
                 competition.date_start.year
-                - athlete.date_of_birth.year
+                - date_of_birth.year
                 - (
                     (competition.date_start.month, competition.date_start.day)
-                    < (athlete.date_of_birth.month, athlete.date_of_birth.day)
+                    < (date_of_birth.month, date_of_birth.day)
                 )
             )
         else:
-            return competition.date_start.year - athlete.date_of_birth.year
+            return competition.date_start.year - date_of_birth.year
 
-    def _check_max_age(self, competition, category, athlete):
+    def _check_max_age(self, competition: Competition, category: Category, athlete: Athlete) -> None:
         """
         Validates athletes maximum age
         """
-        if athlete.date_of_birth and (
-            (
-                not category.age_exact
-                and self._age_difference(competition, athlete, category.age_exact) > category.max_age
-            )
-            or (
-                category.age_exact
-                and self._age_difference(competition, athlete, category.age_exact) >= category.max_age
-            )
-        ):
+        if athlete.date_of_birth is None or category.max_age is None:
+            return
+        age = self._age_difference(competition, athlete.date_of_birth, category.age_exact)
+        if (category.age_exact and age >= category.max_age) or (not category.age_exact and age > category.max_age):
             raise serializers.ValidationError(_("Athlete is too old for this category."))
 
-    def _check_min_age(self, competition, category, athlete):
+    def _check_min_age(self, competition: Competition, category: Category, athlete: Athlete) -> None:
         """
         Validates athletes minimum age
         """
-        if athlete.date_of_birth and self._age_difference(competition, athlete, category.age_exact) < category.min_age:
+        if athlete.date_of_birth is None or category.min_age is None:
+            return
+        if self._age_difference(competition, athlete.date_of_birth, category.age_exact) < category.min_age:
             raise serializers.ValidationError(_("Athlete is too young for this category."))
 
-    def _check_age(self, competition, category, athletes):
+    def _check_age(self, competition: Competition, category: Category, athletes: Iterable[Athlete]) -> None:
         """
         Validates category's age requirements.
         """
@@ -264,7 +268,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                 self._check_max_age(competition, category, athlete)
 
     @staticmethod
-    def _check_gender(category, athletes):
+    def _check_gender(category: Category, athletes: Iterable[Athlete]) -> None:
         """
         Validates category's gender requirement.
         """
@@ -275,7 +279,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                 raise serializers.ValidationError(_("Athlete's gender is not allowed for this category."))
 
     @staticmethod
-    def _check_number_of_team_members(category, athletes):
+    def _check_number_of_team_members(category: Category, athletes: list[Athlete]) -> None:
         """
         Validates the number of team members.
         """
@@ -283,7 +287,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             raise serializers.ValidationError(_("Incorrect number of team members for this category."))
 
     @staticmethod
-    def _check_requirements(competition, athletes):
+    def _check_requirements(competition: Competition, athletes: Iterable[Athlete]) -> None:
         """
         Validates competition level and type requirements for the athletes.
         i.e. licence.
@@ -292,7 +296,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         if requirement:
             raise serializers.ValidationError(_("Missing requirement: %s.") % requirement)
 
-    def _check_value_limits(self, result, category, competition_type):
+    def _check_value_limits(self, result: Decimal, category: Category, competition_type: CompetitionType) -> None:
         """
         Validates result total limits.
         """
@@ -305,7 +309,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             raise serializers.ValidationError(_("A result is too high."))
 
     @staticmethod
-    def _check_team(data):
+    def _check_team(data: ValidatedData) -> None:
         """
         Validates team information.
         """
@@ -316,10 +320,11 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         if "team_members" not in data and data["category"].team:
             raise serializers.ValidationError(_("Team result without team_members."))
 
-    def _get_category(self, data):
+    def _get_category(self, data: ValidatedData) -> Category:
         """
         Returns the result category in data or old instance.
         """
+        category: Category
         if "category" in data:
             category = data["category"]
         elif self.instance:
@@ -328,17 +333,17 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             raise serializers.ValidationError(_("Missing category."))
         return category
 
-    def _get_athletes(self, data):
+    def _get_athletes(self, data: ValidatedData) -> tuple[list[Athlete], bool]:
         """
         Returns the list of athletes in a result and if a result is team.
         """
-        athletes = []
+        athletes: list[Athlete] = []
         if (self.instance and self.instance.team) or ("team" in data and data["team"]):
             team = True
             if "team_members" in data:
                 athletes = data["team_members"]
             elif self.instance:
-                athletes = self.instance.team_members.all()
+                athletes = list(self.instance.team_members.all())
             else:
                 raise serializers.ValidationError(_("Missing athletes."))
         else:
@@ -351,10 +356,11 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             raise serializers.ValidationError(_("Missing athletes."))
         return athletes, team
 
-    def _get_competition(self, data):
+    def _get_competition(self, data: ValidatedData) -> Competition:
         """
         Returns the competition in data or old instance.
         """
+        competition: Competition
         if "competition" in data:
             competition = data["competition"]
         elif self.instance:
@@ -363,10 +369,11 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             raise serializers.ValidationError(_("Missing competition."))
         return competition
 
-    def _get_result(self, data):
+    def _get_result(self, data: ValidatedData) -> Decimal | None:
         """
         Returns the result total in data or old instance.
         """
+        result: Decimal | None
         if "result" in data:
             result = data["result"]
         elif self.instance:
@@ -376,7 +383,9 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         return result
 
     @staticmethod
-    def _get_result_limits(category, competition_type):
+    def _get_result_limits(
+        category: Category, competition_type: CompetitionType
+    ) -> tuple[Decimal | int | None, Decimal | int | None]:
         """
         Returns result limits for the competition type and category.
 
@@ -390,7 +399,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         min_result = check.min_result if check and check.min_result else competition_type.min_result
         return max_result, min_result
 
-    def _check_existence(self, data, category):
+    def _check_existence(self, data: ValidatedData, category: Category) -> None:
         """
         Raises ValidationError if trying to create new result and it already exists.
         """
@@ -410,7 +419,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         ):
             raise serializers.ValidationError(_("Entry already exists."))
 
-    def _check_team_status(self, data):
+    def _check_team_status(self, data: ValidatedData) -> None:
         """
         Raises ValidationError if team status is changed. This is done because of the validation and record checks.
         """
@@ -421,7 +430,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             raise serializers.ValidationError(_("Cannot change team status."))
 
     @staticmethod
-    def _check_partial(data, competition, category):
+    def _check_partial(data: ValidatedData, competition: Competition, category: Category) -> None:
         """
         Validate partial results
         """
@@ -442,17 +451,13 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
                     if partial["value"] > max_result:
                         raise serializers.ValidationError(_("A result is too high."))
 
-    def _check_permission(self, data, user):
+    def _check_permission(self, data: ValidatedData, user: User | AnonymousUser) -> bool:
         """
         Check permissions to add or modify a result.
 
         Superuser, staff always have access.
         Area manager has access if competition is area competition and competition is not locked.
         Organization managers have access if competition is not locked or a result approved.
-
-        :param data:
-        :param user:
-        :return:
         """
         if user.is_superuser or user.is_staff:
             return True
@@ -490,16 +495,11 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
             return False
         return True
 
-    def _check_approval(self, data, user, competition):
+    def _check_approval(self, data: ValidatedData, user: User | AnonymousUser, competition: Competition) -> None:
         """
         Check permissions to approve results.
 
         Superuser, staff, area managers and sport managers have approval rights.
-
-        :param data:
-        :param user:
-        :param competition:
-        :return:
         """
         if (
             "approved" in data
@@ -536,7 +536,7 @@ class ResultSerializer(QueryFieldsMixin, serializers.ModelSerializer[Result], Ea
         ):
             raise PermissionDenied(_("No permission to change approved results."))
 
-    def validate(self, data):
+    def validate(self, data: ValidatedData) -> ValidatedData:
         """
         Validates:
          - permissions to create or modify the result

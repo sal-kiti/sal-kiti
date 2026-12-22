@@ -90,10 +90,6 @@ django_settings_module = "sal_kiti.settings.type_checking"
 # Baseline: modules with type errors under strict mode. Remove a module from this list when you fix it; never
 # add one.
 module = [
-    "results.serializers.competitions",
-    "results.serializers.events",
-    "results.serializers.records",
-    "results.serializers.results",
     "results.views.results",
 ]
 ignore_errors = true
