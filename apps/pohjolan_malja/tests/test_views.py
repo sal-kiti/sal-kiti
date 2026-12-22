@@ -72,3 +72,17 @@ class PohjolanMaljaTestCase(TestCase):
         ]
         # Org2 loses third place and places 4-9 are increased by 1 (+4 to org1, -5+1 to org2)
         self.assertEqual(json.dumps({"results": data}), response.content.decode())
+
+    def test_pohjolanmalja_result_without_organization_counts_as_external(self) -> None:
+        level = CompetitionLevel.objects.create(name="SM", abbreviation="SM")
+        org1 = OrganizationFactory.create(abbreviation="A", name="AN")
+        competition = CompetitionFactory.create(level=level)
+        ResultFactory.create(organization=None, competition=competition, position=1)
+        ResultFactory.create(organization=org1, competition=competition, position=2)
+        user = User.objects.create(username="staff", is_staff=True)
+        self.client.force_login(user)
+        response = self.client.get(self.url, follow=True)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Like an external organization's result, the first place moves the points cut-off down by one
+        data = [{"organization": {"id": org1.id, "name": "AN", "abbreviation": "A"}, "value": 8}]
+        self.assertEqual(json.dumps({"results": data}), response.content.decode())
